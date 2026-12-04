@@ -1,0 +1,8 @@
+exclude:
+  - tests
+  - scripts
+  - assets/reference
+  - assets/characters
+  - journal-data/public
+  - journal-media/public
+  - private-data

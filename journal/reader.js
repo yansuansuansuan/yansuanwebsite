@@ -1,7 +1,6 @@
 import { buildBook, dayId, localDateKey, MAX_YEAR, MIN_YEAR, monthId,
   spreadStart, weekLabel, weekStart, yearForPage, yearId, yearWeeks } from './model.js?v=0.5';
 import { readyPageImages, renderPage } from './pages.js?v=0.5';
-import { TEST_DATE } from './external-schema.js';
 import { createJournalProvider, openVault, readJournalConfig } from './external.js?v=0.6';
 import { monthTheme } from './art.js?v=0.4';
 // Core templates and empty calendar pages are shared by both data sources.
@@ -516,7 +515,6 @@ export function mountJournal({ scene, trigger }) {
   }
   byId('go-today').addEventListener('click', () => jump(dayId(localDateKey())));
   byId('go-resume').addEventListener('click', () => jump(previousSession));
-  byId('go-sample')?.remove();
   directory.addEventListener('click', (event) => {
     const type = event.target.closest('[data-index-page]')?.dataset.indexPage;
     if (!type || !yearField.reportValidity()) return;
@@ -545,8 +543,9 @@ export function mountJournal({ scene, trigger }) {
     privatePosition = undefined;
   });
 
-  const route = new URLSearchParams(location.search).get('journal');
-  const testMonth = TEST_DATE.slice(0, 7);
-  if (route === TEST_DATE) void openReader(dayId(TEST_DATE));
-  else if (route === testMonth) void openReader(`month:${testMonth}`);
+  const openDate = (date) => openReader(dayId(date));
+  const route = new URLSearchParams(location.search).get('journal') ?? '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(route)) void openDate(route);
+  else if (/^\d{4}-(0[1-9]|1[0-2])$/.test(route)) void openReader(`month:${route}`);
+  return { openDate };
 }

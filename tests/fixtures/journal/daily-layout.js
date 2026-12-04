@@ -1,6 +1,8 @@
-import { WEEKDAYS, fromKey } from './model.js';
-import { decor, image, photo, text } from './elements.js';
-import { sticker } from './art.js?v=0.4';
+import { WEEKDAYS, fromKey } from '../../../journal/model.js';
+import { decor, image, text } from '../../../journal/elements.js';
+import { sticker } from '../../../journal/art.js?v=0.4';
+
+const photo = (name) => `tests/fixtures/journal/${name}.webp`;
 
 const hand = (id, x, y, width, height, value, fontSize, style = {}) =>
   text(id, x, y, width, height, value, { font: 'hand', fontSize, lineHeight: 1.22, ...style });

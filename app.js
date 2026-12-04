@@ -1,5 +1,8 @@
 import { defaultScene, scenery } from './data.js';
-import { mountJournal } from './journal/reader.js?v=0.6-privacy';
+import { mountMusic } from './music.js';
+import { mountJournal } from './journal/reader.js?v=0.6';
+
+import { calendarCells, formatDate, localDateKey, MIN_YEAR, MAX_YEAR } from './journal/model.js?v=0.5';
 
 const find = (selector) => document.querySelector(selector);
 const art = (name) => `assets/scene/${name}.webp`;
@@ -64,7 +67,7 @@ scene.dataset.lamp = 'on';
 renderScene();
 setInterval(() => {
   renderScene();
-  if (calendarDialog.open) renderCalendar();
+  if (calendarDialog.open && displayedToday !== localDateKey()) renderCalendar();
 }, 30_000);
 
 function updateSettings(event) {
@@ -83,7 +86,7 @@ lamp.addEventListener('click', () => {
   scene.dataset.lamp = on ? 'on' : 'off';
   lamp.setAttribute('aria-pressed', String(on));
 });
-find('.player').addEventListener('click', () => find('#music-dialog').showModal());
+mountMusic(find('.player'), find('#music-dialog'));
 
 // A held touch reveals the same label as hover. A regular tap opens the feature.
 for (const button of document.querySelectorAll('.object')) {
@@ -117,44 +120,55 @@ const calendarDialog = find('#calendar-dialog');
 const calendarHeading = find('#month-name');
 const calendarBody = find('.month-grid tbody');
 let month = new Date();
+let displayedToday;
+const previousMonth = find('#month-prev');
+const nextMonth = find('#month-next');
+const { openDate } = mountJournal({ scene, trigger: find('.journal') });
 
 function renderCalendar() {
   const year = month.getFullYear();
-  const monthIndex = month.getMonth();
-  const now = new Date();
-  const firstColumn = (new Date(year, monthIndex, 1).getDay() + 6) % 7;
-  const lastDay = new Date(year, monthIndex + 1, 0).getDate();
-  calendarHeading.textContent = `${year} 年 ${monthIndex + 1} 月`;
+  const number = month.getMonth() + 1;
+  displayedToday = localDateKey();
+  const days = calendarCells(year, number);
+  calendarHeading.textContent = `${year} 年 ${number} 月`;
+  previousMonth.disabled = year === MIN_YEAR && number === 1;
+  nextMonth.disabled = year === MAX_YEAR && number === 12;
   calendarBody.replaceChildren();
-  for (let index = 0; index < firstColumn + lastDay; index += 7) {
+  for (let index = 0; index < days.length; index += 7) {
     const row = calendarBody.insertRow();
-    for (let column = 0; column < 7; column += 1) {
+    for (const date of days.slice(index, index + 7)) {
       const cell = row.insertCell();
-      const day = index + column - firstColumn + 1;
-      if (day < 1 || day > lastDay) continue;
-      cell.textContent = day;
-      if (day === now.getDate() && year === now.getFullYear() && monthIndex === now.getMonth()) {
-        cell.setAttribute('aria-current', 'date');
-      }
+      if (!date) continue;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.date = date;
+      button.textContent = Number(date.slice(8));
+      button.setAttribute('aria-label', `${date.slice(0, 4)} 年 ${formatDate(date)}`);
+      if (date === displayedToday) button.setAttribute('aria-current', 'date');
+      cell.append(button);
     }
   }
 }
 
-function showCurrentMonth() {
-  month = new Date();
-  renderCalendar();
+function selectDate(date) {
+  calendarDialog.close();
+  void openDate(date);
 }
 
 find('.calendar').addEventListener('click', () => {
-  showCurrentMonth();
+  month = new Date();
+  renderCalendar();
   calendarDialog.showModal();
+  calendarBody.querySelector('[aria-current="date"]')?.focus();
 });
-find('#today').addEventListener('click', showCurrentMonth);
-for (const [selector, offset] of [['#month-prev', -1], ['#month-next', 1]]) {
-  find(selector).addEventListener('click', () => {
+calendarBody.addEventListener('click', (event) => {
+  const button = event.target.closest('button[data-date]');
+  if (button) selectDate(button.dataset.date);
+});
+find('#today').addEventListener('click', () => selectDate(localDateKey()));
+for (const [button, offset] of [[previousMonth, -1], [nextMonth, 1]]) {
+  button.addEventListener('click', () => {
     month = new Date(month.getFullYear(), month.getMonth() + offset, 1);
     renderCalendar();
   });
 }
-
-mountJournal({ scene, trigger: find('.journal') });

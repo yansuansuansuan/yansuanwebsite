@@ -1,6 +1,6 @@
+import { assertNoSecrets } from './private-data.js';
+
 export const VERSION = 1;
-export const TEST_DATE = '2026-12-04';
-export const TEST_OWNER = `day:${TEST_DATE}`;
 export const ID = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/;
 export const OPAQUE_ID = /^[0-9a-f]{32}$/;
 export const MIME_TYPES = {
@@ -26,7 +26,6 @@ const string = (value, max = 300) => typeof value === 'string' && value.length <
 const numeric = (value, min, max) => Number.isFinite(value) && value >= min && value <= max;
 export const publicImage = (src) => typeof src === 'string' && PATH.test(src);
 export const localImage = (src) => typeof src === 'string' && LOCAL_PATH.test(src);
-const testImage = (src) => publicImage(src) && src.startsWith('journal-media/public/');
 export const assetToken = (src) => typeof src === 'string' && /^@[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/.test(src);
 export const siteStock = (src) => publicImage(src) && src.startsWith('assets/') &&
   !/^assets\/journal\/\d{4}-\d{2}-\d{2}\//.test(src);
@@ -93,7 +92,8 @@ export function validatePacket(packet, mode) {
   invariant(object(packet) && packet.version === VERSION && pageRef(packet.owner, true), '数据版本或 owner 无效');
   const { owner } = packet;
   invariant(!owner.split(':')[2] || /^(recap|annual):[^:]+:themes$/.test(owner), '续页应写在 pages 数组');
-  invariant(mode !== 'dec04-test' || owner === TEST_OWNER, '明文入口仅允许 2026-12-04');
+  invariant(mode === 'source' || mode === 'vault', '仅接收本地源文件或加密手帐');
+  assertNoSecrets(packet);
   invariant(packet.pageSize?.width === 600 && packet.pageSize?.height === 850, '画布须为 600×850');
   const assets = packet.assets ?? {};
   invariant(object(assets) && Object.keys(assets).length <= 160, '素材清单无效');
@@ -102,11 +102,9 @@ export function validatePacket(packet, mode) {
     if (mode === 'source') invariant(localImage(asset), `本地素材路径无效：${name}`);
     else if (mode === 'vault') invariant(object(asset) && OPAQUE_ID.test(asset.id ?? '') &&
       Object.values(MIME_TYPES).includes(asset.mime), `加密素材引用无效：${name}`);
-    else invariant(testImage(asset) || siteStock(asset), `公开素材路径无效：${name}`);
   }
   const checkAsset = (src) => invariant(
-    (assetToken(src) && Object.hasOwn(assets, src.slice(1))) || siteStock(src) ||
-    (mode === 'dec04-test' && testImage(src)), `素材引用无效：${src}`,
+    (assetToken(src) && Object.hasOwn(assets, src.slice(1))) || siteStock(src), `素材引用无效：${src}`,
   );
   const layouts = packet.pages ?? packet.pageLayouts?.[owner];
   invariant(Array.isArray(layouts) && layouts.length > 0 && layouts.length <= 60, 'pages 必须包含 1 至 60 页');
@@ -136,7 +134,7 @@ export function validatePacket(packet, mode) {
       palette, background: page.background, backgroundFit: page.backgroundFit,
       pageNumber: page.pageNumber ?? templateId !== 'free',
       elements: validateElements(page.elements, checkAsset),
-      visibility: mode === 'dec04-test' ? 'public-sanitized' : 'private', generation: 'authored',
+      visibility: 'private', generation: 'authored',
     };
   });
 

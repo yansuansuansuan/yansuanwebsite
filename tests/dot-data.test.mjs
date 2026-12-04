@@ -19,16 +19,19 @@ export const fixture = {
     events: [{ title: '校验', topic: '技术', body: '合成测试，不是用户手帐。' }],
     expenses: [{ amount: '12.00', currency: 'CNY' }],
   },
-  assets: { photo: 'journal-media/public/local-check.webp' },
+  assets: { photo: 'local-check.webp' },
   pages: [
     { title: '本地校验一', templateId: 'free', palette: { sheet: '#ffffff' }, elements: [body('原始页面'), photo('main', '@photo')] },
     { id: 'extra', title: '本地校验二', elements: [body('独立续页')] },
   ],
 };
+const vaultPacket = (data) => ({
+  ...data, assets: { photo: { id: 'ab'.repeat(16), mime: 'image/webp' } },
+});
 const base = { getCover: () => ({ dark: '#333333' }) };
 
 test('external records preserve hand placement, independent calendar and stable continuation IDs', () => {
-  const accepted = validatePacket(fixture, 'dec04-test');
+  const accepted = validatePacket(vaultPacket(fixture), 'vault');
   const provider = createJournalProvider(base, [accepted]);
   const book = buildBook(2026, provider);
   const page = book.pages[book.byId.get(fixture.owner)];
@@ -40,16 +43,16 @@ test('external records preserve hand placement, independent calendar and stable 
   assert(!provider.getRecord('2026-12-05'));
   const updated = structuredClone(fixture);
   updated.pages[0].title = '更新后';
-  const reopened = createJournalProvider(base, [validatePacket(updated, 'dec04-test')]);
+  const reopened = createJournalProvider(base, [validatePacket(vaultPacket(updated), 'vault')]);
   assert.equal(reopened.getPageLayouts(fixture.owner)[0].title, '更新后');
   provider.dispose();
   assert.equal(provider.getPageLayouts(fixture.owner).length, 0);
 });
 
-test('the test gate and renderer reject other dates, unsafe URLs and active SVG', () => {
+test('the private-only gate and renderer reject plaintext mode, unsafe URLs and active SVG', () => {
   assert.throws(() => validatePacket({ ...fixture, owner: 'day:2026-12-05' }, 'dec04-test'));
-  for (const src of ['https://invalid.example/icon.svg', 'data:image/svg+xml,<svg/>', '../secret.webp', 'journal-data/key.svg']) {
-    assert.throws(() => validatePacket({ ...fixture, assets: { photo: src } }, 'dec04-test'));
+  for (const src of ['https://invalid.example/icon.svg', 'data:image/svg+xml,<svg/>', '../secret.webp']) {
+    assert.throws(() => validatePacket({ ...fixture, assets: { photo: src } }, 'source'));
   }
   assert.throws(() => validateSvg('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(0)</script></svg>'));
   assert.throws(() => validateSvg('<svg xmlns="http://www.w3.org/2000/svg"><image href="https://example.com/photo"/></svg>'));
@@ -57,7 +60,7 @@ test('the test gate and renderer reject other dates, unsafe URLs and active SVG'
   assert.doesNotThrow(() => validateSvg('<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0L5 5"/></svg>'));
   const injected = structuredClone(fixture);
   injected.pages[0].elements[0].media = [{ src: 'https://invalid.example' }];
-  assert.equal(validatePacket(injected, 'dec04-test').pages[0].elements[0].media, undefined);
+  assert.equal(validatePacket(injected, 'source').pages[0].elements[0].media, undefined);
   assert.throws(() => validateIndex({ version: 1, entries: { bad: '../x.json' } }));
 });
 
@@ -69,7 +72,7 @@ test('hybrid envelopes require the password, authenticate bytes and support back
   const recipient = await importRecipient(config);
   const revision = newId();
   const media = newId();
-  const original = new Uint8Array(await readFile(new URL('../assets/journal/coffee.webp', import.meta.url)));
+  const original = new Uint8Array(await readFile(new URL('./fixtures/dot/fake-photo.webp', import.meta.url)));
   const packet = validatePacket({ ...fixture, assets: { photo: { id: media, mime: 'image/webp' } } }, 'vault');
   const [entry, image] = await Promise.all([
     seal(encodeJson(packet), recipient, config.keyId, 'entry', revision),
@@ -90,4 +93,19 @@ test('hybrid envelopes require the password, authenticate bytes and support back
   assert.equal(changed.keyId, config.keyId);
   await assert.rejects(unlockKey(changed, password));
   assert.equal(decodeJson(await unseal(entry, await unlockKey(changed, replacement), config.keyId, 'entry', revision)).owner, fixture.owner);
+});
+
+test('Dot rejects sensitive credentials before encrypting or rendering a packet', () => {
+  for (const extra of [
+    { password: 'irrelevant fixture' },
+    { apiKey: 'irrelevant fixture' },
+    { '支付凭证': 'irrelevant fixture' },
+    { text: '验证码：123456' },
+    { text: 'test card 4111 1111 1111 1111' },
+    { text: 'Password: sample-for-test' },
+    { text: 'sk-testOnlyFakeIdentifier0000000001' },
+    { attachment: 'payment-proof.webp' },
+  ]) assert.throws(() => validatePacket({ ...fixture, record: { ...fixture.record, ...extra } }, 'source'), /凭据/);
+  const extra = { text: '买茶 12 元，使用零钱付款。' };
+  assert.doesNotThrow(() => validatePacket({ ...fixture, record: { ...fixture.record, ...extra } }, 'source'));
 });

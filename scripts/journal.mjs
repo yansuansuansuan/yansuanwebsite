@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 import { createInterface } from 'node:readline/promises';
 import { Writable } from 'node:stream';
-import { readFile, readdir, realpath, mkdir, rename, unlink, writeFile } from 'node:fs/promises';
+import { readFile, readdir, realpath, mkdir, rename, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve, isAbsolute, sep } from 'node:path';
-import { invariant, localImage, mimeFor, OPAQUE_ID, publicImage, siteStock, TEST_DATE, validatePacket, VERSION } from '../journal/external-schema.js';
+import { invariant, localImage, mimeFor, OPAQUE_ID, validatePacket, VERSION } from '../journal/external-schema.js';
 import { validateIndex } from '../journal/external.js';
 import { checkImage } from '../journal/media.js';
 import { changePassword, decodeJson, encodeJson, importRecipient, initializeKey, newId, seal, unlockKey, unseal } from '../journal/vault-crypto.js';
@@ -14,7 +14,6 @@ const vault = join(data, 'vault');
 const keyPath = join(vault, 'key.json');
 const indexPath = join(vault, 'index.json');
 const configPath = join(data, 'config.json');
-const publicPacket = join(data, 'public', `${TEST_DATE}.json`);
 async function json(file) {
   const contents = await readFile(file, 'utf8');
   try { return JSON.parse(contents); }
@@ -57,26 +56,6 @@ async function readImage(root, name) {
   const image = await readFile(file);
   checkImage(image, mimeFor(name));
   return image;
-}
-
-function publicPaths(packet) {
-  const paths = new Set(Object.values(packet.assets));
-  function walk(value) {
-    if (!value || typeof value !== 'object') return;
-    for (const [key, item] of Object.entries(value)) {
-      if (['src', 'background', 'coverImage'].includes(key) && publicImage(item)) paths.add(item);
-      else if (typeof item === 'object') walk(item);
-    }
-  }
-  walk(packet.record);
-  walk(packet.pages);
-  return paths;
-}
-
-async function checkPublic(file, root = site) {
-  const packet = validatePacket(await json(file), 'dec04-test');
-  for (const path of publicPaths(packet)) await readImage(root, path);
-  return packet;
 }
 
 async function pack(packet, sourceRoot, keys, slot) {
@@ -140,48 +119,7 @@ async function listFiles(dir) {
 
 async function assertNoPlaintext() {
   const files = [...await listFiles(join(data, 'public')), ...await listFiles(join(site, 'journal-media', 'public'))];
-  invariant(files.length === 0, '公开测试文件尚在。请先执行 migrate-test 或移除这些测试文件');
-}
-
-async function migrate(keys) {
-  invariant((await json(configPath)).mode === 'dec04-test', '当前不是指定的明文测试阶段');
-  const checked = await checkPublic(publicPacket);
-  const expected = [...publicPaths(checked)].filter((path) => !siteStock(path));
-  const existing = [...await listFiles(join(data, 'public')), ...await listFiles(join(site, 'journal-media', 'public'))];
-  const expectedFiles = new Set([publicPacket, ...expected.map((path) => resolve(site, path))]);
-  invariant(existing.every((file) => expectedFiles.has(file)), '还有其他未归属的测试文件，请保留外部备份后先处理');
-  const [password] = await passwords('手帐密码：');
-  const key = await unlockKey(keys, password);
-  const index = await json(indexPath);
-  for (const [, rev] of validateIndex(index)) {
-    const encrypted = await json(join(vault, 'entries', `${rev}.json`));
-    const candidate = decodeJson(await unseal(encrypted, key, keys.keyId, 'entry', rev));
-    invariant(candidate.owner !== checked.owner, '索引已含该日期；请核对之前的迁移回执');
-  }
-  const aliases = new Map();
-  const occupied = new Set(Object.keys(checked.assets));
-  for (const [id, path] of Object.entries(checked.assets)) aliases.set(path, id);
-  for (const path of expected) {
-    if (aliases.has(path)) continue;
-    let id = `migrated-${newId()}`;
-    while (occupied.has(id)) id = `migrated-${newId()}`;
-    aliases.set(path, id);
-    occupied.add(id);
-  }
-  const replace = (src) => aliases.has(src) ? `@${aliases.get(src)}` : src;
-  function transform(value) {
-    if (Array.isArray(value)) return value.map(transform);
-    if (!value || typeof value !== 'object') return value;
-    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key,
-      ['src', 'background', 'coverImage'].includes(key) && typeof item === 'string' ? replace(item) : transform(item)]));
-  }
-  const packet = transform(checked);
-  packet.assets = { ...checked.assets, ...Object.fromEntries([...aliases].filter(([path]) => !siteStock(path)).map(([path, id]) => [id, path])) };
-  const result = await pack(packet, site, keys);
-  await verifyVault(keys, key);
-  for (const file of expectedFiles) await unlink(file);
-  await activate(keys);
-  return result;
+  invariant(files.length === 0, '公开测试路径中仍有文件，请先从仓库移出并离线保管');
 }
 
 async function activate(keys) {
@@ -200,9 +138,6 @@ async function main([command, first, second, third]) {
     const key = await initializeKey(password);
     await writeFile(first, JSON.stringify(key, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
     console.log('已生成密码保护的密钥备份。公钥指纹', key.keyId);
-  } else if (command === 'check-test') {
-    await checkPublic(first ?? publicPacket);
-    console.log('12 月 4 日测试数据及素材检查通过');
   } else if (command === 'pack') {
     invariant(first, '用法：pack <源数据.json> [slot 或 -] [密钥配置.json]');
     invariant(outside(first), '私人明文源文件须放在仓库目录之外');
@@ -222,10 +157,6 @@ async function main([command, first, second, third]) {
     const keys = await json(first ?? keyPath);
     const [password] = await passwords('手帐密码：');
     console.log(await verifyVault(keys, await unlockKey(keys, password)));
-  } else if (command === 'migrate-test') {
-    invariant(first, '用法：migrate-test <密钥备份.json>');
-    const { slot, revision } = await migrate(await json(first));
-    console.log(JSON.stringify({ slot, revision }));
   } else if (command === 'change-password') {
     const keys = await json(keyPath);
     invariant(second === undefined, '用法：change-password [外部新备份.json]');
@@ -247,7 +178,7 @@ async function main([command, first, second, third]) {
     await save(keyPath, keys);
     console.log('密钥备份已验证并恢复');
   } else {
-    console.log('用法：node scripts/journal.mjs init|check-test|pack|activate|verify|migrate-test|change-password|recover-key');
+    console.log('用法：node scripts/journal.mjs init|pack|activate|verify|change-password|recover-key');
     if (command) process.exitCode = 1;
   }
 }

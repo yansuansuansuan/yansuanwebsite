@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f7ecdf">
   <title>个人手帐屋</title>
-  <link rel="stylesheet" href="style.css?v=0.4">
-  <link rel="stylesheet" href="journal/reader.css?v=0.5">
+  <link rel="stylesheet" href="style.css?v=0.6">
+  <link rel="stylesheet" href="journal/reader.css?v=0.6">
   <link rel="preload" as="image" href="assets/scene/room.webp">
 </head>
 <body>
@@ -60,9 +60,13 @@
 
   <dialog id="music-dialog" class="panel" aria-labelledby="music-title">
     <header><h2 id="music-title">音乐播放器</h2><form method="dialog"><button class="close" aria-label="关闭">×</button></form></header>
-    <img class="player-art" src="assets/scene/music-player.webp" alt="">
-    <p class="track-name">窗边小曲</p>
-    <audio id="audio" controls loop preload="none" src="assets/scene/window-melody.mp3"></audio>
+    <img class="player-art" src="assets/objects/music-player.png" width="1672" height="941" alt="蝴蝶结装饰的复古收音机，顶部坐着一只玄凤">
+    <p class="track-name"><strong>晚风</strong><span>陈婧霏</span></p>
+    <div class="music-embed" id="music-embed"></div>
+    <div class="music-source">
+      <button type="button" class="quiet" id="music-switch">切换到 Apple Music 试听</button>
+      <a id="music-original" target="_blank" rel="noopener noreferrer">打开官方播放页 ↗</a>
+    </div>
   </dialog>
 
   <dialog id="journal-access" class="panel" aria-labelledby="journal-access-title">
@@ -143,6 +147,6 @@
       <button type="button" class="index-button" id="print-page">打印当前页</button>
     </div>
   </dialog>
-  <script type="module" src="app.js?v=0.6-privacy"></script>
+  <script type="module" src="app.js?v=0.6"></script>
 </body>
 </html>

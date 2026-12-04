@@ -5,7 +5,7 @@ import {
   weekStart, yearForPage, yearId, yearWeeks,
 } from '../journal/model.js';
 import { pageLayout } from '../journal/pages.js';
-import { sampleProvider } from '../journal/sample.js';
+import { sampleProvider } from './fixtures/journal/sample.js';
 
 test('each calendar date owns a stable base page, including leap days and empty dates', () => {
   for (const [year, expected] of [[1900, 365], [2024, 366], [2026, 365], [2000, 366]]) {

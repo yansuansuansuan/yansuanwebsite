@@ -1,4 +1,4 @@
-import { addDays, SAMPLE_DATE } from './model.js';
+import { addDays, SAMPLE_DATE } from '../../../journal/model.js';
 
 const event = (time, title, topic, body, highlight, photo) => ({ time, title, topic, body, highlight, photo });
 

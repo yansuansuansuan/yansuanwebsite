@@ -1,6 +1,6 @@
 # 示例手帐素材
 
-照片来自 Unsplash，按 [Unsplash License](https://unsplash.com/license) 使用。手帐文字、日期与照片组合为虚构示例。面包贴纸裁自 bread。房间原有的女孩和玄凤插画也用于部分页的装饰。
+测试目录里的旧样例照片来自 Unsplash，按 [Unsplash License](https://unsplash.com/license) 使用。手帐文字、日期与照片组合为虚构示例。面包贴纸裁自 bread。房间原有的女孩和玄凤插画也用于部分页的装饰。
 
 | 文件 | 原图 |
 | --- | --- |
