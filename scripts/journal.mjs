@@ -136,7 +136,7 @@ async function activate(keys) {
 async function main([command, first, second, third]) {
   if (command === 'init') {
     invariant(first && outside(first), '初始化备份路径须在仓库目录之外');
-    const [password, confirm] = await passwords('新密码（至少 16 字符）：', '再输入一次：');
+    const [password, confirm] = await passwords('新密码（至少 8 字符）：', '再输入一次：');
     invariant(password === confirm, '两次密码不一致');
     const key = await initializeKey(password);
     await writeFile(first, JSON.stringify(key, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
@@ -164,7 +164,7 @@ async function main([command, first, second, third]) {
     const keys = await json(keyPath);
     invariant(second === undefined, '用法：change-password [外部新备份.json]');
     if (first) invariant(outside(first), '备份路径须在仓库目录之外');
-    const [password, replacement, confirm] = await passwords('现有密码：', '新密码（至少 16 字符）：', '再输入一次：');
+    const [password, replacement, confirm] = await passwords('现有密码：', '新密码（至少 8 字符）：', '再输入一次：');
     invariant(replacement === confirm, '两次密码不一致');
     const changed = await changePassword(keys, password, replacement);
     await unlockKey(changed, replacement);
