@@ -1,20 +1,26 @@
-import { defaultScene, scenery } from './data.js';
+import { defaultScene, roomSourceDate, scenery, validateRoomIndex, validateRoomSnapshot } from './data.js?v=0.9';
 import { mountMusic } from './music.js';
-import { mountJournal } from './journal/reader.js?v=0.7';
+import { mountJournal } from './journal/reader.js?v=0.9';
 
-import { calendarCells, formatDate, localDateKey, MIN_YEAR, MAX_YEAR } from './journal/model.js?v=0.5';
+import { addDays, calendarCells, formatDate, localDateKey, MIN_YEAR, MAX_YEAR } from './journal/model.js?v=0.5';
 
 const find = (selector) => document.querySelector(selector);
 const art = (name) => `assets/scene/${name}.webp`;
 const scene = find('#scene');
-const settings = { ...defaultScene };
+const liveSettings = {};
+let dateSettings = {};
+let selectedDate = null;
+const roomDate = () => selectedDate ?? localDateKey();
+let publishedDates = [];
+let loadedRoom;
+let roomRequest = 0;
+let indexRequest = 0;
 const lamp = find('.lamp');
 const seasonInput = find('#season');
 const weatherInput = find('#condition');
 const timeInput = find('#time');
 
-function localSeason(date) {
-  const month = date.getMonth() + 1;
+function localSeason(month) {
   if (month >= 3 && month <= 5) return 'spring';
   if (month >= 6 && month <= 8) return 'summer';
   if (month >= 9 && month <= 11) return 'autumn';
@@ -38,53 +44,68 @@ function renderWeather(weather) {
   }
 }
 
+const renderedDecor = new WeakMap();
+
 function renderDecor(layer, items) {
-  layer.replaceChildren(...items.map(({ image, x, y, width }) => {
+  if (renderedDecor.get(layer) === items) return;
+  renderedDecor.set(layer, items);
+  layer.replaceChildren(...items.map(({ image, x, y, width, rotation = 0, opacity = 1 }) => {
     const element = new Image();
-    element.src = art(image);
+    element.src = image;
     element.alt = '';
-    Object.assign(element.style, { left: `${x}%`, top: `${y}%`, width: `${width}%` });
+    Object.assign(element.style, { left: `${x}%`, top: `${y}%`, width: `${width}%`, transform: `rotate(${rotation}deg)`, opacity });
     return element;
   }));
 }
 
-function renderScene(date = new Date()) {
-  const season = settings.season === 'auto' ? localSeason(date) : settings.season;
+function renderScene() {
+  const now = new Date();
+  const today = localDateKey(now);
+  const date = selectedDate ?? today;
+  const source = roomSourceDate(date, today, publishedDates);
+  const snapshot = source === loadedRoom?.date ? loadedRoom : undefined;
+  const settings = { ...defaultScene, ...snapshot, ...(selectedDate ? dateSettings : liveSettings) };
+  const month = Number(date.slice(5, 7));
+  const season = settings.season === 'auto' ? localSeason(month) : settings.season;
   const snowy = settings.weather === 'snow';
   const landscape = find('#landscape');
-  const path = art(snowy ? 'winter-snow' : scenery[season]);
+  const path = settings.landscape ?? art(snowy ? 'winter-snow' : scenery[season]);
   if (landscape.getAttribute('src') !== path) landscape.src = path;
-  const daylight = date.getHours() >= 6 && date.getHours() < 19;
+  const daylight = date !== today || (now.getHours() >= 6 && now.getHours() < 19);
+  scene.dataset.date = date;
   scene.dataset.time = settings.time === 'auto' ? (daylight ? 'day' : 'night') : settings.time;
+  scene.dataset.lamp = settings.lamp;
+  lamp.setAttribute('aria-pressed', String(settings.lamp === 'on'));
   renderWeather(settings.weather);
-  find('.calendar-date small').textContent = `${date.getMonth() + 1}月`;
-  find('.calendar-date b').textContent = date.getDate();
+  renderDecor(find('#life'), settings.life);
+  renderDecor(find('#festivals'), settings.festivals);
+  seasonInput.value = settings.season;
+  weatherInput.value = settings.weather;
+  timeInput.value = settings.time;
+  find('.calendar-date small').textContent = `${month}月`;
+  find('.calendar-date b').textContent = Number(date.slice(8));
+  renderRoomBrowser(date, today, snapshot);
 }
-
-renderDecor(find('#life'), settings.life);
-renderDecor(find('#festivals'), settings.festivals);
-scene.dataset.lamp = 'on';
-renderScene();
-setInterval(() => {
-  renderScene();
-  if (calendarDialog.open && displayedToday !== localDateKey()) renderCalendar();
-}, 30_000);
 
 function updateSettings(event) {
   if (event.target === seasonInput && weatherInput.value === 'snow' && seasonInput.value !== 'winter') {
     weatherInput.value = 'none';
   }
   if (weatherInput.value === 'snow') seasonInput.value = 'winter';
-  Object.assign(settings, { season: seasonInput.value, time: timeInput.value, weather: weatherInput.value });
+  const overrides = selectedDate ? dateSettings : liveSettings;
+  Object.assign(overrides, {
+    season: seasonInput.value, time: timeInput.value, weather: weatherInput.value,
+  });
+  if (event.target !== timeInput) overrides.landscape = undefined;
   renderScene();
 }
 
 find('#settings').addEventListener('change', updateSettings);
 find('#settings-button').addEventListener('click', () => find('#settings').showModal());
 lamp.addEventListener('click', () => {
-  const on = scene.dataset.lamp !== 'on';
-  scene.dataset.lamp = on ? 'on' : 'off';
-  lamp.setAttribute('aria-pressed', String(on));
+  const settings = selectedDate ? dateSettings : liveSettings;
+  settings.lamp = scene.dataset.lamp === 'on' ? 'off' : 'on';
+  renderScene();
 });
 mountMusic(find('.player'), find('#music-dialog'));
 
@@ -119,11 +140,32 @@ for (const button of document.querySelectorAll('.object')) {
 const calendarDialog = find('#calendar-dialog');
 const calendarHeading = find('#month-name');
 const calendarBody = find('.month-grid tbody');
+const roomBrowser = find('#room-browser');
+const dateHeading = find('#room-date-title');
+const roomDescription = find('#room-date-description');
+const roomToday = find('#room-today');
+const roomJournal = find('#room-journal');
+const [firstDate, lastDate] = [`${MIN_YEAR}-01-01`, `${MAX_YEAR}-12-31`];
 let month = new Date();
 let displayedToday;
 const previousMonth = find('#month-prev');
 const nextMonth = find('#month-next');
-const { openDate } = mountJournal({ scene, trigger: find('.journal') });
+const { openDate } = mountJournal({ scene, trigger: find('.journal'), getRoomDate: roomDate });
+
+const fullDate = (date) => `${date.slice(0, 4)} 年 ${formatDate(date)}`;
+
+function renderRoomBrowser(date, today, snapshot) {
+  if (roomBrowser.hidden) return;
+  const heading = date === today ? `今天 · ${fullDate(date)}` : fullDate(date);
+  if (dateHeading.textContent !== heading) dateHeading.textContent = heading;
+  const label = snapshot?.date === date ? '房间快照' : snapshot
+    ? `沿用 ${fullDate(snapshot.date)}的房间快照` : '默认房间';
+  const description = snapshot?.title ? `${label} · ${snapshot.title}` : label;
+  if (roomDescription.textContent !== description) roomDescription.textContent = description;
+  roomToday.disabled = date === today;
+  find('#room-prev-day').disabled = date <= firstDate;
+  find('#room-next-day').disabled = date >= lastDate;
+}
 
 function renderCalendar() {
   const year = month.getFullYear();
@@ -133,6 +175,8 @@ function renderCalendar() {
   calendarHeading.textContent = `${year} 年 ${number} 月`;
   previousMonth.disabled = year === MIN_YEAR && number === 1;
   nextMonth.disabled = year === MAX_YEAR && number === 12;
+  const selected = roomDate();
+  const focusDate = calendarBody.contains(document.activeElement) ? document.activeElement.dataset.date : undefined;
   calendarBody.replaceChildren();
   for (let index = 0; index < days.length; index += 7) {
     const row = calendarBody.insertRow();
@@ -143,32 +187,102 @@ function renderCalendar() {
       button.type = 'button';
       button.dataset.date = date;
       button.textContent = Number(date.slice(8));
-      button.setAttribute('aria-label', `${date.slice(0, 4)} 年 ${formatDate(date)}`);
+      const published = publishedDates.includes(date);
+      button.setAttribute('aria-label', published ? `${fullDate(date)}，有房间快照` : fullDate(date));
+      button.setAttribute('aria-pressed', String(date === selected));
       if (date === displayedToday) button.setAttribute('aria-current', 'date');
+      if (published) button.classList.add('snapshot-day');
       cell.append(button);
+      if (date === focusDate) button.focus({ preventScroll: true });
     }
   }
 }
 
-function selectDate(date) {
-  calendarDialog.close();
-  void openDate(date);
+async function readRoomJson(path) {
+  const url = new URL(path, document.baseURI);
+  url.searchParams.set('t', Date.now());
+  const response = await fetch(url, { cache: 'no-store', redirect: 'error' });
+  if (!response.ok) throw new Error('房间快照无法读取');
+  return response.json();
 }
 
-find('.calendar').addEventListener('click', () => {
-  month = new Date();
+async function loadSelectedRoom() {
+  const request = ++roomRequest;
+  const date = roomSourceDate(roomDate(), localDateKey(), publishedDates);
+  renderScene();
+  if (!date) return;
+  try {
+    const snapshot = validateRoomSnapshot(await readRoomJson(`room-data/days/${date}.json`), date);
+    if (request === roomRequest) {
+      loadedRoom = snapshot;
+      renderScene();
+    }
+  } catch {
+    // Missing or malformed files leave the room at its default or last valid state.
+  }
+}
+
+async function refreshRooms() {
+  const request = ++indexRequest;
+  try {
+    const dates = validateRoomIndex(await readRoomJson('room-data/index.json'));
+    if (request !== indexRequest) return;
+    publishedDates = dates;
+  } catch {
+    return;
+  }
+  if (calendarDialog.open) renderCalendar();
+  await loadSelectedRoom();
+}
+
+function selectDate(date) {
+  if (date !== roomDate()) dateSettings = {};
+  selectedDate = date === localDateKey() ? null : date;
+  void loadSelectedRoom();
+  if (calendarDialog.open) {
+    calendarDialog.close();
+    dateHeading.focus();
+  }
+}
+
+function openRoomCalendar() {
+  roomBrowser.hidden = false;
+  renderScene();
+  const [year, number] = roomDate().split('-').map(Number);
+  month = new Date(year, number - 1, 1);
   renderCalendar();
   calendarDialog.showModal();
-  calendarBody.querySelector('[aria-current="date"]')?.focus();
-});
+  calendarBody.querySelector('[aria-pressed="true"]')?.focus();
+  void refreshRooms();
+}
+
+find('.calendar').addEventListener('click', openRoomCalendar);
+find('#room-choose-day').addEventListener('click', openRoomCalendar);
 calendarBody.addEventListener('click', (event) => {
   const button = event.target.closest('button[data-date]');
   if (button) selectDate(button.dataset.date);
 });
-find('#today').addEventListener('click', () => selectDate(localDateKey()));
+find('#calendar-today').addEventListener('click', () => selectDate(localDateKey()));
+roomToday.addEventListener('click', () => {
+  selectDate(localDateKey());
+  dateHeading.focus();
+});
+roomJournal.addEventListener('click', () => { void openDate(roomDate(), roomJournal); });
+for (const [button, offset] of [[find('#room-prev-day'), -1], [find('#room-next-day'), 1]]) {
+  button.addEventListener('click', () => selectDate(addDays(roomDate(), offset)));
+}
 for (const [button, offset] of [[previousMonth, -1], [nextMonth, 1]]) {
   button.addEventListener('click', () => {
     month = new Date(month.getFullYear(), month.getMonth() + offset, 1);
     renderCalendar();
   });
 }
+
+renderScene();
+void refreshRooms();
+setInterval(() => {
+  const changed = scene.dataset.date !== roomDate();
+  renderScene();
+  if (changed) void refreshRooms();
+  if (calendarDialog.open && displayedToday !== localDateKey()) renderCalendar();
+}, 30_000);

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>私人手帐 · 美术样张</title>
+  <link rel="stylesheet" href="../../journal/reader.css?v=0.7">
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; color: #f2ebdf; background: #343449; font-family: system-ui, sans-serif; }
+    header { width: min(1240px, calc(100% - 32px)); margin: 26px auto 22px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+    h1 { margin: 0; font: 500 clamp(20px, 3vw, 28px)/1.25 "Journal Hand Complete", "Noto Serif CJK SC", serif; letter-spacing: .07em; }
+    header p { margin: 6px 0 0; color: #e5d9d4; font-size: 13px; }
+    nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    nav a { color: #f1e5d3; border: 1px solid #d8c8b554; padding: 8px 12px; border-radius: 30px; text-decoration: none; font-size: 13px; }
+    nav a:hover, nav a:focus-visible { background: #d5bfab30; }
+    main { display: grid; grid-template-columns: repeat(2, minmax(0, 600px)); justify-content: center; gap: 20px; padding: 0 12px 34px; }
+    main > article { box-shadow: 0 14px 33px #17152080; }
+    @media (max-width: 760px) { main { grid-template-columns: minmax(0,600px); gap: 27px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div><h1>私人手帐 · 美术样张</h1><p>600 × 850 · 虚构内容与合成照片</p></div>
+    <nav aria-label="样张编号"><a href="#proof-1">01 雨停在旧书店</a><a href="#proof-2">02 梨子烤到金黄</a></nav>
+  </header>
+  <main id="proofs" aria-label="手帐样张"></main>
+  <script type="module" src="./preview.js"></script>
+</body>
+</html>

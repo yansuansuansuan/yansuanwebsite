@@ -109,3 +109,17 @@ test('Dot rejects sensitive credentials before encrypting or rendering a packet'
   const extra = { text: '买茶 12 元，使用零钱付款。' };
   assert.doesNotThrow(() => validatePacket({ ...fixture, record: { ...fixture.record, ...extra } }, 'source'));
 });
+
+test('animal art is opt-in and old stored layouts can still be opened', () => {
+  const sample = structuredClone(fixture);
+  const illustration = { ...sample.pages[0].elements[1], type: 'illustration', id: 'bird', src: 'assets/scene/bird.webp' };
+  sample.pages[0].elements.push(illustration);
+  assert.throws(() => validatePacket(sample, 'source'), /当天内容证据/);
+  assert(!validatePacket(vaultPacket(sample), 'vault').pages[0].elements.some((element) => element.id === 'bird'));
+  sample.record.animalContext = [{ name: '鸟', mention: '玄凤' }];
+  assert.throws(() => validatePacket(sample, 'source'), /当天内容证据/);
+  sample.record.events[0].body += '今天看到玄凤。';
+  assert(validatePacket(sample, 'source').pages[0].elements.some((element) => element.id === 'bird'));
+  sample.pages[0].elements.push({ ...illustration, id: 'person', src: 'assets/scene/girl.webp' });
+  assert.throws(() => validatePacket(sample, 'source'), /房间专用/);
+});

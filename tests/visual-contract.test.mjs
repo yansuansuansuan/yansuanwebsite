@@ -18,7 +18,9 @@ test('none of the default surfaces or legacy sticker names adds an archived anim
   const { elements } = pageLayout(month, { ...empty, getRecord: (day) => day === '2026-12-04' ? legacy : null });
   assert.deepEqual(elements.find((element) => element.id === '2026-12-04').media.map(({src}) => src), [stickers.stars.src]);
   const room = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-  assert(!/\/bird\.webp|assets\/objects\/music-player\.png|assets\/scene\/journal\.webp/.test(room));
+  assert(room.includes('class="bird" src="assets/scene/bird.webp"'));
+  assert(room.includes('class="girl" src="assets/scene/girl.webp"'));
+  assert(!/assets\/objects\/music-player\.png|assets\/scene\/journal\.webp/.test(room));
   assert(room.includes('assets/scene/journal-no-animals.webp'));
 });
 

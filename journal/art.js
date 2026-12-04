@@ -1,11 +1,11 @@
 import { image } from './elements.js';
 
-// Only context-neutral materials are available to automatic templates.
-// Character art stays as files, not in this selectable default registry.
 export const stickers = Object.freeze({
   bun: { src: 'assets/journal/bun-cutout.webp', label: '面包剪贴' },
   arrow: { src: 'assets/journal/stickers/arrow.svg', label: '' },
   rain: { src: 'assets/journal/stickers/rain.svg', label: '' },
+  sprig: { src: 'assets/journal/stickers/sprig.svg', label: '' },
+  postmark: { src: 'assets/journal/stickers/postmark.svg', label: '' },
   stars: { src: 'assets/journal/stickers/stars.svg', label: '' },
 });
 

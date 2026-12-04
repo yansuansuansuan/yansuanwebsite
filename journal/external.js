@@ -1,4 +1,4 @@
-import { assetToken, invariant, OPAQUE_ID, siteStock, validatePacket, VERSION } from './external-schema.js';
+import { assetToken, invariant, OPAQUE_ID, siteStock, validatePacket, VERSION } from './external-schema.js?v=0.9';
 import { decodeJson, unlockKey, unseal } from './vault-crypto.js';
 import { checkImage } from './media.js';
 

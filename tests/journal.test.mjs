@@ -133,3 +133,22 @@ test('calendar collage and review sections draw from dated events', () => {
     assert(layout.elements.filter((item) => item.type === 'link').every((item) => byId.has(item.target)));
   }
 });
+
+test('every built-in template stays free of automatic characters', () => {
+  const empty = { getRecord: () => null, getCover: () => ({ title: '空白样本' }) };
+  for (const page of buildBook(2026, empty).pages) {
+    for (const element of pageLayout(page, empty).elements) {
+      assert(!/assets\/scene\/(girl|bird)\.webp/.test(element.src ?? ''), page.id);
+    }
+  }
+});
+
+test('an explicit free page ignores template hooks and same-id authored items replace template defaults', () => {
+  const supplied = [{ id: 'title', content: '作者的字' }];
+  const passed = pageLayout({ templateId: 'free', elements: supplied }, {
+    getTemplate: () => () => ({ elements: [{ id: 'unsolicited' }] }),
+  });
+  assert.deepEqual(passed.elements, supplied);
+  const fixed = pageLayout({ templateId: 'notes', type: 'notes', year: 2026, elements: supplied }, {});
+  assert.deepEqual(fixed.elements.filter(({ id }) => id === 'title'), supplied);
+});

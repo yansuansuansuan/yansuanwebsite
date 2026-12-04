@@ -124,6 +124,9 @@ async function assertNoPlaintext() {
 
 async function activate(keys) {
   await assertNoPlaintext();
+  const config = await json(configPath);
+  invariant(config.mode === 'vault-pending' || (config.mode === 'vault' && config.keyId === keys.keyId),
+    '站点已使用另一把密钥，请使用原来的备份');
   // The key file and the activation switch are committed with the index.
   await importRecipient(keys);
   await save(keyPath, keys);

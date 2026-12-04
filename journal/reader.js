@@ -1,8 +1,8 @@
 import { buildBook, dayId, localDateKey, MAX_YEAR, MIN_YEAR, monthId,
   spreadStart, weekLabel, weekStart, yearForPage, yearId, yearWeeks } from './model.js?v=0.5';
-import { readyPageImages, renderPage } from './pages.js?v=0.7';
-import { createJournalProvider, openVault, readJournalConfig } from './external.js?v=0.6';
-import { monthTheme } from './art.js?v=0.7';
+import { readyPageImages, renderPage } from './pages.js?v=0.9';
+import { createJournalProvider, openVault, readJournalConfig } from './external.js?v=0.9';
+import { monthTheme } from './art.js?v=0.4';
 // Core templates and empty calendar pages are shared by both data sources.
 const coverStyles = {
   2025: { cloth: '#873f55', dark: '#4b263c', trim: '#eacaa9', title: '写给旧时光' },
@@ -41,7 +41,7 @@ function validYear(year) {
   return Number.isInteger(year) && year >= MIN_YEAR && year <= MAX_YEAR;
 }
 
-export function mountJournal({ scene, trigger }) {
+export function mountJournal({ scene, trigger, getRoomDate = localDateKey }) {
   const byId = (id) => document.getElementById(id);
   const reader = byId('reader');
   const directory = byId('journal-index');
@@ -299,8 +299,11 @@ export function mountJournal({ scene, trigger }) {
     book = buildBook(year, provider);
   }
 
-  async function openReader(initialPage = null) {
+  let returnFocus = trigger;
+
+  async function openReader(initialPage = null, opener = trigger) {
     if (opening || reader.open) return;
+    returnFocus = opener;
     opening = true;
     try {
       const config = await readJournalConfig();
@@ -335,7 +338,7 @@ export function mountJournal({ scene, trigger }) {
     scene.classList.add('opening');
     if (!reduceMotion.matches) await wait(230);
     if (!opening) return;
-    // Open the current date; prior reading position remains available in the directory.
+    // Prior reading position remains available in the directory.
     render();
     const openingCover = renderPage(book.pages[0], provider);
     openingCover.classList.add('opening-cover');
@@ -365,7 +368,7 @@ export function mountJournal({ scene, trigger }) {
     delete reader.dataset.transition;
     scene.style.removeProperty('transform-origin');
     closing = false;
-    trigger.focus({ preventScroll: true });
+    returnFocus.focus({ preventScroll: true });
   }
 
   function syncWeeks(preferred) {
@@ -404,7 +407,7 @@ export function mountJournal({ scene, trigger }) {
     if (dayField.reportValidity()) jump(dayId(dayField.value));
   }
 
-  trigger.addEventListener('click', () => { void openReader(); });
+  trigger.addEventListener('click', () => { void openDate(getRoomDate()); });
   byId('reader-back').addEventListener('click', closeReader);
   reader.addEventListener('cancel', (event) => {
     event.preventDefault();
@@ -543,7 +546,7 @@ export function mountJournal({ scene, trigger }) {
     privatePosition = undefined;
   });
 
-  const openDate = (date) => openReader(dayId(date));
+  const openDate = (date, opener) => openReader(dayId(date), opener);
   const route = new URLSearchParams(location.search).get('journal') ?? '';
   if (/^\d{4}-\d{2}-\d{2}$/.test(route)) void openDate(route);
   else if (/^\d{4}-(0[1-9]|1[0-2])$/.test(route)) void openReader(`month:${route}`);

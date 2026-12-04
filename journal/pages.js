@@ -1,4 +1,4 @@
-import { pageLayout } from './templates.js?v=0.7';
+import { pageLayout } from './templates.js?v=0.9';
 export { pageLayout };
 
 function assignAsset(img, src, provider) {
@@ -33,6 +33,7 @@ function elementNode(element, provider, layer) {
   block.className = ['canvas-element', `element-${type}`, variant, frame && `frame-${frame}`,
     font && `font-${font}`, shape && `shape-${shape}`, className].filter(Boolean).join(' ');
   block.dataset.elementId = element.id;
+  block.dataset.z = element.z ?? 1;
   if (locked) block.dataset.locked = 'true';
   for (const [name, value] of Object.entries({
     x, y, w: width, h: height, rotation: `${rotation}deg`, layer,
@@ -48,6 +49,8 @@ function elementNode(element, provider, layer) {
   if (weight) block.style.fontWeight = weight;
   if (direction) block.style.writingMode = direction;
   if (colorIndex !== undefined) block.dataset.color = colorIndex;
+  const polygon = clip && `polygon(${clip.map(([px, py]) => `${px}% ${py}%`).join(', ')})`;
+  if (polygon && !src) block.style.clipPath = polygon;
   if (type === 'link') {
     block.type = 'button';
     block.dataset.jump = target;
@@ -71,7 +74,8 @@ function elementNode(element, provider, layer) {
     asset.draggable = false;
     if (objectPosition) asset.style.objectPosition = objectPosition;
     if (objectFit) asset.style.objectFit = objectFit;
-    if (clip) asset.style.clipPath = `polygon(${clip.map(([x, y]) => `${x}% ${y}%`).join(', ')})`;
+    else if (type === 'photo') asset.style.objectFit = frame === 'round' ? 'cover' : 'contain';
+    if (polygon) asset.style.clipPath = polygon;
     if (cornerRadius !== undefined) asset.style.borderRadius = 'inherit';
     block.prepend(asset);
   }
@@ -134,7 +138,7 @@ export function renderPage(page, provider) {
     canvas.append(img);
   }
   canvas.append(...elementsFor(layout.elements, provider));
-  if (page.pageNumber !== false && page.type !== 'cover' && page.type !== 'back') {
+  if ((page.pageNumber ?? layout.templateId !== 'free') && page.type !== 'cover' && page.type !== 'back') {
     const number = document.createElement('span');
     number.className = 'leaf-number';
     number.textContent = String(page.order + 1).padStart(2, '0');

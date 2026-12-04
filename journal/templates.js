@@ -1,6 +1,6 @@
 import { calendarCells, dayId, formatDate, MONTHS, monthDates, monthId, shortDate, weekDates, weekLabel, yearId } from './model.js';
 import { decor, image, link, photo, text } from './elements.js';
-import { monthTheme, sticker, stickers } from './art.js?v=0.7';
+import { monthTheme, sticker, stickers } from './art.js?v=0.9';
 import { dayHighlights, themeHighlights } from './summaries.js';
 
 const HOLIDAYS = { '01-01': '元旦', '05-01': '劳动节', '10-01': '国庆节' };
@@ -50,6 +50,7 @@ function directoryTemplate({ year }) {
   const shortcuts = [['year-calendar', '年历'], ['plan', '计划与愿望'], ['annual', '年度回顾'], ['notes', '自由笔记']];
   return paper('linen', 'dots', [
     label(`${year} / 年度目录`), title('一年十二扇小窗', 59),
+    sticker('postmark', 'postmark', 475, 35, 84, 108, { rotation: -12, opacity: .62 }),
     ...months,
     ...shortcuts.map(([id, name], index) =>
       link(id, 39 + index * 132, 747, 123, 45, yearId(id, year), name, { variant: 'index-chip' })),
@@ -75,6 +76,7 @@ function yearCalendarTemplate({ year }) {
 function planningTemplate({ year, type }) {
   if (type === 'notes') return paper('linen', 'grid', [
     label(`${year} / FREE NOTES`), title('自由笔记'),
+    decor('margin-tape', 382, 740, 126, 25, { shape: 'washi', rotation: -8, opacity: .52 }),
     hand('margin', 43, 781, 371, 38, '随手画几笔，或写下想留住的话。', 21),
   ]);
   return paper('lavender', 'dots', [
@@ -97,6 +99,7 @@ function dividerTemplate({ year, month }) {
     label(`${year} / ${MONTHS[month - 1]}`),
     text('number', 47, 90, 315, 185, String(month).padStart(2, '0'), { font: 'editorial', fontSize: 167, className: 'chapter-number' }),
     motif(month, 'art', 118, 267, 352, 326, { rotation: -8 }),
+    decor('paper-underline', 164, 715, 267, 5, { shape: 'brush', opacity: .8 }),
     hand('name', 63, 634, 474, 84, name, 68, { align: 'center' }),
     link('calendar', 197, 755, 206, 45, monthId('month', year, month), '打开本月月历 ↗', { variant: 'index-chip' }),
   ]);
@@ -105,10 +108,11 @@ function dividerTemplate({ year, month }) {
 function calendarArt(record) {
   const cell = record?.calendar;
   if (!cell?.media) return null;
-  return cell.media.map((item) => item.sticker
-    ? { src: (Object.hasOwn(stickers, item.sticker) ? stickers[item.sticker].src : undefined), frame: 'cutout', alt: (Object.hasOwn(stickers, item.sticker) ? stickers[item.sticker].label : undefined) }
-    : { src: item.src ?? (item.asset && photo(item.asset)), frame: item.frame, alt: item.alt })
-    .filter(({ src }) => src);
+  return cell.media.map((item) => {
+    if (!item.sticker) return { src: item.src ?? (item.asset && photo(item.asset)), frame: item.frame, alt: item.alt };
+    const sticker = Object.hasOwn(stickers, item.sticker) ? stickers[item.sticker] : undefined;
+    return { src: sticker?.src, frame: 'cutout', alt: sticker?.label };
+  }).filter(({ src }) => src);
 }
 
 function monthTemplate({ year, month }, provider) {
@@ -140,6 +144,7 @@ function monthTemplate({ year, month }, provider) {
     label(`${year} / ${MONTHS[month - 1]} / ${monthTheme(month).name}${fictional(monthRecords)}`),
     title(`${month} 月月历`, 66), motif(month, 'month-art', 446, 41, 110, 107, { rotation: 8 }),
     ...weekdays, ...dates,
+    decor('footer-tape', 45, 789, 80, 18, { shape: 'washi', rotation: -9, opacity: .63 }),
     decor('footer-rule', 150, 790, 355, 10, { shape: 'write-line' }),
   ]);
 }
@@ -239,7 +244,10 @@ const templates = {
   cover: coverTemplate, back: coverTemplate,
   endpaper: ({ year }) => paper('sage', 'dots', [
     label(`${year} / PERSONAL JOURNAL`), title('日子落在纸上', 63),
-    motif(3, 'flyleaf-kite', 175, 272, 250, 275, { rotation: -9 }),
+    decor('flyleaf', 102, 247, 395, 319, { shape: 'deckle', background: '#f8f0dc', rotation: -4, z: 0 }),
+    decor('flyleaf-tape', 205, 224, 190, 36, { shape: 'washi', opacity: .8, rotation: -5 }),
+    sticker('sprig', 'sprig', 237, 290, 129, 172, { rotation: 7 }),
+    text('flyleaf-label', 168, 487, 265, 30, String(year), { font: 'editorial', fontSize: 27, align: 'center' }),
     link('overview', 190, 745, 218, 52, yearId('overview', year), '翻到插画目录 ↗', { variant: 'index-chip' }),
   ]),
   overview: directoryTemplate, 'year-calendar': yearCalendarTemplate,
@@ -248,7 +256,9 @@ const templates = {
     label(`${year} / STICKER SHEET`), title('剪一张贴在手帐里', 54),
     ...MONTHS.map((name, index) => motif(index + 1, name,
       46 + index % 4 * 132, 180 + Math.floor(index / 4) * 130, 112, 113, { rotation: index % 2 ? 5 : -5 })),
-    sticker('rain', 'rain', 238, 683, 90, 83, { rotation: -8 }),
+    sticker('sprig', 'sprig', 69, 634, 118, 146, { rotation: -11 }),
+    sticker('postmark', 'postmark', 410, 640, 128, 127, { rotation: 9 }),
+    decor('sheet-washi', 240, 718, 118, 38, { shape: 'washi', rotation: -7 }),
   ]),
   month: monthTemplate, week: weekTemplate, 'week-note': weekTemplate,
   recap: recapTemplate, annual: recapTemplate, best: recapTemplate, 'recap-themes': themeRecapTemplate,
@@ -257,16 +267,16 @@ const templates = {
     hand('empty', 45, 164, 475, 45, '这一天还没有记录。', 25),
     motif(month, 'date-art', 463, 47, 87, 90),
   ]),
-  free: (page) => paper(page.theme, page.paper, []),
 };
 
 export function pageLayout(page, provider) {
   const id = page.templateId ?? (page.elements.length && !['cover', 'back'].includes(page.type) ? 'free' : page.type);
-  const template = id === 'free' ? templates.free
-    : provider.getTemplate?.(id) ?? templates[id] ?? templates[page.type];
+  if (id === 'free') return { ...page, templateId: 'free' };
+  const template = provider.getTemplate?.(id) ?? templates[id] ?? templates[page.type];
   const base = template(page, provider);
+  const authoredIds = new Set(page.elements.map(({ id }) => id));
   return { ...page, ...base, templateId: id,
     palette: { ...base.palette, ...page.palette },
-    elements: [...base.elements, ...page.elements],
+    elements: [...base.elements.filter(({ id }) => !authoredIds.has(id)), ...page.elements],
   };
 }

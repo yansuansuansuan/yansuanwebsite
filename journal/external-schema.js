@@ -1,3 +1,4 @@
+import { documentedAnimals, figureFor } from './art-policy.js';
 import { assertNoSecrets } from './private-data.js';
 
 export const VERSION = 1;
@@ -7,10 +8,10 @@ export const MIME_TYPES = {
   png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg', jpeg: 'image/jpeg', svg: 'image/svg+xml',
 };
 const PATH = /^(journal-media\/public|assets\/(journal|scene))\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(png|webp|jpe?g|svg)$/;
-const MOTIF = ['grid', 'ruled', 'dots', 'grain', 'plain'];
+const MOTIF = ['grid', 'ruled', 'dots', 'grain', 'plain', 'cotton', 'ledger'];
 const THEMES = ['linen', 'butter', 'rose', 'sage', 'ink', 'peach', 'mint', 'lavender', 'kraft', 'chapter', 'cover'];
-const FRAMES = ['plain', 'round', 'polaroid', 'stamp', 'film', 'torn', 'cutout', 'contact'];
-const SHAPES = ['memo', 'tape', 'clip', 'ticket', 'receipt', 'speech', 'timeline', 'brush', 'write-line'];
+const FRAMES = ['plain', 'round', 'polaroid', 'stamp', 'film', 'torn', 'cutout', 'contact', 'album'];
+const SHAPES = ['memo', 'tape', 'clip', 'ticket', 'receipt', 'speech', 'timeline', 'brush', 'write-line', 'deckle', 'washi', 'vellum', 'postage', 'pin', 'stitch'];
 const STYLES = ['caption', 'headline', 'title-underline', 'title-outline', 'event-title', 'event-body', 'tag', 'note', 'doodle'];
 const BASE_TYPES = ['day', 'week', 'week-note', 'month', 'divider', 'recap', 'annual', 'best', 'notes', 'plan', 'overview', 'year-calendar', 'cover', 'back', 'stickers', 'endpaper'];
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -65,12 +66,13 @@ function validateElements(elements, checkAsset, mini = false) {
       ['cornerRadius', 0, 500],
     ]) if (element[field] !== undefined) invariant(numeric(element[field], min, max), `元素 ${element.id} 的 ${field} 无效`);
     for (const [field, options] of Object.entries({
-      frame: FRAMES, shape: SHAPES, font: ['hand', 'sans', 'serif', 'mono', 'editorial'],
+      frame: FRAMES, shape: SHAPES, font: ['hand', 'hand-longcang', 'sans', 'serif', 'mono', 'editorial'],
       align: ['left', 'center', 'right', 'justify'], direction: ['horizontal-tb', 'vertical-rl', 'vertical-lr'],
       objectFit: ['cover', 'contain', 'fill', 'none', 'scale-down'], className: STYLES,
     })) if (element[field] !== undefined) invariant(options.includes(element[field]), `元素 ${element.id} 的 ${field} 无效`);
     for (const field of ['background', 'color']) if (element[field] !== undefined) invariant(isColor(element[field]), '颜色须为十六进制或 transparent');
     for (const field of ['alt', 'label']) if (element[field] !== undefined) invariant(string(element[field]), '标签太长或格式无效');
+    if (element.animal !== undefined) invariant(string(element.animal, 30) && element.animal.trim(), 'animal 无效');
     if (element.content !== undefined) invariant(string(element.content, 10000), '元素文字太长或格式无效');
     if (element.sub !== undefined) invariant(string(element.sub, 1000), '附文太长或格式无效');
     if (element.src !== undefined) checkAsset(element.src);
@@ -85,7 +87,7 @@ function validateElements(elements, checkAsset, mini = false) {
     ['id', 'type', 'x', 'y', 'width', 'height', 'z', 'rotation', 'opacity', 'fontSize', 'letterSpacing',
       'lineHeight', 'cornerRadius', 'frame', 'shape', 'font', 'align', 'direction', 'objectFit',
       'className', 'background', 'color', 'alt', 'label', 'content', 'sub', 'src', 'target', 'weight',
-      'objectPosition', 'clip'].includes(key))));
+      'objectPosition', 'clip', 'animal'].includes(key))));
 }
 
 export function validatePacket(packet, mode) {
@@ -108,6 +110,23 @@ export function validatePacket(packet, mode) {
   );
   const layouts = packet.pages ?? packet.pageLayouts?.[owner];
   invariant(Array.isArray(layouts) && layouts.length > 0 && layouts.length <= 60, 'pages 必须包含 1 至 60 页');
+  const context = packet.record?.animalContext ?? [];
+  invariant(Array.isArray(context) && context.length <= 15 && context.every((entry) =>
+    object(entry) && string(entry.name, 30) && entry.name.trim() &&
+      ((string(entry.mention, 30) && entry.mention.trim() && entry.photo === undefined) ||
+      (assetToken(entry.photo) && entry.mention === undefined))), 'animalContext 证据格式无效');
+  for (const { photo } of context) if (photo !== undefined) checkAsset(photo);
+  const photos = new Set(layouts.flatMap((page) => Array.isArray(page?.elements) ? page.elements
+    .filter((element) => element?.type === 'photo')
+    .map(({ src }) => src) : []));
+  const allowedAnimals = documentedAnimals(context, packet.record, photos);
+  function allowFigure(src, animal) {
+    const figure = figureFor(src, animal);
+    const allowed = !figure || allowedAnimals.has(figure);
+    if (mode === 'source') invariant(allowed, '插画使用了人物或动物，缺少当天内容证据或属于房间专用素材');
+    return allowed;
+  }
+  const filterFigures = (elements) => elements.filter((element) => allowFigure(element.src, element.animal));
   const ids = new Set();
   const pages = layouts.map((page, index) => {
     invariant(object(page) && string(page.title) && page.title.trim(), '缺少页面标题');
@@ -131,9 +150,9 @@ export function validatePacket(packet, mode) {
       ['sheet', 'ink', 'accent', 'line-art', 'tape', 'tab'].includes(key) && isColor(color)), 'palette 无效');
     return {
       id: page.id, title: page.title, templateId, theme: page.theme, paper: page.paper,
-      palette, background: page.background, backgroundFit: page.backgroundFit,
+      palette, background: allowFigure(page.background) ? page.background : undefined, backgroundFit: page.backgroundFit,
       pageNumber: page.pageNumber ?? templateId !== 'free',
-      elements: validateElements(page.elements, checkAsset),
+      elements: filterFigures(validateElements(page.elements, checkAsset)),
       visibility: 'private', generation: 'authored',
     };
   });
@@ -158,17 +177,19 @@ export function validatePacket(packet, mode) {
         for (const item of calendar.media) {
           invariant(object(item) && (item.alt === undefined || string(item.alt)) && (item.frame === undefined || FRAMES.includes(item.frame)), '月历小图格式无效');
           checkAsset(item.src);
+          if (item.animal !== undefined) invariant(string(item.animal, 30) && item.animal.trim(), '月历素材 animal 无效');
         }
       }
       if (calendar.elements !== undefined) validateElements(calendar.elements, checkAsset, true);
     }
     if (packet.record.coverImage !== undefined) checkAsset(packet.record.coverImage);
     const { weather, mood, coverImage, expenses, spend } = packet.record;
-    record = { id, date, title, small, weather, mood, coverImage, expenses: expenses ?? spend,
-      events: events.map((event) => ({ ...event, topic: event.topic ?? '其他' })), fictional,
+    record = { id, date, title, small, weather, mood, coverImage: allowFigure(coverImage) ? coverImage : undefined, expenses: expenses ?? spend,
+      events: events.map((event) => ({ ...event, topic: event.topic ?? '其他' })), fictional, animalContext: context,
       calendar: calendar && {
-        caption: calendar.caption, src: calendar.src, media: calendar.media, background: calendar.background,
-        elements: calendar.elements && validateElements(calendar.elements, checkAsset, true),
+        caption: calendar.caption, src: allowFigure(calendar.src) ? calendar.src : undefined,
+        media: calendar.media?.filter((item) => allowFigure(item.src, item.animal)), background: calendar.background,
+        elements: calendar.elements && filterFigures(validateElements(calendar.elements, checkAsset, true)),
       },
       visibility: pages[0].visibility,
     };

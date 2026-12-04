@@ -61,6 +61,7 @@ button:disabled { cursor: default; opacity: .45; }
 .characters { display: contents; }
 .characters img { position: absolute; pointer-events: none; }
 .characters .girl { left: 19.4%; top: 37.4%; width: 22.1%; z-index: 2; filter: drop-shadow(0 2px 2px #85502a35); }
+.characters .bird { left: 42.7%; top: 57%; width: 9.6%; z-index: 3; filter: drop-shadow(0 2px 2px #85502a35); }
 .calendar-date { position: absolute; inset: 25% 18% 15% 29%; display: grid; place-content: center; gap: .13em; transform: rotate(-3deg); line-height: 1; font-family: Georgia, serif; font-size: clamp(8px, 1.46cqw, 23px); }
 .calendar-date small { font-size: .46em; font-family: system-ui, sans-serif; }
 .scene { container-type: inline-size; }
@@ -72,6 +73,7 @@ button:disabled { cursor: default; opacity: .45; }
   background: #fff5e9; box-shadow: 0 2px 6px #5b39182a; font-size: .82rem;
 }
 .lamp .label { bottom: 73%; }
+.calendar .label { left: auto; right: 0; translate: 50% 0; }
 .object:focus-visible, .object.touch-label { transform: scale(1.045); z-index: 8; }
 .object:focus-visible .label, .object.touch-label .label { opacity: 1; transform: translate(-50%, 0); }
 @media (hover: hover) {
@@ -93,6 +95,16 @@ button:disabled { cursor: default; opacity: .45; }
 .room-controls { display: flex; justify-content: flex-end; padding-top: 9px; }
 .quiet { border: 0; background: none; display: inline-flex; align-items: center; gap: .43rem; padding: .4rem .3rem; min-height: 38px; font-size: .85rem; color: #724d3c; }
 .quiet:hover { color: #3c2520; }
+.room-browser:not([hidden]) { display: flex; justify-content: space-between; align-items: center; gap: 10px 22px; flex-wrap: wrap; margin-top: 14px; padding: 8px 12px; border: 1px solid #d9b99f; border-radius: 10px; background: #fff8edcc; }
+.home:has(.room-browser:not([hidden])) .scene { width: min(calc(100vw - 32px), calc((100svh - 166px) * 16 / 9), 1680px); }
+.room-date-nav, .room-date-actions { display: flex; align-items: center; gap: 8px; }
+.room-date-actions { flex-wrap: wrap; }
+.room-date-actions .quiet { min-height: 44px; }
+.room-date-details { flex: 1; padding-inline: 4px; }
+.room-date-details h2 { margin: 0; font-size: 1rem; font-weight: 600; }
+.room-date-details p { margin: 3px 0 0; color: #785240; font-size: .79rem; line-height: 1.45; }
+.day-arrow { min-width: 44px; min-height: 44px; border: 1px solid var(--line); border-radius: 50%; background: #fff9ef; font: 1.35rem/1 sans-serif; }
+.room-journal-link { text-underline-offset: 4px; text-decoration: underline; }
 
 dialog { color: var(--ink); }
 dialog::backdrop { background: #3b2a2860; backdrop-filter: blur(4px); }
@@ -110,7 +122,12 @@ select { min-height: 44px; border: 1px solid var(--line); background: #fffbf3; b
 .month-grid button { width: 100%; min-height: 40px; border: 1px solid transparent; border-radius: 9px; background: #fffbf3; font: inherit; }
 .month-grid button:hover { border-color: #bc9375; }
 .month-grid [aria-current="date"] { background: #eac0a5; font-weight: bold; }
-.player-art { display: block; width: 100%; height: auto; aspect-ratio: 1672 / 941; object-fit: contain; margin: 2px auto 7px; }
+.month-grid [aria-pressed="true"] { border-color: #9f6f55; }
+.month-grid .snapshot-day { position: relative; }
+.month-grid .snapshot-day::after { content: ''; position: absolute; inset: auto auto 4px calc(50% - 2px); width: 4px; height: 4px; border-radius: 50%; background: #935e47; }
+.calendar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 11px; }
+.calendar-legend { color: #785240; font-size: .79rem; }
+.player-art { display: block; width: 100%; height: auto; object-fit: contain; margin: 2px auto 7px; }
 
 .track-name { display: flex; justify-content: center; align-items: baseline; gap: .54em; margin: 4px 0 13px; }
 .track-name span { font-size: .88rem; color: #815845; }
@@ -125,6 +142,10 @@ select { min-height: 44px; border: 1px solid var(--line); background: #fffbf3; b
 @media (max-width: 620px) and (orientation: portrait) {
   .home { padding-inline: 0; }
   .scene { width: 100vw; border-radius: 0; }
+  .home:has(.room-browser:not([hidden])) .scene { width: 100vw; }
+  .calendar .label { translate: 0 0; }
+  .room-browser:not([hidden]) { margin-inline: 12px; }
+  .room-date-nav { width: 100%; }
   .room-controls { padding-right: 12px; }
   .calendar-date { font-size: 2.2cqw; }
 }

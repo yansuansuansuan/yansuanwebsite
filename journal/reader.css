@@ -307,6 +307,12 @@
 }
 .element-text { white-space: pre-line; overflow-wrap: anywhere; }
 .font-hand { font-family: "Journal Hand", "Journal Hand Complete", "Kaiti SC", KaiTi, cursive; }
+@font-face {
+  font-family: "Journal Long Cang";
+  src: url("../assets/journal/long-cang.woff") format("woff");
+  font-display: swap;
+}
+.font-hand-longcang { font-family: "Journal Long Cang", "Journal Hand Complete", KaiTi, cursive; }
 .font-serif { font-family: "Noto Serif SC", "Songti SC", "Noto Serif CJK SC", Georgia, serif; }
 .font-editorial { font-family: Georgia, "Times New Roman", serif; letter-spacing: -.045em; }
 .font-mono { font-family: ui-monospace, Consolas, "Noto Sans SC", monospace; }
@@ -633,4 +639,56 @@
   font-family: "Journal Hand Complete";
   src: url("../assets/journal/ma-shan-zheng-complete.woff") format("woff");
   font-display: swap;
+}
+
+
+/* Journals share physical materials. Their positions and colors are authored
+   in the packet, including when the page uses the free canvas. */
+.journal-canvas[data-paper="cotton"]::before { opacity: .075; background-size: 75%; }
+.journal-canvas[data-paper="ledger"] {
+  background-image: linear-gradient(90deg, transparent 8%, var(--line-art) 8.2%, transparent 8.4%),
+    repeating-linear-gradient(0deg,transparent 0 30px,var(--line-art) 30px 31px);
+  background-size: 100% 100%;
+}
+.element-photo img { object-fit: contain; }
+.frame-round img { object-fit: cover; }
+.frame-album {
+  background: #fff7e9;
+  padding: 1.1cqw 1.1cqw 2.05cqw;
+  box-shadow: .32cqw .55cqw 1.3cqw #34251e45;
+}
+.shape-deckle::before, .shape-vellum::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../assets/scene/paper.webp") 45% / 70% repeat;
+  mix-blend-mode: multiply;
+  opacity: .13;
+  pointer-events: none;
+}
+.shape-deckle {
+  clip-path: polygon(0 1%,5% 1.6%,12% 0,21% 1.1%,29% 0,43% 1.4%,60% 0,66% 1.5%,76% 0,88% 1.2%,100% 0,
+    99% 15%,100% 23%,98.8% 39%,100% 48%,99% 61%,100% 77%,99% 85%,100% 100%,92% 98.2%,85% 100%,77% 98.5%,
+    66% 100%,59% 98.4%,47% 100%,39% 98.6%,26% 100%,16% 98.7%,8% 100%,0 98%,1.1% 84%,0 70%,1.15% 61%,0 41%,1% 25%);
+}
+.shape-vellum { box-shadow: .22cqw .36cqw .8cqw #43322a29; border: 1px solid #ad8a6742; }
+.shape-washi {
+  background-color: var(--tape);
+  background-image: repeating-linear-gradient(110deg,#fff7de35 0 1.1cqw,transparent 1.1cqw 2.15cqw);
+  clip-path: polygon(3% 0,100% 2%,98.5% 17%,100% 35%,98% 52%,100% 74%,98.5% 99%,1% 100%,2.5% 79%,0 64%,2% 45%,0 28%);
+}
+.shape-postage {
+  clip-path: polygon(0 0,100% 0,98% 13%,100% 24%,98% 35%,100% 46%,98% 57%,100% 69%,98% 81%,100% 91%,99% 100%,0 100%,2% 91%,0 80%,2% 70%,0 58%,2% 46%,0 35%,2% 25%,0 13%);
+  border: .33cqw dashed var(--accent);
+}
+.shape-pin {
+  border-radius: 50%;
+  box-shadow: .16cqw .25cqw .44cqw #4e342b64;
+  background-image: radial-gradient(at 36% 25%,#fff6da73,transparent 65%);
+}
+.shape-stitch::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-bottom: .22cqw dashed var(--accent);
 }

@@ -22,3 +22,5 @@
 `stickers/` 包含为 V0.3 绘制的十二个月主题图案和通用装饰。
 
 完整字形文件按需加载，供 Dot 日记中新增的汉字使用。
+
+[龙藏体](https://github.com/google/fonts/tree/main/ofl/longcang) 为本地 WOFF，SIL Open Font License 见 `OFL-LongCang.txt`。
