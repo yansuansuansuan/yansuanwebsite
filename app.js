@@ -1,5 +1,5 @@
 import { defaultScene, scenery } from './data.js';
-import { mountJournal } from './journal/reader.js?v=0.4';
+import { mountJournal } from './journal/reader.js?v=0.4-clean1';
 
 const find = (selector) => document.querySelector(selector);
 const art = (name) => `assets/scene/${name}.webp`;
