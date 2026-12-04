@@ -53,7 +53,7 @@ export async function importRecipient(config) {
   return key;
 }
 async function protect(secret, password, keyId) {
-  invariant(typeof password === 'string' && [...password].length >= 16, '密码至少需要 16 个字符');
+  invariant(typeof password === 'string' && [...password].length >= 8, '密码至少需要 8 个字符');
   const salt = random(16);
   const iv = random(12);
   const key = await passwordKey(password, salt, ['encrypt']);
@@ -61,7 +61,7 @@ async function protect(secret, password, keyId) {
   return { kdf: 'PBKDF2-SHA-256', iterations: ITERATIONS, salt: base64(salt), iv: base64(iv), data: base64(data) };
 }
 export async function initializeKey(password) {
-  invariant(typeof password === 'string' && [...password].length >= 16, '密码至少需要 16 个字符');
+  invariant(typeof password === 'string' && [...password].length >= 8, '密码至少需要 8 个字符');
   const pair = await subtle.generateKey({ ...RSA, modulusLength: 3072, publicExponent: new Uint8Array([1, 0, 1]) },
     true, ['encrypt', 'decrypt']);
   const publicBytes = await subtle.exportKey('spki', pair.publicKey);
