@@ -84,7 +84,7 @@ function renderScene() {
   timeInput.value = settings.time;
   find('.calendar-date small').textContent = `${month}月`;
   find('.calendar-date b').textContent = Number(date.slice(8));
-  renderRoomBrowser(date, today, snapshot);
+  renderRoomDateDetails(date, today, snapshot);
 }
 
 function updateSettings(event) {
@@ -101,7 +101,11 @@ function updateSettings(event) {
 }
 
 find('#settings').addEventListener('change', updateSettings);
-find('#settings-button').addEventListener('click', () => find('#settings').showModal());
+find('#settings-button').addEventListener('click', () => {
+  calendarDialog.close();
+  find('#settings').showModal();
+});
+find('#settings').addEventListener('close', () => find('.calendar').focus());
 lamp.addEventListener('click', () => {
   const settings = selectedDate ? dateSettings : liveSettings;
   settings.lamp = scene.dataset.lamp === 'on' ? 'off' : 'on';
@@ -140,29 +144,25 @@ for (const button of document.querySelectorAll('.object')) {
 const calendarDialog = find('#calendar-dialog');
 const calendarHeading = find('#month-name');
 const calendarBody = find('.month-grid tbody');
-const roomBrowser = find('#room-browser');
 const dateHeading = find('#room-date-title');
 const roomDescription = find('#room-date-description');
-const roomToday = find('#room-today');
-const roomJournal = find('#room-journal');
 const [firstDate, lastDate] = [`${MIN_YEAR}-01-01`, `${MAX_YEAR}-12-31`];
 let month = new Date();
 let displayedToday;
 const previousMonth = find('#month-prev');
 const nextMonth = find('#month-next');
-const { openDate } = mountJournal({ scene, trigger: find('.journal'), getRoomDate: roomDate });
+mountJournal({ scene, trigger: find('.journal'), getRoomDate: roomDate });
 
 const fullDate = (date) => `${date.slice(0, 4)} 年 ${formatDate(date)}`;
 
-function renderRoomBrowser(date, today, snapshot) {
-  if (roomBrowser.hidden) return;
+function renderRoomDateDetails(date, today, snapshot) {
   const heading = date === today ? `今天 · ${fullDate(date)}` : fullDate(date);
   if (dateHeading.textContent !== heading) dateHeading.textContent = heading;
   const label = snapshot?.date === date ? '房间快照' : snapshot
     ? `沿用 ${fullDate(snapshot.date)}的房间快照` : '默认房间';
   const description = snapshot?.title ? `${label} · ${snapshot.title}` : label;
   if (roomDescription.textContent !== description) roomDescription.textContent = description;
-  roomToday.disabled = date === today;
+  find('#calendar-today').disabled = date === today;
   find('#room-prev-day').disabled = date <= firstDate;
   find('#room-next-day').disabled = date >= lastDate;
 }
@@ -241,12 +241,11 @@ function selectDate(date) {
   void loadSelectedRoom();
   if (calendarDialog.open) {
     calendarDialog.close();
-    dateHeading.focus();
+    find('.calendar').focus();
   }
 }
 
 function openRoomCalendar() {
-  roomBrowser.hidden = false;
   renderScene();
   const [year, number] = roomDate().split('-').map(Number);
   month = new Date(year, number - 1, 1);
@@ -257,17 +256,11 @@ function openRoomCalendar() {
 }
 
 find('.calendar').addEventListener('click', openRoomCalendar);
-find('#room-choose-day').addEventListener('click', openRoomCalendar);
 calendarBody.addEventListener('click', (event) => {
   const button = event.target.closest('button[data-date]');
   if (button) selectDate(button.dataset.date);
 });
 find('#calendar-today').addEventListener('click', () => selectDate(localDateKey()));
-roomToday.addEventListener('click', () => {
-  selectDate(localDateKey());
-  dateHeading.focus();
-});
-roomJournal.addEventListener('click', () => { void openDate(roomDate(), roomJournal); });
 for (const [button, offset] of [[find('#room-prev-day'), -1], [find('#room-next-day'), 1]]) {
   button.addEventListener('click', () => selectDate(addDays(roomDate(), offset)));
 }
