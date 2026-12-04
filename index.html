@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f7ecdf">
   <title>个人手帐屋</title>
-  <link rel="stylesheet" href="style.css?v=0.9.4">
+  <link rel="stylesheet" href="style.css?v=0.9.5">
   <link rel="stylesheet" href="journal/reader.css?v=0.9">
   <link rel="preload" as="image" href="assets/scene/room.webp">
 </head>
@@ -66,9 +66,10 @@
 
   <dialog id="music-dialog" class="panel music-panel" aria-labelledby="music-title">
     <header><h2 id="music-title">音乐播放器</h2><form method="dialog"><button class="close" aria-label="关闭">×</button></form></header>
-    <div class="music-cover" aria-label="《晚风》官方音频">
-      <div id="music-youtube-player"></div>
+    <div class="music-cover">
+      <img src="assets/scene/music-player.webp" width="700" height="387" alt="复古收音机插画">
     </div>
+    <audio id="music-audio" preload="none"></audio>
     <p class="track-name"><strong>晚风</strong><span>陈婧霏</span></p>
     <div class="music-progress">
       <span id="music-current">0:00</span>
@@ -93,7 +94,7 @@
       </div>
     </div>
     <p class="music-status" id="music-status" role="status">点击播放，收听《晚风》</p>
-    <a class="music-source-link" href="https://www.youtube.com/watch?v=tRYPr1tq0yU" target="_blank" rel="noopener noreferrer">打开官方音源 ↗</a>
+    <a class="music-source-link" href="https://music.apple.com/us/song/1477342207" target="_blank" rel="noopener noreferrer">打开 Apple Music 完整版 ↗</a>
   </dialog>
 
   <dialog id="journal-access" class="panel" aria-labelledby="journal-access-title">
@@ -174,6 +175,6 @@
       <button type="button" class="index-button" id="print-page">打印当前页</button>
     </div>
   </dialog>
-  <script type="module" src="app.js?v=0.9.4"></script>
+  <script type="module" src="app.js?v=0.9.5"></script>
 </body>
 </html>
