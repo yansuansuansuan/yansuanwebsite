@@ -548,9 +548,8 @@ export function mountJournal({ scene, trigger, getRoomDate = localDateKey }) {
     privatePosition = undefined;
   });
 
+  // Only an explicit click on the room's journal book may open the private vault.
+  // Query strings must never trigger a password prompt on the room home screen.
   const openDate = (date, opener) => openReader(dayId(date), opener);
-  const route = new URLSearchParams(location.search).get('journal') ?? '';
-  if (/^\d{4}-\d{2}-\d{2}$/.test(route)) void openDate(route);
-  else if (/^\d{4}-(0[1-9]|1[0-2])$/.test(route)) void openReader(`month:${route}`);
   return { openDate };
 }
