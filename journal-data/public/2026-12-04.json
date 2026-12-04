@@ -1,5 +1,10 @@
 {
-  "schemaVersion": 1,
+  "version": 1,
+  "owner": "day:2026-12-04",
+  "pageSize": {
+    "width": 600,
+    "height": 850
+  },
   "record": {
     "id": "daily-2026-12-04",
     "date": "2026-12-04",
@@ -83,18 +88,18 @@
       "background": "#e9dcf2",
       "media": [
         {
-          "src": "assets/journal/2026-12-04/dusk.webp",
+          "src": "journal-media/public/2026-12-04/dusk.webp",
           "alt": "下班时的灰蓝天空"
         },
         {
-          "src": "assets/journal/2026-12-04/tea-sticker.webp",
+          "src": "journal-media/public/2026-12-04/tea-sticker.webp",
           "alt": "奶油黄水杯贴纸",
           "frame": "cutout"
         }
       ]
     }
   },
-  "layouts": [
+  "pages": [
     {
       "id": "workday",
       "title": "怎么又要上班了啊！",
@@ -233,7 +238,7 @@
           "y": 532,
           "width": 465,
           "height": 194,
-          "src": "assets/journal/2026-12-04/lunch.webp",
+          "src": "journal-media/public/2026-12-04/lunch.webp",
           "alt": "工位午饭上的辣子鸡、猪肚鸡汤和米饭",
           "frame": "polaroid",
           "z": 2,
@@ -283,7 +288,8 @@
           "className": "caption",
           "color": "#894936"
         }
-      ]
+      ],
+      "pageNumber": true
     },
     {
       "id": "little-things",
@@ -368,7 +374,7 @@
           "y": 337,
           "width": 160,
           "height": 176,
-          "src": "assets/journal/2026-12-04/tea-sticker.webp",
+          "src": "journal-media/public/2026-12-04/tea-sticker.webp",
           "alt": "奶油黄吸管杯和一张小车票的水彩插画",
           "frame": "cutout",
           "z": 4,
@@ -410,7 +416,7 @@
           "y": 562,
           "width": 182,
           "height": 224,
-          "src": "assets/journal/2026-12-04/dusk.webp",
+          "src": "journal-media/public/2026-12-04/dusk.webp",
           "alt": "灰蓝色下班天空中的一道尾迹",
           "frame": "polaroid",
           "z": 2,
@@ -473,7 +479,8 @@
           "className": "caption",
           "color": "#644572"
         }
-      ]
+      ],
+      "pageNumber": true
     },
     {
       "id": "gift-and-spend",
@@ -758,7 +765,8 @@
           "className": "caption",
           "color": "#855948"
         }
-      ]
+      ],
+      "pageNumber": true
     }
   ]
 }

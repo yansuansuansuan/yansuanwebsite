@@ -26,6 +26,7 @@ const string = (value, max = 300) => typeof value === 'string' && value.length <
 const numeric = (value, min, max) => Number.isFinite(value) && value >= min && value <= max;
 export const publicImage = (src) => typeof src === 'string' && PATH.test(src);
 export const localImage = (src) => typeof src === 'string' && LOCAL_PATH.test(src);
+const testImage = (src) => publicImage(src) && src.startsWith('journal-media/public/');
 export const assetToken = (src) => typeof src === 'string' && /^@[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/.test(src);
 export const siteStock = (src) => publicImage(src) && src.startsWith('assets/') &&
   !/^assets\/journal\/\d{4}-\d{2}-\d{2}\//.test(src);
@@ -101,11 +102,11 @@ export function validatePacket(packet, mode) {
     if (mode === 'source') invariant(localImage(asset), `本地素材路径无效：${name}`);
     else if (mode === 'vault') invariant(object(asset) && OPAQUE_ID.test(asset.id ?? '') &&
       Object.values(MIME_TYPES).includes(asset.mime), `加密素材引用无效：${name}`);
-    else invariant(publicImage(asset), `公开素材路径无效：${name}`);
+    else invariant(testImage(asset) || siteStock(asset), `公开素材路径无效：${name}`);
   }
   const checkAsset = (src) => invariant(
     (assetToken(src) && Object.hasOwn(assets, src.slice(1))) || siteStock(src) ||
-    (mode === 'dec04-test' && publicImage(src)), `素材引用无效：${src}`,
+    (mode === 'dec04-test' && testImage(src)), `素材引用无效：${src}`,
   );
   const layouts = packet.pages ?? packet.pageLayouts?.[owner];
   invariant(Array.isArray(layouts) && layouts.length > 0 && layouts.length <= 60, 'pages 必须包含 1 至 60 页');

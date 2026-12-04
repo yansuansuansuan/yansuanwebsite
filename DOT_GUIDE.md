@@ -6,7 +6,7 @@
 
 ## 12 月 4 日的单次明文测试
 
-当 `journal-data/config.json` 为 `dec04-test` 时，把本次获准公开的日记放入 `journal-data/public/2026-12-04.json`，获准的图片放入 `journal-media/public/`，素材名建议带版本。其他日期和真实资料不走这一入口。切换 `vault` 后，网站停止请求此路径。
+当 `journal-data/config.json` 为 `dec04-test` 时，把本次获准公开的日记放入 `journal-data/public/2026-12-04.json`，获准的图片放入 `journal-media/public/`，素材名建议带版本。其他日期和真实资料不走这一入口。切换 `vault` 后，网站停止请求此路径。当前 Dot 提交的三页作品已迁移至此目录。原日期直达入口为 [12 月 4 日手帐](https://yansuansuansuan.github.io/yansuanwebsite/?journal=2026-12-04)。
 
 ```bash
 node scripts/journal.mjs check-test
