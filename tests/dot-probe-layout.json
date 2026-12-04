@@ -1,0 +1,86 @@
+{
+  "kind": "dot-synthetic-layout-probe",
+  "schemaNote": "V0.4 provider-shaped fixture, not loaded by the existing live reader.",
+  "synthetic": true,
+  "pageSize": {
+    "width": 600,
+    "height": 850
+  },
+  "record": {
+    "id": "dot-probe-fictional-2026-12-04",
+    "date": "2026-12-04",
+    "title": "窗台上的纸船",
+    "small": "完全虚构的测试页",
+    "weather": "",
+    "mood": "",
+    "visibility": "public-sanitized",
+    "fictional": true,
+    "events": [
+      {
+        "id": "dot-probe-event",
+        "time": "14:00",
+        "title": "折了一只纸船",
+        "topic": "日常",
+        "body": "把一只虚构的纸船放在窗台上，等一场虚构的雨。",
+        "highlight": "今天留下了一只纸船。"
+      }
+    ],
+    "calendar": {
+      "caption": "窗台上的纸船",
+      "media": [
+        {
+          "src": "https://raw.githubusercontent.com/yansuansuansuan/yansuanwebsite/main/tests/dot-probe-art.png",
+          "alt": "虚构的水彩纸船插画"
+        }
+      ]
+    }
+  },
+  "pageLayouts": {
+    "day:2026-12-04": [
+      {
+        "templateId": "free",
+        "title": "窗台上的纸船",
+        "theme": "sage",
+        "paper": "ruled",
+        "elements": [
+          {
+            "id": "heading",
+            "type": "text",
+            "x": 42,
+            "y": 57,
+            "width": 516,
+            "height": 52,
+            "content": "窗台上的纸船",
+            "font": "hand",
+            "fontSize": 30,
+            "z": 2
+          },
+          {
+            "id": "sample-photo",
+            "type": "photo",
+            "x": 46,
+            "y": 133,
+            "width": 240,
+            "height": 255,
+            "src": "https://raw.githubusercontent.com/yansuansuansuan/yansuanwebsite/main/tests/dot-probe-art.png",
+            "alt": "虚构的水彩纸船插画",
+            "frame": "polaroid",
+            "z": 1
+          },
+          {
+            "id": "body",
+            "type": "text",
+            "x": 48,
+            "y": 426,
+            "width": 500,
+            "height": 112,
+            "content": "把一只虚构的纸船放在窗台上，等一场虚构的雨。",
+            "font": "hand",
+            "fontSize": 22,
+            "z": 2
+          }
+        ]
+      }
+    ]
+  }
+}
