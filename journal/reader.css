@@ -305,10 +305,20 @@
   font-size: calc(var(--font-size, 15) * 100cqw / 600);
   line-height: 1.15;
 }
+@font-face {
+  font-family: "Journal Xiaolai";
+  src: url("../assets/journal/Xiaolai-Regular.ttf?v=3.126") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+.font-hand-xiaolai {
+  font-family: "Journal Xiaolai", "Journal Long Cang", "Journal Hand Complete", KaiTi, cursive;
+}
 .element-text { white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; line-break: strict; }
 /* Unspecified free-page prose uses a locally hosted handwriting face, not UI sans. */
 .journal-canvas[data-template-id="free"] .element-text:not([class*="font-"]) {
-  font-family: "Journal Long Cang", "Journal Hand Complete", KaiTi, cursive;
+  font-family: "Journal Xiaolai", "Journal Long Cang", "Journal Hand Complete", KaiTi, cursive;
   line-height: 1.35;
 }
 .font-hand { font-family: "Journal Hand", "Journal Hand Complete", "Kaiti SC", KaiTi, cursive; }

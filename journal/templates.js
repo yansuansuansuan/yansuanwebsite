@@ -264,7 +264,7 @@ const templates = {
   recap: recapTemplate, annual: recapTemplate, best: recapTemplate, 'recap-themes': themeRecapTemplate,
   day: ({ date, month }) => chapter(month, 'ruled', [
     label(date.replaceAll('-', '.')), title(formatDate(date), 47),
-    hand('empty', 45, 164, 475, 45, '这一天还没有发布日记。', 25, { font: 'hand-longcang' }),
+    hand('empty', 45, 164, 475, 45, '这一天还没有发布日记。', 25, { font: 'hand-xiaolai' }),
     motif(month, 'date-art', 463, 47, 87, 90),
   ]),
 };

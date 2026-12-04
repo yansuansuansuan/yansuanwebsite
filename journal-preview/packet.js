@@ -8,9 +8,9 @@ const subtle = '#706252';
 const print = (id, x, y, width, height, content, fontSize, style = {}) =>
   text(id, x, y, width, height, content, { font: 'mono', fontSize, lineHeight: 1.3, color: subtle, z: 10, ...style });
 const pen = (id, x, y, width, height, content, fontSize, style = {}) =>
-  text(id, x, y, width, height, content, { font: 'hand-longcang', fontSize, lineHeight: 1.28, z: 10, ...style });
+  text(id, x, y, width, height, content, { font: 'hand-xiaolai', fontSize, lineHeight: 1.28, z: 10, ...style });
 const prose = (id, x, y, width, height, content, fontSize, style = {}) =>
-  text(id, x, y, width, height, content, { font: 'hand-longcang', fontSize, lineHeight: 1.5, z: 10, ...style });
+  text(id, x, y, width, height, content, { font: 'hand-xiaolai', fontSize, lineHeight: 1.5, z: 10, ...style });
 const material = (id, x, y, width, height, shape, background, style = {}) =>
   decor(id, x, y, width, height, { shape, background, z: 2, ...style });
 const picture = (id, x, y, width, height, name, alt, style = {}) =>

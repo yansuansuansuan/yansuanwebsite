@@ -66,7 +66,7 @@ function validateElements(elements, checkAsset, mini = false) {
       ['cornerRadius', 0, 500],
     ]) if (element[field] !== undefined) invariant(numeric(element[field], min, max), `元素 ${element.id} 的 ${field} 无效`);
     for (const [field, options] of Object.entries({
-      frame: FRAMES, shape: SHAPES, font: ['hand', 'hand-longcang', 'sans', 'serif', 'mono', 'editorial'],
+      frame: FRAMES, shape: SHAPES, font: ['hand', 'hand-longcang', 'hand-xiaolai', 'sans', 'serif', 'mono', 'editorial'],
       align: ['left', 'center', 'right', 'justify'], direction: ['horizontal-tb', 'vertical-rl', 'vertical-lr'],
       objectFit: ['cover', 'contain', 'fill', 'none', 'scale-down'], className: STYLES,
     })) if (element[field] !== undefined) invariant(options.includes(element[field]), `元素 ${element.id} 的 ${field} 无效`);

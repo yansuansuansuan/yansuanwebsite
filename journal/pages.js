@@ -1,4 +1,4 @@
-import { pageLayout } from './templates.js?v=0.9.6';
+import { pageLayout } from './templates.js?v=0.9.7';
 export { pageLayout };
 
 function assignAsset(img, src, provider) {

@@ -35,7 +35,11 @@ for (const [index, page] of pages.entries()) {
   leaf.id = `proof-${index + 1}`;
   root.append(leaf);
 }
-await Promise.all([readyPageImages(root), document.fonts.ready]);
+let fontLoaded = false;
+await Promise.all([readyPageImages(root), document.fonts.load('24px "Journal Xiaolai"', '今天的手帐').then(fonts => {
+  fontLoaded = fonts.length > 0 && fonts.every(font => font.status === 'loaded');
+}).catch(() => {})]);
+await document.fonts.ready;
 root.dataset.ready = 'true';
 const status = document.querySelector('#proof-status');
 function verify() {
@@ -44,7 +48,8 @@ function verify() {
   status.textContent = broken.length || overflow.length
     ? '渲染检查：' + broken.length + ' 张图片异常，' + overflow.length + ' 处文字超出书写框。'
     : '渲染检查：图片已载入，文字未超出书写框。两页均为虚构样张。';
-  status.dataset.result = broken.length || overflow.length ? 'issues' : 'pass';
+  status.textContent += fontLoaded ? ' 小赖字体已加载。' : ' 小赖字体未成功加载，正在使用备用字体。';
+  status.dataset.result = broken.length || overflow.length || !fontLoaded ? 'issues' : 'pass';
   console.info('Preview inspection', {broken: broken.map(x => x.alt), overflow: overflow.map(x => x.dataset.elementId)});
 }
 verify();
