@@ -235,3 +235,8 @@ git push origin HEAD:codex/journal-v0.1
 - 全年计划本和 PDF/GoodNotes 文件作为排版参考；购买素材仅在许可覆盖的私人用途范围内选取，并将实际用到的素材随该日密文打包。不自动选用动物或人物；不公开原始付费字体。
 - `journal/elements.js` 提供 `rotateCollage(items, angle, {x,y})`，用于纸片、正文、票据标签共同绕逻辑坐标中心旋转。传入未旋转的布局，输出仍是标准 elements，不改变数据协议。正文独立于底纸时无需调用。
 - 已启用小赖字体，优先检查字体实际载入和书写框溢出。日记索引为空时提示尚未发布；虚构样张不作为真实日记发布。
+
+
+### 购买素材的独立加密美术预览
+
+`journal-preview/private.html` 使用正式的自由排版渲染器和原手帐密钥，允许读取本地或同目录 `private-proof-bundle.json`。包格式为 `{version:1,keyId,entry,media}`，其中 entry 是既有 RSA-OAEP/AES-GCM 封装的虚构双页 packet，media 按加密对象 ID 索引。该预览不修改正式 vault/index.json，不作为真实记录。原始购买素材不公开；正式日记仍按现有 pack 流程发布。公开的 `assets/journal/proof-media/` 只包含既有合成测试照片，不是购买素材。
