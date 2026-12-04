@@ -302,7 +302,7 @@ export function mountJournal({ scene, trigger, getRoomDate = localDateKey }) {
   let returnFocus = trigger;
 
   async function openReader(initialPage = null, opener = trigger) {
-    if (opening || reader.open) return;
+    if (opening || closing || reader.open) return;
     returnFocus = opener;
     opening = true;
     try {
@@ -351,6 +351,7 @@ export function mountJournal({ scene, trigger, getRoomDate = localDateKey }) {
     reader.scrollTo(0, 0);
     viewport.scrollTo(0, 0);
     if (!reduceMotion.matches) await wait(720);
+    if (!openingCover.isConnected) return;
     openingCover.remove();
     if (!closing) delete reader.dataset.transition;
     opening = false;
@@ -367,6 +368,7 @@ export function mountJournal({ scene, trigger, getRoomDate = localDateKey }) {
     discardSession();
     delete reader.dataset.transition;
     scene.style.removeProperty('transform-origin');
+    opening = false;
     closing = false;
     returnFocus.focus({ preventScroll: true });
   }
