@@ -305,7 +305,12 @@
   font-size: calc(var(--font-size, 15) * 100cqw / 600);
   line-height: 1.15;
 }
-.element-text { white-space: pre-line; overflow-wrap: anywhere; }
+.element-text { white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; line-break: strict; }
+/* Unspecified free-page prose uses a locally hosted handwriting face, not UI sans. */
+.journal-canvas[data-template-id="free"] .element-text:not([class*="font-"]) {
+  font-family: "Journal Long Cang", "Journal Hand Complete", KaiTi, cursive;
+  line-height: 1.35;
+}
 .font-hand { font-family: "Journal Hand", "Journal Hand Complete", "Kaiti SC", KaiTi, cursive; }
 @font-face {
   font-family: "Journal Long Cang";

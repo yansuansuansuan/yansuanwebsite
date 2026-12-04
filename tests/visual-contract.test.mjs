@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { buildBook } from '../journal/model.js';
 import { pageLayout, renderPage } from '../journal/pages.js';
 import { stickers } from '../journal/art.js';
+import { rotateCollage } from '../journal/elements.js';
 
 const empty = { getRecord: () => null, getPageLayouts: () => [], getCover: () => ({ title: '年册' }) };
 const forbiddenPath = /\/(bird|girl|rabbit|cat|dog|bear)\.[a-z]+$/i;
@@ -58,4 +59,16 @@ test('free always keeps only authored elements; decimal stacking, background, an
     assert(+front.style['--layer']>+back.style['--layer']);
     assert.equal(front.style['--layer'],tie.style['--layer']);
   } finally { globalThis.document=original; }
+});
+
+test('collage rotation preserves the text offset relative to its supporting paper', () => {
+  const paper = { x: 0, y: 0, width: 100, height: 80, rotation: 0 };
+  const note = { x: 10, y: 20, width: 60, height: 20, rotation: 0, content: '便签' };
+  const [p, n] = rotateCollage([paper, note], 90, { x: 50, y: 40 });
+  assert(Math.abs(p.x) < 1e-9 && Math.abs(p.y) < 1e-9);
+  assert(Math.abs(n.x - 30) < 1e-9);
+  assert(Math.abs(n.y - 20) < 1e-9);
+  assert.equal(n.rotation, 90);
+  assert.equal(note.rotation, 0);
+  assert.equal(n.content, '便签');
 });

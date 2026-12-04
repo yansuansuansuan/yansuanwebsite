@@ -1,5 +1,5 @@
 import { calendarCells, dayId, formatDate, MONTHS, monthDates, monthId, shortDate, weekDates, weekLabel, yearId } from './model.js';
-import { decor, image, link, photo, text } from './elements.js';
+import { decor, image, link, photo, text } from './elements.js?v=0.9.6';
 import { monthTheme, sticker, stickers } from './art.js?v=0.9';
 import { dayHighlights, themeHighlights } from './summaries.js';
 
@@ -264,7 +264,7 @@ const templates = {
   recap: recapTemplate, annual: recapTemplate, best: recapTemplate, 'recap-themes': themeRecapTemplate,
   day: ({ date, month }) => chapter(month, 'ruled', [
     label(date.replaceAll('-', '.')), title(formatDate(date), 47),
-    hand('empty', 45, 164, 475, 45, '这一天还没有记录。', 25),
+    hand('empty', 45, 164, 475, 45, '这一天还没有发布日记。', 25, { font: 'hand-longcang' }),
     motif(month, 'date-art', 463, 47, 87, 90),
   ]),
 };

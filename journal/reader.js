@@ -1,6 +1,6 @@
 import { buildBook, dayId, localDateKey, MAX_YEAR, MIN_YEAR, monthId,
   spreadStart, weekLabel, weekStart, yearForPage, yearId, yearWeeks } from './model.js?v=0.5';
-import { readyPageImages, renderPage } from './pages.js?v=0.9';
+import { readyPageImages, renderPage } from './pages.js?v=0.9.6';
 import { createJournalProvider, openVault, readJournalConfig } from './external.js?v=0.9.1';
 import { monthTheme } from './art.js?v=0.4';
 // Core templates and empty calendar pages are shared by both data sources.
@@ -67,6 +67,7 @@ export function mountJournal({ scene, trigger, getRoomDate = localDateKey }) {
   const printRoot = byId('journal-print');
   let provider = emptyProvider;
   let vaultPending = false;
+  let vaultEmpty = false;
   let privatePosition;
   let year = Number(localDateKey().slice(0, 4));
   let book = buildBook(year, provider);
@@ -131,7 +132,8 @@ export function mountJournal({ scene, trigger, getRoomDate = localDateKey }) {
     byId('book-name').textContent = `${year} 年手帐`;
     byId('book-section').textContent = vaultPending
       ? '等待启用私人手帐'
-      : current.title;
+      : vaultEmpty ? '尚未发布日记 · ' + current.title
+        : current.title;
     const layout = byId('reader-layout');
     layout.textContent = view() === 'double' ? '双页' : '单页';
     layout.setAttribute('aria-label', view() === 'double' ? '切换为单页' : '切换为双页');
@@ -296,6 +298,7 @@ export function mountJournal({ scene, trigger, getRoomDate = localDateKey }) {
     byId('book-section').textContent = '';
     provider.dispose?.();
     provider = emptyProvider;
+    vaultEmpty = false;
     book = buildBook(year, provider);
   }
 
@@ -315,9 +318,11 @@ export function mountJournal({ scene, trigger, getRoomDate = localDateKey }) {
         }
         provider = createJournalProvider(emptyProvider, session.packets, session);
         vaultPending = false;
+        vaultEmpty = session.packets.length === 0;
       } else {
         provider = emptyProvider;
         vaultPending = true;
+        vaultEmpty = false;
       }
     } catch {
       accessTitle.textContent = '暂时无法打开手帐';
