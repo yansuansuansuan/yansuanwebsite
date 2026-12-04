@@ -1,10 +1,10 @@
-import { validatePacket } from '../journal/external-schema.js';
+import { validatePacket } from '../journal/external-schema.js?v=0.9.7';
 import { checkImage } from '../journal/media.js';
-import { mimeFor } from '../journal/external-schema.js';
+import { mimeFor } from '../journal/external-schema.js?v=0.9.7';
 import { buildBook } from '../journal/model.js';
 import { emptyProvider } from '../journal/reader.js';
 import { readyPageImages, renderPage } from '../journal/pages.js';
-import { samplePacket } from './packet.js';
+import { samplePacket } from './packet.js?v=2';
 
 const packet = validatePacket(samplePacket, 'source');
 const images = new Map();
@@ -47,7 +47,7 @@ function verify() {
   const overflow = [...root.querySelectorAll('.element-text')].filter(el => el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2);
   status.textContent = broken.length || overflow.length
     ? '渲染检查：' + broken.length + ' 张图片异常，' + overflow.length + ' 处文字超出书写框。'
-    : '渲染检查：图片已载入，文字未超出书写框。两页均为虚构样张。';
+    : '渲染检查：图片已载入，文字未超出书写框。六种购买素材已参与排版，两页均为虚构样张。';
   status.textContent += fontLoaded ? ' 小赖字体已加载。' : ' 小赖字体未成功加载，正在使用备用字体。';
   status.dataset.result = broken.length || overflow.length || !fontLoaded ? 'issues' : 'pass';
   console.info('Preview inspection', {broken: broken.map(x => x.alt), overflow: overflow.map(x => x.dataset.elementId)});

@@ -1,7 +1,7 @@
 import { buildBook, dayId, localDateKey, MAX_YEAR, MIN_YEAR, monthId,
   spreadStart, weekLabel, weekStart, yearForPage, yearId, yearWeeks } from './model.js?v=0.5';
 import { readyPageImages, renderPage } from './pages.js?v=0.9.7';
-import { createJournalProvider, openVault, readJournalConfig } from './external.js?v=0.9.7';
+import { createJournalProvider, openVault, openPlain, readJournalConfig } from './external.js?v=0.9.8';
 import { monthTheme } from './art.js?v=0.4';
 // Core templates and empty calendar pages are shared by both data sources.
 const coverStyles = {
@@ -310,7 +310,12 @@ export function mountJournal({ scene, trigger, getRoomDate = localDateKey }) {
     opening = true;
     try {
       const config = await readJournalConfig();
-      if (config.mode === 'vault') {
+      if (config.mode === 'plain') {
+        const session = await openPlain();
+        provider = createJournalProvider(emptyProvider, session.packets);
+        vaultPending = false;
+        vaultEmpty = session.packets.length === 0;
+      } else if (config.mode === 'vault') {
         const session = await askForPassword(config);
         if (!session) {
           opening = false;

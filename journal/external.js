@@ -23,7 +23,7 @@ async function requestJson(path, { latest = false, optional = false } = {}) {
 // invalid switch never falls back to plaintext.
 export async function readJournalConfig() {
   const config = await requestJson('journal-data/config.json', { latest: true });
-  invariant(config?.version === VERSION && ['vault-pending', 'vault'].includes(config.mode), '手帐发布配置无效');
+  invariant(config?.version === VERSION && ['vault-pending', 'vault', 'plain'].includes(config.mode), '手帐发布配置无效');
   return config;
 }
 export async function openVault(config, password) {
@@ -68,6 +68,7 @@ export function createJournalProvider(base, packets, options = {}) {
     function reference(src) {
       if (!src || siteStock(src)) return src;
       const value = assetToken(src) ? packet.assets[src.slice(1)] : src;
+      if (!privateKey) { invariant(typeof value==='string' && (/^journal-media\/ordinary\//.test(value)||siteStock(value)), '普通素材路径无效'); return value; }
       const ref = `dot:${index}:${src}`;
       references.set(ref, value);
       return ref;
@@ -105,7 +106,7 @@ export function createJournalProvider(base, packets, options = {}) {
 
   return {
     ...base,
-    audience: 'private',
+    audience: privateKey ? 'private' : 'public-sanitized',
     private: Boolean(privateKey),
     getRecord: (date) => records.get(date) ?? null,
     getPageLayouts: (id) => pages.get(id) ?? [],
@@ -125,4 +126,18 @@ export function createJournalProvider(base, packets, options = {}) {
       objectUrls.clear();
     },
   };
+}
+
+// Ordinary journals are explicitly approved for plain publication. Never fall back to legacy encrypted data.
+export async function openPlain() {
+  const index = await requestJson('journal-data/ordinary/index.json', {latest:true});
+  invariant(index?.version===VERSION && Array.isArray(index.entries) && index.entries.length<=30000 &&
+    new Set(index.entries).size===index.entries.length && index.entries.every(x=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,100}\.json$/.test(x)), '普通日记索引无效');
+  const packets=await Promise.all(index.entries.map(async name=>{
+    const packet=validatePacket(await requestJson('journal-data/ordinary/entries/'+name),'source');
+    invariant(packet.record?.fictional!==true,'虚构样张不能进入真实日记索引');
+    for(const path of Object.values(packet.assets)) invariant(/^journal-media\/ordinary\//.test(path)||siteStock(path),'普通素材路径无效');
+    return packet;
+  }));
+  return {packets};
 }

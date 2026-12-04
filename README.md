@@ -30,7 +30,7 @@
 
 ## V0.6 · 私人手帐和房间交互
 
-正式阅读器从发布配置读取数据。私人手帐已启用，通过浏览器输入密码解锁并读取密文索引。Dot 使用公钥打包并自动发布。布局协议、命令和补写步骤见 [DOT_GUIDE.md](DOT_GUIDE.md)。
+正式阅读器从发布配置读取数据。普通手帐使用 plain 模式，不需要密码；Dot 发布前剔除涉密信息。旧加密数据保留。布局协议、命令和补写步骤见 [DOT_GUIDE.md](DOT_GUIDE.md)。
 
 ## 房间日期浏览
 
@@ -76,4 +76,4 @@
 
 ## 美术预览
 
-[查看独立虚构样张](https://yansuansuansuan.github.io/yansuanwebsite/journal-preview/)。此页面仅展示合成照片及项目自有装饰，使用正式渲染器，自动检查图片加载和文字溢出；不读取私人加密手帐，不发布购入素材。
+[查看独立虚构样张](https://yansuansuansuan.github.io/yansuanwebsite/journal-preview/)。此页面展示合成照片及用户购买的 lizzzi 素材，使用正式渲染器，自动检查图片加载和文字溢出；不读取真实日记。
