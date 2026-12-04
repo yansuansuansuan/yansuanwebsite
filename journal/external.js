@@ -37,7 +37,16 @@ export async function openVault(config, password) {
     while (cursor < entries.length) {
       const [, id] = entries[cursor++];
       const envelope = await requestJson(`journal-data/vault/entries/${id}.json`);
-      const decoded = decodeJson(await unseal(envelope, privateKey, config.keyId, 'entry', id));
+      const sealed = new Uint8Array(await unseal(envelope, privateKey, config.keyId, 'entry', id));
+      let plaintext = sealed;
+      if (envelope.compression === 'gzip') {
+        invariant(typeof DecompressionStream === 'function', '当前浏览器不支持压缩手帐，请更新浏览器');
+        const stream = new Blob([sealed]).stream().pipeThrough(new DecompressionStream('gzip'));
+        plaintext = new Uint8Array(await new Response(stream).arrayBuffer());
+      }
+      const decoded = decodeJson(plaintext);
+      if (plaintext !== sealed) plaintext.fill(0);
+      sealed.fill(0);
       packets.push(validatePacket(decoded, 'vault'));
     }
   }));
