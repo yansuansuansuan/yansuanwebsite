@@ -1,5 +1,5 @@
 import { defaultScene, roomSourceDate, scenery, validateRoomIndex, validateRoomSnapshot } from './data.js?v=0.9';
-import { mountMusic } from './music.js';
+import { mountMusic } from './music.js?v=0.9.3';
 import { mountJournal } from './journal/reader.js?v=0.9.1';
 
 import { addDays, calendarCells, formatDate, localDateKey, MIN_YEAR, MAX_YEAR } from './journal/model.js?v=0.5';
