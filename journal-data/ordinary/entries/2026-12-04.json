@@ -133,7 +133,34 @@
         }
       ]
     },
-    "weather": "雾霾"
+    "weather": "雾霾",
+    "expenses": {
+      "currency": "CNY",
+      "asOf": "截至晚饭下单的已知支出",
+      "total": 369.52,
+      "items": [
+        {
+          "name": "妈妈的生日礼物",
+          "amount": 279.87
+        },
+        {
+          "name": "地铁往返",
+          "amount": 9
+        },
+        {
+          "name": "共享单车",
+          "amount": 1.75
+        },
+        {
+          "name": "半只烤鸭",
+          "amount": 41.6
+        },
+        {
+          "name": "火鸡面五包和牛奶（同一单）",
+          "amount": 37.3
+        }
+      ]
+    }
   },
   "pages": [
     {
@@ -793,31 +820,31 @@
         {
           "id": "postmark",
           "type": "illustration",
-          "x": 65,
-          "y": 572,
-          "width": 103,
-          "height": 105,
+          "x": 490,
+          "y": 563,
+          "width": 63,
+          "height": 65,
           "src": "assets/journal/stickers/postmark.svg",
           "z": 6,
           "alt": "邮戳装饰",
           "objectFit": "contain",
-          "rotation": -12,
-          "opacity": 0.62
+          "rotation": -14,
+          "opacity": 0.55
         },
         {
-          "id": "bill-total",
+          "id": "bedtime-note",
           "type": "text",
-          "x": 70,
-          "y": 727,
-          "width": 476,
-          "height": 77,
-          "content": "想十点前睡，最晚十一点？\n这晚已经晚了，就算了哈哈……",
+          "x": 57,
+          "y": 538,
+          "width": 236,
+          "height": 67,
+          "content": "想十点前睡，最晚十一点？\n今晚已经晚了，算了哈哈。",
           "z": 12,
           "font": "hand-xiaolai",
-          "fontSize": 24,
-          "color": "#8b536c",
-          "lineHeight": 1.28,
-          "rotation": -3
+          "fontSize": 17.5,
+          "color": "#79566b",
+          "lineHeight": 1.25,
+          "rotation": -4
         },
         {
           "id": "folio",
@@ -832,6 +859,140 @@
           "fontSize": 13,
           "letterSpacing": 1,
           "color": "#645568",
+          "align": "right"
+        },
+        {
+          "id": "receipt-bg",
+          "type": "decoration",
+          "x": 49,
+          "y": 633,
+          "width": 503,
+          "height": 159,
+          "shape": "deckle",
+          "background": "#f8eedc",
+          "rotation": -1.4,
+          "z": 10
+        },
+        {
+          "id": "receipt-tape",
+          "type": "decoration",
+          "x": 416,
+          "y": 621,
+          "width": 79,
+          "height": 18,
+          "shape": "washi",
+          "background": "#c694a2",
+          "rotation": 7,
+          "opacity": 0.81,
+          "z": 13
+        },
+        {
+          "id": "receipt-title",
+          "type": "text",
+          "x": 69,
+          "y": 642,
+          "width": 240,
+          "height": 36,
+          "content": "今日小账本",
+          "font": "hand-xiaolai",
+          "fontSize": 26,
+          "rotation": -1.4,
+          "lineHeight": 1.33,
+          "z": 16,
+          "color": "#8b536c"
+        },
+        {
+          "id": "receipt-caption",
+          "type": "text",
+          "x": 351,
+          "y": 645,
+          "width": 176,
+          "height": 26,
+          "content": "截至晚饭下单",
+          "font": "hand-xiaolai",
+          "fontSize": 17,
+          "rotation": -1.4,
+          "lineHeight": 1.33,
+          "z": 16,
+          "color": "#79566b",
+          "align": "right"
+        },
+        {
+          "id": "receipt-labels-left",
+          "type": "text",
+          "x": 70,
+          "y": 681,
+          "width": 145,
+          "height": 83,
+          "content": "妈妈生日礼物\n地铁往返\n共享单车",
+          "font": "hand-xiaolai",
+          "fontSize": 19,
+          "rotation": -1.4,
+          "lineHeight": 1.33,
+          "z": 16,
+          "color": "#514451"
+        },
+        {
+          "id": "receipt-values-left",
+          "type": "text",
+          "x": 210,
+          "y": 681,
+          "width": 70,
+          "height": 83,
+          "content": "279.87\n9.00\n1.75",
+          "font": "mono",
+          "fontSize": 16.5,
+          "rotation": -1.4,
+          "lineHeight": 1.535,
+          "z": 16,
+          "color": "#514451",
+          "align": "right"
+        },
+        {
+          "id": "receipt-labels-right",
+          "type": "text",
+          "x": 318,
+          "y": 676,
+          "width": 139,
+          "height": 63,
+          "content": "半只烤鸭\n火鸡面＋牛奶",
+          "font": "hand-xiaolai",
+          "fontSize": 19,
+          "rotation": -1.4,
+          "lineHeight": 1.33,
+          "z": 16,
+          "color": "#514451"
+        },
+        {
+          "id": "receipt-values-right",
+          "type": "text",
+          "x": 462,
+          "y": 677,
+          "width": 66,
+          "height": 61,
+          "content": "41.60\n37.30",
+          "font": "mono",
+          "fontSize": 16.5,
+          "rotation": -1.4,
+          "lineHeight": 1.535,
+          "z": 16,
+          "color": "#514451",
+          "align": "right"
+        },
+        {
+          "id": "receipt-total",
+          "type": "text",
+          "x": 313,
+          "y": 733,
+          "width": 215,
+          "height": 37,
+          "content": "小计  ¥369.52",
+          "font": "hand-xiaolai",
+          "fontSize": 26,
+          "rotation": -1.4,
+          "lineHeight": 1.33,
+          "z": 16,
+          "color": "#8b536c",
           "align": "right"
         }
       ]
