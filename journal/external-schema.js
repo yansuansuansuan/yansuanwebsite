@@ -94,14 +94,14 @@ export function validatePacket(packet, mode) {
   invariant(object(packet) && packet.version === VERSION && pageRef(packet.owner, true), '数据版本或 owner 无效');
   const { owner } = packet;
   invariant(!owner.split(':')[2] || /^(recap|annual):[^:]+:themes$/.test(owner), '续页应写在 pages 数组');
-  invariant(mode === 'source' || mode === 'vault', '仅接收本地源文件或加密手帐');
+  invariant(['source', 'ordinary', 'vault'].includes(mode), '手帐发布模式无效');
   assertNoSecrets(packet);
   invariant(packet.pageSize?.width === 600 && packet.pageSize?.height === 850, '画布须为 600×850');
   const assets = packet.assets ?? {};
   invariant(object(assets) && Object.keys(assets).length <= 160, '素材清单无效');
   for (const [name, asset] of Object.entries(assets)) {
     invariant(ID.test(name), '素材别名无效');
-    if (mode === 'source') invariant(localImage(asset), `本地素材路径无效：${name}`);
+    if (mode !== 'vault') invariant(localImage(asset), `本地素材路径无效：${name}`);
     else if (mode === 'vault') invariant(object(asset) && OPAQUE_ID.test(asset.id ?? '') &&
       Object.values(MIME_TYPES).includes(asset.mime), `加密素材引用无效：${name}`);
   }
@@ -121,6 +121,8 @@ export function validatePacket(packet, mode) {
     .map(({ src }) => src) : []));
   const allowedAnimals = documentedAnimals(context, packet.record, photos);
   function allowFigure(src, animal) {
+    // Ordinary pages permit explicitly authored decorative figures, but not borrowed room layers.
+    if (mode === 'ordinary') return !figureFor(src, undefined);
     const figure = figureFor(src, animal);
     const allowed = !figure || allowedAnimals.has(figure);
     if (mode === 'source') invariant(allowed, '插画使用了人物或动物，缺少当天内容证据或属于房间专用素材');

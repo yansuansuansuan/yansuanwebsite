@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "date": "2026-12-04",
+  "title": "雾霾天，喝了一瓶半淡红茶",
+  "season": "winter",
+  "time": "day",
+  "landscape": "room-media/2026-12-04/55f22ac005b73e98e1f06e0cbf546dd0951ed1c7d4bf5964a9651fecb6df6ae3.webp",
+  "life": [
+    {
+      "image": "room-media/2026-12-04/794cbc7f4fa8031951f8867a20a8f96e49d36ea8b3a13fa887863225f5a1ab01.webp",
+      "x": 63,
+      "y": 65,
+      "width": 5.2,
+      "rotation": -5
+    }
+  ]
+}

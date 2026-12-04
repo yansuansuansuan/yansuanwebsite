@@ -1,6 +1,6 @@
 import { defaultScene, roomSourceDate, scenery, validateRoomIndex, validateRoomSnapshot } from './data.js?v=0.9';
 import { mountMusic } from './music.js?v=0.9.5';
-import { mountJournal } from './journal/reader.js?v=0.9.8';
+import { mountJournal } from './journal/reader.js?v=0.9.9';
 
 import { addDays, calendarCells, formatDate, localDateKey, MIN_YEAR, MAX_YEAR } from './journal/model.js?v=0.5';
 
@@ -9,7 +9,13 @@ const art = (name) => `assets/scene/${name}.webp`;
 const scene = find('#scene');
 const liveSettings = {};
 let dateSettings = {};
-let selectedDate = null;
+const requestedDate = new URLSearchParams(window.location.search).get('date') ?? '';
+const isRoomDate = (value) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value < `${MIN_YEAR}-01-01` || value > `${MAX_YEAR}-12-31`) return false;
+  const time = new Date(`${value}T00:00:00Z`);
+  return Number.isFinite(time.valueOf()) && time.toISOString().slice(0, 10) === value;
+};
+let selectedDate = isRoomDate(requestedDate) ? requestedDate : null;
 const roomDate = () => selectedDate ?? localDateKey();
 let publishedDates = [];
 let loadedRoom;

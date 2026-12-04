@@ -47,8 +47,9 @@ test('publish and republish a room independently using fixture media and an empt
   assert.deepEqual(JSON.parse(await readFile(join(site, 'room-data/index.json'), 'utf8')).dates, [today]);
 });
 
-test('production index starts empty and deployment excludes fixtures', async () => {
+test('production index references valid snapshots and deployment excludes fixtures', async () => {
   const index = JSON.parse(await readFile(new URL('../room-data/index.json', import.meta.url)));
-  assert.deepEqual(validateRoomIndex(index), []);
+  const dates = validateRoomIndex(index);
+  assert.equal((await verifyRooms(new URL('../', import.meta.url).pathname)).snapshots, dates.length);
   assert.match(await readFile(new URL('../_config.yml', import.meta.url), 'utf8'), /  - tests/);
 });

@@ -32,7 +32,7 @@ const base = { getCover: () => ({ dark: '#333333' }) };
 
 test('external records preserve hand placement, independent calendar and stable continuation IDs', () => {
   const accepted = validatePacket(vaultPacket(fixture), 'vault');
-  const provider = createJournalProvider(base, [accepted]);
+  const provider = createJournalProvider(base, [accepted], { privateKey: {} });
   const book = buildBook(2026, provider);
   const page = book.pages[book.byId.get(fixture.owner)];
   assert.equal(page.elements[0].direction, 'vertical-rl');
@@ -43,7 +43,7 @@ test('external records preserve hand placement, independent calendar and stable 
   assert(!provider.getRecord('2026-12-05'));
   const updated = structuredClone(fixture);
   updated.pages[0].title = '更新后';
-  const reopened = createJournalProvider(base, [validatePacket(vaultPacket(updated), 'vault')]);
+  const reopened = createJournalProvider(base, [validatePacket(vaultPacket(updated), 'vault')], { privateKey: {} });
   assert.equal(reopened.getPageLayouts(fixture.owner)[0].title, '更新后');
   provider.dispose();
   assert.equal(provider.getPageLayouts(fixture.owner).length, 0);
@@ -122,4 +122,15 @@ test('animal art is opt-in and old stored layouts can still be opened', () => {
   assert(validatePacket(sample, 'source').pages[0].elements.some((element) => element.id === 'bird'));
   sample.pages[0].elements.push({ ...illustration, id: 'person', src: 'assets/scene/girl.webp' });
   assert.throws(() => validatePacket(sample, 'source'), /房间专用/);
+});
+
+test('ordinary pages allow authored figurative decoration without changing vault rules or adding room layers', () => {
+  const sample = structuredClone(fixture);
+  sample.assets.bunny = 'journal-media/ordinary/dec/bunny.webp';
+  const icon = { ...sample.pages[0].elements[1], type:'illustration', id:'bunny', src:'@bunny', animal:'兔' };
+  sample.pages[0].elements.push(icon, { ...icon, id:'room-bird', src:'assets/scene/bird.webp' });
+  const page = validatePacket(sample,'ordinary').pages[0];
+  assert(page.elements.some(({id})=>id==='bunny'));
+  assert(!page.elements.some(({id})=>id==='room-bird'));
+  assert.throws(()=>validatePacket(sample,'source'), /当天内容证据/);
 });
