@@ -1,11 +1,10 @@
-const TRACKS = [
-  {
-    id: 'tRYPr1tq0yU',
-    title: '晚风',
-    artist: '陈婧霏',
-    source: 'https://www.youtube.com/watch?v=tRYPr1tq0yU',
-  },
-];
+const TRACK = {
+  id: '1477342207',
+  title: '晚风',
+  artist: '陈婧霏',
+  appleUrl: 'https://music.apple.com/us/song/1477342207',
+  lookupUrl: 'https://itunes.apple.com/lookup?id=1477342207&entity=song&country=us',
+};
 
 const PLAY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 const PAUSE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg>';
@@ -17,36 +16,9 @@ function formatTime(value) {
   return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
 }
 
-function loadYouTubeApi() {
-  if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
-  if (window.__journalYouTubeApiPromise) return window.__journalYouTubeApiPromise;
-
-  window.__journalYouTubeApiPromise = new Promise((resolve, reject) => {
-    const previousCallback = window.onYouTubeIframeAPIReady;
-    window.onYouTubeIframeAPIReady = () => {
-      if (typeof previousCallback === 'function') previousCallback();
-      resolve(window.YT);
-    };
-
-    let script = document.querySelector('script[data-journal-youtube-api]');
-    if (!script) {
-      script = document.createElement('script');
-      script.src = 'https://www.youtube.com/iframe_api';
-      script.async = true;
-      script.dataset.journalYoutubeApi = 'true';
-      script.onerror = () => {
-        window.__journalYouTubeApiPromise = null;
-        script.remove();
-        reject(new Error('YouTube IFrame API unavailable'));
-      };
-      document.head.append(script);
-    }
-  });
-  return window.__journalYouTubeApiPromise;
-}
-
 export function mountMusic(trigger, dialog) {
   const byId = (id) => dialog.querySelector('#' + id);
+  const audio = byId('music-audio');
   const playButton = byId('music-toggle');
   const previousButton = byId('music-previous');
   const nextButton = byId('music-next');
@@ -57,16 +29,14 @@ export function mountMusic(trigger, dialog) {
   const durationTime = byId('music-duration');
   const status = byId('music-status');
 
-  let player = null;
-  let playerReady = false;
-  let playerPromise = null;
-  let progressTimer = null;
-  let volume = 70;
+  let previewUrl = '';
+  let loading = null;
   let muted = false;
-  let currentTrack = 0;
 
-  previousButton.disabled = TRACKS.length < 2;
-  nextButton.disabled = TRACKS.length < 2;
+  audio.volume = Number(volumeRange.value) / 100;
+  previousButton.disabled = true;
+  nextButton.disabled = true;
+  playButton.disabled = true;
 
   function setStatus(message) {
     status.textContent = message;
@@ -84,160 +54,117 @@ export function mountMusic(trigger, dialog) {
     muteButton.title = muted ? '取消静音' : '静音';
   }
 
-  function updateDuration() {
-    if (!playerReady) return;
-    const duration = player.getDuration() || 176;
-    seek.max = String(duration);
-    durationTime.textContent = formatTime(duration);
-  }
-
   function updateProgress() {
-    if (!playerReady || !player) return;
-    const duration = player.getDuration() || 176;
-    const elapsed = player.getCurrentTime() || 0;
-    seek.max = String(duration);
-    seek.value = String(Math.min(elapsed, duration));
-    currentTime.textContent = formatTime(elapsed);
-    durationTime.textContent = formatTime(duration);
-  }
-
-  function stopProgressTimer() {
-    if (progressTimer !== null) {
-      window.clearInterval(progressTimer);
-      progressTimer = null;
+    const duration = Number.isFinite(audio.duration) ? audio.duration : 0;
+    const elapsed = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+    if (duration > 0) {
+      seek.max = String(duration);
+      seek.value = String(Math.min(elapsed, duration));
+      seek.disabled = false;
+      durationTime.textContent = formatTime(duration);
     }
+    currentTime.textContent = formatTime(elapsed);
   }
 
-  function startProgressTimer() {
-    stopProgressTimer();
-    updateProgress();
-    progressTimer = window.setInterval(updateProgress, 500);
-  }
+  async function loadPreview() {
+    if (previewUrl) return true;
+    if (loading) return loading;
 
-  function ensurePlayer() {
-    if (playerReady) return Promise.resolve(true);
-    if (playerPromise) return playerPromise;
+    setStatus('正在连接 Apple Music 官方试听…');
+    loading = fetch(TRACK.lookupUrl, { mode: 'cors', cache: 'no-store' })
+      .then((response) => {
+        if (!response.ok) throw new Error('Apple Music lookup failed');
+        return response.json();
+      })
+      .then((result) => {
+        const item = result.results?.find((entry) => String(entry.trackId) === TRACK.id);
+        if (!item?.previewUrl) throw new Error('No official preview available');
+        previewUrl = item.previewUrl;
+        audio.src = previewUrl;
+        audio.load();
+        playButton.disabled = false;
+        setStatus('官方免费试听已就绪 · 无广告 · 完整版可在 Apple Music 收听');
+        return true;
+      })
+      .catch(() => {
+        playButton.disabled = true;
+        setStatus('官方试听暂时无法加载，可打开下方 Apple Music 页面');
+        return false;
+      })
+      .finally(() => { loading = null; });
 
-    setStatus('正在连接官方音源…');
-    playerPromise = loadYouTubeApi().then((YT) => new Promise((resolve) => {
-      player = new YT.Player('music-youtube-player', {
-        width: '200',
-        height: '200',
-        videoId: TRACKS[currentTrack].id,
-        playerVars: {
-          autoplay: 0,
-          controls: 0,
-          disablekb: 1,
-          playsinline: 1,
-          rel: 0,
-          modestbranding: 1,
-          iv_load_policy: 3,
-        },
-        events: {
-          onReady(event) {
-            playerReady = true;
-            event.target.setVolume(volume);
-            seek.disabled = false;
-            updateDuration();
-            setStatus('官方音源已就绪');
-            if (!dialog.open) event.target.pauseVideo();
-            resolve(true);
-          },
-          onStateChange(event) {
-            const playing = event.data === YT.PlayerState.PLAYING;
-            setPlayButton(playing);
-            if (playing && dialog.open) {
-              setStatus('正在播放');
-              startProgressTimer();
-            } else {
-              if (playing) player.pauseVideo();
-              stopProgressTimer();
-              updateProgress();
-              if (event.data === YT.PlayerState.PAUSED) setStatus('已暂停');
-              if (event.data === YT.PlayerState.ENDED) setStatus('播放结束');
-            }
-          },
-          onError() {
-            playerReady = false;
-            playerPromise = null;
-            setStatus('官方音源暂时无法播放，请检查网络或打开官方音源');
-            resolve(false);
-          },
-        },
-      });
-    })).catch(() => {
-      playerPromise = null;
-      setStatus('音源加载失败，请检查网络后重试');
-      return false;
-    });
-
-    return playerPromise;
+    return loading;
   }
 
   async function togglePlayback() {
-    const ready = await ensurePlayer();
-    if (!ready || !playerReady) return;
-    const YT = window.YT;
-    if (player.getPlayerState() === YT.PlayerState.PLAYING) player.pauseVideo();
-    else player.playVideo();
-  }
-
-  function changeTrack(offset) {
-    if (TRACKS.length < 2) return;
-    currentTrack = (currentTrack + offset + TRACKS.length) % TRACKS.length;
-    player.loadVideoById(TRACKS[currentTrack].id);
+    if (!previewUrl) {
+      const ready = await loadPreview();
+      if (!ready) return;
+    }
+    if (audio.paused) {
+      try {
+        await audio.play();
+      } catch {
+        setStatus('试听已加载，请再点一次播放');
+      }
+    } else {
+      audio.pause();
+    }
   }
 
   playButton.addEventListener('click', () => { void togglePlayback(); });
-  previousButton.addEventListener('click', () => changeTrack(-1));
-  nextButton.addEventListener('click', () => changeTrack(1));
 
   seek.addEventListener('input', () => {
-    if (!playerReady) return;
-    const value = Number(seek.value);
-    currentTime.textContent = formatTime(value);
-    player.seekTo(value, true);
+    if (!Number.isFinite(audio.duration)) return;
+    audio.currentTime = Number(seek.value);
+    updateProgress();
   });
 
   volumeRange.addEventListener('input', () => {
-    volume = Number(volumeRange.value);
-    muted = volume === 0;
-    if (playerReady) {
-      if (muted) player.mute();
-      else {
-        player.unMute();
-        player.setVolume(volume);
-      }
+    audio.volume = Number(volumeRange.value) / 100;
+    if (audio.volume > 0 && muted) {
+      muted = false;
+      audio.muted = false;
     }
     setMuteButton();
   });
 
   muteButton.addEventListener('click', () => {
     muted = !muted;
-    if (muted) {
-      if (playerReady) player.mute();
-    } else {
-      if (volume === 0) {
-        volume = 70;
-        volumeRange.value = '70';
-      }
-      if (playerReady) {
-        player.unMute();
-        player.setVolume(volume);
-      }
-    }
+    audio.muted = muted;
     setMuteButton();
+  });
+
+  audio.addEventListener('play', () => {
+    setPlayButton(true);
+    setStatus('正在播放官方免费试听片段');
+  });
+  audio.addEventListener('pause', () => {
+    setPlayButton(false);
+    if (previewUrl) setStatus('已暂停');
+  });
+  audio.addEventListener('timeupdate', updateProgress);
+  audio.addEventListener('loadedmetadata', updateProgress);
+  audio.addEventListener('durationchange', updateProgress);
+  audio.addEventListener('ended', () => {
+    setPlayButton(false);
+    setStatus('试听片段播放完毕 · 完整版可在 Apple Music 收听');
+  });
+  audio.addEventListener('error', () => {
+    setPlayButton(false);
+    setStatus('试听暂时无法播放，可打开下方 Apple Music 页面');
   });
 
   trigger.addEventListener('click', () => {
     if (dialog.open) return;
     dialog.showModal();
-    void ensurePlayer();
+    void loadPreview();
   });
 
   dialog.addEventListener('close', () => {
-    stopProgressTimer();
-    if (playerReady) player.pauseVideo();
+    audio.pause();
+    audio.currentTime = 0;
+    updateProgress();
     setPlayButton(false);
   });
 
