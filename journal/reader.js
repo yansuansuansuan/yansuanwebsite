@@ -1,0 +1,423 @@
+import { buildBook, dayId, localDateKey, MAX_YEAR, MIN_YEAR, monthId, SAMPLE_DATE, SAMPLE_YEAR,
+  spreadStart, weekLabel, weekStart, yearForPage, yearId, yearWeeks } from './model.js';
+import { renderPage } from './pages.js';
+import { sampleProvider } from './sample.js';
+
+const storageKey = 'yansuan-journal:reader:v1';
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const narrow = matchMedia('(max-width: 740px)');
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function savedPage() {
+  try {
+    return localStorage.getItem(storageKey);
+  } catch {
+    return null;
+  }
+}
+
+function savePosition(id) {
+  try {
+    localStorage.setItem(storageKey, id);
+  } catch {
+    // Reading still works when a browser blocks storage.
+  }
+}
+
+function validYear(year) {
+  return Number.isInteger(year) && year >= MIN_YEAR && year <= MAX_YEAR;
+}
+
+export function mountJournal({ scene, trigger, provider = sampleProvider }) {
+  const byId = (id) => document.getElementById(id);
+  const reader = byId('reader');
+  const directory = byId('journal-index');
+  const viewport = byId('book-viewport');
+  const stage = byId('book-stage');
+  const bound = byId('bound-book');
+  const leaves = byId('leaves');
+  const tabs = byId('month-tabs');
+  const previous = byId('previous');
+  const next = byId('next');
+  const edgeBack = byId('edge-back');
+  const edgeForward = byId('edge-forward');
+  const yearField = byId('index-year');
+  const monthField = byId('index-month');
+  const dayField = byId('index-date');
+  const weekField = byId('index-week');
+
+  let year = SAMPLE_YEAR;
+  let book = buildBook(year, provider);
+  const samplePage = dayId(SAMPLE_DATE);
+  let selected = book.byId.get(samplePage);
+  let viewPreference = 'auto';
+  let zoom = false;
+  let opening = false;
+  let closing = false;
+  let dragging;
+  let sheet;
+  let flapping = false;
+  let motionVersion = 0;
+  let suppressClickUntil = 0;
+  let previousSession;
+
+  const view = () => viewPreference === 'auto' ? (narrow.matches ? 'single' : 'double') : viewPreference;
+  const last = () => book.pages.length - 1;
+  const openAt = () => spreadStart(selected, last(), view());
+  const isSpread = (index) => view() === 'double' && index > 0 && index < last();
+  function nextPosition(dir) {
+    const index = openAt();
+    if (dir > 0) {
+      if (index === last()) return null;
+      return Math.min(last(), index + (isSpread(index) ? 2 : 1));
+    }
+    if (index === 0) return null;
+    return spreadStart(index - 1, last(), view());
+  }
+
+  function cancelMotion() {
+    motionVersion += 1;
+    sheet?.remove();
+    sheet = null;
+    flapping = false;
+    dragging = null;
+    leaves.inert = false;
+  }
+
+  for (let month = 1; month <= 12; month += 1) {
+    const tab = document.createElement('button');
+    tab.type = 'button';
+    tab.textContent = String(month);
+    tab.dataset.month = month;
+    tab.setAttribute('aria-label', `${month} 月月历`);
+    tabs.append(tab);
+    monthField.add(new Option(`${month} 月`, String(month)));
+  }
+
+  function render() {
+    const index = openAt();
+    const spread = isSpread(index);
+    const current = book.pages[selected];
+    const displaying = spread ? [book.pages[index], index + 1 < last() ? book.pages[index + 1] : null] : [current];
+    const hadFocus = leaves.contains(document.activeElement);
+    reader.dataset.layout = spread ? 'double' : 'single';
+    reader.dataset.mode = view();
+    reader.dataset.zoom = String(zoom);
+    viewport.tabIndex = zoom ? 0 : -1;
+    bound.dataset.cover = ['cover', 'back'].includes(current.type) ? current.type : 'open';
+    leaves.replaceChildren(...displaying.map((page) => renderPage(page, provider)));
+    if (hadFocus) byId('reader-index').focus({ preventScroll: true });
+    byId('book-name').textContent = `${year} 年手帐`;
+    byId('book-section').textContent = current.title;
+    const layout = byId('reader-layout');
+    layout.textContent = view() === 'double' ? '双页' : '单页';
+    layout.setAttribute('aria-label', view() === 'double' ? '切换为单页' : '切换为双页');
+    const zoomButton = byId('reader-zoom');
+    zoomButton.setAttribute('aria-pressed', String(zoom));
+    zoomButton.setAttribute('aria-label', zoom ? '恢复适合大小' : '放大页面');
+    zoomButton.querySelector('span').textContent = zoom ? '适合' : '放大';
+    byId('page-number').textContent = spread
+      ? `${index + 1}–${Math.min(index + 2, last())} / ${book.pages.length}`
+      : `${index + 1} / ${book.pages.length}`;
+    for (const button of [previous, edgeBack]) button.disabled = nextPosition(-1) === null;
+    for (const button of [next, edgeForward]) button.disabled = nextPosition(1) === null;
+    for (const tab of tabs.children) {
+      const month = Number(tab.dataset.month);
+      tab.dataset.jump = monthId('month', year, month);
+      if (month === current.month) tab.setAttribute('aria-current', 'true');
+      else tab.removeAttribute('aria-current');
+    }
+    const progress = index / last();
+    bound.style.setProperty('--left-stack', `${2 + progress * 12}px`);
+    bound.style.setProperty('--right-stack', `${2 + (1 - progress) * 12}px`);
+    bound.style.setProperty('--binding', provider.getCover(year).dark);
+  }
+
+  function jump(id) {
+    const destination = yearForPage(id);
+    if (!validYear(destination)) return false;
+    const targetBook = destination === year ? book : buildBook(destination, provider);
+    if (!targetBook.byId.has(id)) return false;
+    cancelMotion();
+    year = destination;
+    book = targetBook;
+    selected = book.byId.get(id);
+    if (directory.open) directory.close();
+    render();
+    savePosition(id);
+    viewport.scrollTo(0, 0);
+    return true;
+  }
+
+  function makeSheet(direction, target) {
+    const spread = isSpread(openAt()) && isSpread(target);
+    const frontIndex = spread && direction > 0 ? openAt() + 1 : (spread ? openAt() : selected);
+    const reverseIndex = spread && direction < 0 ? target + 1 : target;
+    const front = renderPage(frontIndex < last() || !spread ? book.pages[frontIndex] : null, provider);
+    const rear = renderPage(reverseIndex < last() || !spread ? book.pages[reverseIndex] : null, provider);
+    front.classList.add('turn-face', 'turn-front');
+    rear.classList.add('turn-face', 'turn-rear');
+    const layer = document.createElement('div');
+    layer.className = 'turn-sheet';
+    layer.dataset.direction = direction > 0 ? 'forward' : 'back';
+    layer.inert = true;
+    layer.setAttribute('aria-hidden', 'true');
+    layer.append(front, rear);
+    bound.append(layer);
+    leaves.inert = true;
+    if (spread) {
+      const beneath = direction > 0 ? target + 1 : target;
+      const currentFace = direction > 0 ? leaves.lastElementChild : leaves.firstElementChild;
+      currentFace.replaceWith(renderPage(beneath < last() ? book.pages[beneath] : null, provider));
+    } else if (!isSpread(openAt()) && !isSpread(target)) {
+      leaves.replaceChildren(renderPage(book.pages[target], provider));
+    }
+
+    return layer;
+  }
+
+  function tilt(progress) {
+    sheet.style.setProperty('--turn', `${progress * (sheet.dataset.direction === 'forward' ? -172 : 172)}deg`);
+    sheet.style.setProperty('--curl', String(Math.sin(progress * Math.PI)));
+  }
+
+  async function finishTurn(direction, commit, progress = 0) {
+    const target = nextPosition(direction);
+    if (target === null || flapping || closing || opening) return;
+    if (reduceMotion.matches) {
+      if (commit) {
+        selected = target;
+        render();
+        savePosition(book.pages[selected].id);
+      }
+      return;
+    }
+    flapping = true;
+    const version = ++motionVersion;
+    if (!sheet) {
+      sheet = makeSheet(direction, target);
+      tilt(progress);
+    }
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    if (motionVersion !== version) return;
+    sheet.classList.add('turn-settle');
+    tilt(commit ? 1 : 0);
+    await wait(395);
+    if (motionVersion !== version) return;
+    leaves.inert = false;
+    if (commit) {
+      selected = target;
+      savePosition(book.pages[selected].id);
+    }
+    cancelMotion();
+    render();
+  }
+
+  async function openReader() {
+    if (opening || reader.open) return;
+    opening = true;
+    previousSession = savedPage();
+    const rect = scene.getBoundingClientRect();
+    const journalRect = trigger.getBoundingClientRect();
+    scene.style.transformOrigin = `${journalRect.x + journalRect.width / 2 - rect.x}px ${journalRect.y + journalRect.height / 2 - rect.y}px`;
+    scene.classList.add('opening');
+    if (!reduceMotion.matches) await wait(230);
+    // Open on the sample spread so a first visit immediately shows finished pages.
+    // Returning visitors can resume through the directory.
+    render();
+    const openingCover = renderPage(book.pages[0], provider);
+    openingCover.classList.add('opening-cover');
+    openingCover.setAttribute('aria-hidden', 'true');
+    openingCover.inert = true;
+    reader.dataset.transition = 'enter';
+    reader.showModal();
+    bound.append(openingCover);
+    render();
+    reader.scrollTo(0, 0);
+    viewport.scrollTo(0, 0);
+    if (!reduceMotion.matches) await wait(720);
+    openingCover.remove();
+    if (!closing) delete reader.dataset.transition;
+    opening = false;
+  }
+
+  async function closeReader() {
+    if (closing || !reader.open) return;
+    closing = true;
+    cancelMotion();
+    reader.dataset.transition = 'exit';
+    scene.classList.remove('opening');
+    if (!reduceMotion.matches) await wait(300);
+    reader.close();
+    delete reader.dataset.transition;
+    scene.style.removeProperty('transform-origin');
+    closing = false;
+    trigger.focus({ preventScroll: true });
+  }
+
+  function syncWeeks(preferred) {
+    const selectedYear = yearField.valueAsNumber;
+    if (!validYear(selectedYear)) return;
+    const starts = yearWeeks(selectedYear);
+    weekField.replaceChildren(...starts.map((start) => new Option(weekLabel(start), start)));
+    if (preferred && starts.includes(preferred)) {
+      weekField.value = preferred;
+      return;
+    }
+    const month = Number(monthField.value);
+    const prefix = `${selectedYear}-${String(month).padStart(2, '0')}`;
+    const match = starts.find((start) => start.startsWith(prefix));
+    if (match) weekField.value = match;
+  }
+
+  function openDirectory() {
+    const current = book.pages[selected];
+    yearField.value = year;
+    monthField.value = current.month ?? 1;
+    dayField.value = current.date ?? `${year}-${String(monthField.value).padStart(2, '0')}-01`;
+    syncWeeks(current.week ?? weekStart(dayField.value));
+    byId('go-resume').disabled = !previousSession;
+    directory.showModal();
+  }
+
+  function syncDate() {
+    if (!yearField.checkValidity()) return;
+    const prefix = `${yearField.valueAsNumber}-${String(monthField.value).padStart(2, '0')}`;
+    if (!dayField.value.startsWith(prefix)) dayField.value = `${prefix}-01`;
+    syncWeeks(weekStart(dayField.value));
+  }
+
+  function jumpByDate() {
+    if (dayField.reportValidity()) jump(dayId(dayField.value));
+  }
+
+  trigger.addEventListener('click', openReader);
+  byId('reader-back').addEventListener('click', closeReader);
+  reader.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    closeReader();
+  });
+  byId('reader-index').addEventListener('click', openDirectory);
+  byId('reader-layout').addEventListener('click', () => {
+    cancelMotion();
+    viewPreference = view() === 'double' ? 'single' : 'double';
+    render();
+    viewport.scrollTo(0, 0);
+  });
+  byId('reader-zoom').addEventListener('click', () => {
+    cancelMotion();
+    zoom = !zoom;
+    render();
+    viewport.scrollTo(0, 0);
+  });
+  narrow.addEventListener('change', () => {
+    if (viewPreference !== 'auto') return;
+    cancelMotion();
+    render();
+  });
+  for (const button of [previous, edgeBack]) button.addEventListener('click', () => finishTurn(-1, true));
+  for (const button of [next, edgeForward]) button.addEventListener('click', () => finishTurn(1, true));
+  reader.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-jump]');
+    if (button) jump(button.dataset.jump);
+  });
+  reader.addEventListener('keydown', (event) => {
+    if (directory.open || event.altKey || event.ctrlKey || event.metaKey) return;
+    const direction = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (direction && (!zoom || event.target !== viewport)) {
+      event.preventDefault();
+      finishTurn(direction, true);
+    }
+  });
+
+  bound.addEventListener('pointerdown', (event) => {
+    if (zoom || flapping || event.button !== 0 || !event.isPrimary || closing || opening) return;
+    const rect = bound.getBoundingClientRect();
+    const offsetX = event.clientX - rect.left;
+    const onEdge = offsetX <= rect.width * .16 || offsetX >= rect.width * .84;
+    const onCorner = onEdge && (event.clientY - rect.top >= rect.height * .74 || event.clientY - rect.top <= rect.height * .13);
+    if (!onCorner && event.pointerType === 'mouse') return;
+    dragging = { pointer: event.pointerId, x: event.clientX, y: event.clientY,
+      fromEdge: onCorner ? (offsetX < rect.width / 2 ? -1 : 1) : null, progress: 0 };
+  });
+  bound.addEventListener('pointermove', (event) => {
+    if (dragging?.pointer !== event.pointerId) return;
+    const dx = event.clientX - dragging.x;
+    const dy = event.clientY - dragging.y;
+    if (!dragging.direction) {
+      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+      dragging.direction = dx < 0 ? 1 : -1;
+      const target = nextPosition(dragging.direction);
+      if (target === null || (dragging.fromEdge && dragging.fromEdge !== dragging.direction)) {
+        dragging = null;
+        return;
+      }
+      bound.setPointerCapture(event.pointerId);
+      if (!reduceMotion.matches) sheet = makeSheet(dragging.direction, target);
+    }
+    dragging.progress = Math.max(0, Math.min(.96, -dx * dragging.direction / (bound.clientWidth * .57)));
+    if (sheet) tilt(dragging.progress);
+  });
+
+  function endGesture(event, cancelled) {
+    if (dragging?.pointer !== event.pointerId) return;
+    const { direction, progress } = dragging;
+    dragging = null;
+    if (!direction) return;
+    suppressClickUntil = performance.now() + 330;
+    const commit = !cancelled && progress >= .22;
+    finishTurn(direction, commit, progress);
+  }
+  bound.addEventListener('pointerup', (event) => endGesture(event, false));
+  bound.addEventListener('pointercancel', (event) => endGesture(event, true));
+  bound.addEventListener('lostpointercapture', (event) => {
+    if (event.target === bound) endGesture(event, true);
+  });
+  bound.addEventListener('pointerleave', (event) => {
+    if (dragging?.pointer === event.pointerId && !bound.hasPointerCapture(event.pointerId)) dragging = null;
+  });
+  bound.addEventListener('click', (event) => {
+    if (event.detail && performance.now() < suppressClickUntil) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  }, true);
+
+  yearField.addEventListener('change', syncDate);
+  monthField.addEventListener('change', syncDate);
+  dayField.addEventListener('change', () => {
+    if (!dayField.checkValidity()) return;
+    yearField.value = dayField.value.slice(0, 4);
+    monthField.value = Number(dayField.value.slice(5, 7));
+    syncWeeks(weekStart(dayField.value));
+  });
+  dayField.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') jumpByDate();
+  });
+  byId('go-date').addEventListener('click', jumpByDate);
+  byId('go-week').addEventListener('click', () => {
+    if (yearField.reportValidity() && weekField.value) jump(`week:${weekField.value}`);
+  });
+  byId('go-today').addEventListener('click', () => jump(dayId(localDateKey())));
+  byId('go-resume').addEventListener('click', () => jump(previousSession));
+  byId('go-sample').addEventListener('click', () => jump(samplePage));
+  directory.addEventListener('click', (event) => {
+    const type = event.target.closest('[data-index-page]')?.dataset.indexPage;
+    if (!type || !yearField.reportValidity()) return;
+    const yearValue = yearField.valueAsNumber;
+    jump(type === 'month' || type === 'recap'
+      ? monthId(type, yearValue, Number(monthField.value))
+      : yearId(type, yearValue));
+  });
+
+  const printRoot = byId('journal-print');
+  byId('print-page').addEventListener('click', async () => {
+    directory.close();
+    const page = renderPage(book.pages[selected], provider);
+    printRoot.replaceChildren(page);
+    const images = [...page.querySelectorAll('img')];
+    await Promise.allSettled([...images.map((image) => image.decode()), document.fonts.ready]);
+    window.print();
+  });
+  window.addEventListener('afterprint', () => printRoot.replaceChildren());
+}

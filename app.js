@@ -1,4 +1,5 @@
-import { defaultScene, sampleEntries, scenery } from './data.js';
+import { defaultScene, scenery } from './data.js';
+import { mountJournal } from './journal/reader.js';
 
 const find = (selector) => document.querySelector(selector);
 const art = (name) => `assets/scene/${name}.webp`;
@@ -156,55 +157,4 @@ for (const [selector, offset] of [['#month-prev', -1], ['#month-next', 1]]) {
   });
 }
 
-const reader = find('#reader');
-const previous = find('#previous');
-const next = find('#next');
-const rightPage = find('.right-page');
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-let page = 0;
-let opening = false;
-
-function renderEntry() {
-  const entry = sampleEntries[page];
-  const date = find('#entry-date');
-  date.textContent = entry.date.replaceAll('-', ' · ');
-  find('#entry-title').textContent = entry.title;
-  find('#entry-copy').textContent = entry.text;
-  find('#entry-photo').src = art(entry.photo);
-  find('#entry-caption').textContent = entry.caption;
-  find('#page-number').textContent = `${page + 1} / ${sampleEntries.length}`;
-  previous.disabled = page === 0;
-  next.disabled = page === sampleEntries.length - 1;
-}
-
-function turnPage(offset) {
-  const target = page + offset;
-  if (target < 0 || target >= sampleEntries.length) return;
-  page = target;
-  renderEntry();
-  if (!reducedMotion.matches) {
-    rightPage.getAnimations().forEach((animation) => animation.cancel());
-    rightPage.animate([
-      { transform: `rotateY(${offset * -32}deg)`, opacity: .62 },
-      { transform: 'rotateY(0deg)', opacity: 1 },
-    ], { duration: 405, easing: 'ease-out' });
-  }
-}
-
-find('.journal').addEventListener('click', () => {
-  if (opening) return;
-  opening = true;
-  scene.classList.add('opening');
-  setTimeout(() => {
-    renderEntry();
-    reader.showModal();
-    opening = false;
-  }, reducedMotion.matches ? 0 : 230);
-});
-reader.addEventListener('close', () => scene.classList.remove('opening'));
-previous.addEventListener('click', () => turnPage(-1));
-next.addEventListener('click', () => turnPage(1));
-reader.addEventListener('keydown', (event) => {
-  if (event.key === 'ArrowRight') turnPage(1);
-  if (event.key === 'ArrowLeft') turnPage(-1);
-});
+mountJournal({ scene, trigger: find('.journal') });
