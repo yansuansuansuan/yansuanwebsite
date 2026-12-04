@@ -58,11 +58,11 @@ export function formatDate(date) {
 function pageMetadata(props) {
   const { id, type, year, month = null, date = null, week = date && weekStart(date),
     recordIds = [], relatedIds = [], theme = 'linen', paper = 'plain',
-    elements = [], templateId = null, createdAt = null, updatedAt = null, visibility = 'private',
+    elements = [], templateId = null, palette, background, backgroundFit, pageNumber, createdAt = null, updatedAt = null, visibility = 'private',
     generation = 'empty', editState = 'original', title, section = 1 } = props;
   return {
     schemaVersion: SCHEMA_VERSION, id, type, title, year, month, date, week, section,
-    size: PAGE_SIZE, theme, paper, templateId, sourceRecordIds: recordIds, relatedPageIds: relatedIds,
+    size: PAGE_SIZE, theme, paper, templateId, palette, background, backgroundFit, pageNumber, sourceRecordIds: recordIds, relatedPageIds: relatedIds,
     elements, createdAt, updatedAt, visibility, generation, editState,
   };
 }
@@ -120,13 +120,13 @@ export function buildBook(year, provider) {
     }
     add({ id: monthId('recap', year, month), type: 'recap', month, title: `${month} 月回顾`,
       recordIds: recordIds(monthRecords), relatedIds: dateLinks(monthRecords) });
-    if (monthRecords.some((record) => record.events?.length)) add({
+    if (monthRecords.some((record) => record.events?.length) || provider.getPageLayouts?.(`${monthId('recap', year, month)}:themes`)?.length) add({
       id: `${monthId('recap', year, month)}:themes`, type: 'recap-themes', month, title: `${month} 月 · 生活主题`,
       recordIds: recordIds(monthRecords), relatedIds: dateLinks(monthRecords),
     });
   }
   add({ id: yearId('annual', year), type: 'annual', title: '年度总结', recordIds: recordIds(annualRecords), relatedIds: [...yearMonths, ...dateLinks(annualRecords)] });
-  if (annualRecords.some((record) => record.events?.length)) add({
+  if (annualRecords.some((record) => record.events?.length) || provider.getPageLayouts?.(`${yearId('annual', year)}:themes`)?.length) add({
     id: `${yearId('annual', year)}:themes`, type: 'recap-themes', title: '这一年的生活主题',
     recordIds: recordIds(annualRecords), relatedIds: dateLinks(annualRecords),
   });

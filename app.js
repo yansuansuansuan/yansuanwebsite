@@ -1,6 +1,5 @@
 import { defaultScene, scenery } from './data.js';
-import { emptyProvider, mountJournal } from './journal/reader.js?v=0.4-first-day1';
-import { loadFirstDay } from './journal/first-day-provider.js?v=1';
+import { mountJournal } from './journal/reader.js?v=0.5';
 
 const find = (selector) => document.querySelector(selector);
 const art = (name) => `assets/scene/${name}.webp`;
@@ -158,8 +157,4 @@ for (const [selector, offset] of [['#month-prev', -1], ['#month-next', 1]]) {
   });
 }
 
-const firstDay = await loadFirstDay(emptyProvider);
-const journalRoute = new URLSearchParams(location.search).get('journal');
-const initialPage = firstDay.date && (journalRoute === firstDay.date ? 'day:' + firstDay.date :
-  journalRoute === firstDay.date.slice(0, 7) ? 'month:' + journalRoute : null);
-mountJournal({ scene, trigger: find('.journal'), provider: firstDay.provider, initialPage });
+mountJournal({ scene, trigger: find('.journal') });

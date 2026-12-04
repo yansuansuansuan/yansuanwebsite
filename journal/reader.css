@@ -306,7 +306,7 @@
   line-height: 1.15;
 }
 .element-text { white-space: pre-line; overflow-wrap: anywhere; }
-.font-hand { font-family: "Journal Hand", "Kaiti SC", KaiTi, cursive; }
+.font-hand { font-family: "Journal Hand", "Journal Hand Complete", "Kaiti SC", KaiTi, cursive; }
 .font-serif { font-family: "Noto Serif SC", "Songti SC", "Noto Serif CJK SC", Georgia, serif; }
 .font-editorial { font-family: Georgia, "Times New Roman", serif; letter-spacing: -.045em; }
 .font-mono { font-family: ui-monospace, Consolas, "Noto Sans SC", monospace; }
@@ -491,7 +491,7 @@
 }
 .illustrated-index img { top: 2%; left: 39%; width: 63%; height: 74%; object-fit: contain; }
 .illustrated-index .canvas-link-title { font: 700 4.05cqw/1.05 Georgia, serif; }
-.illustrated-index small { margin-top: .3cqw; font: 3.0cqw/1.15 "Journal Hand", serif; }
+.illustrated-index small { margin-top: .3cqw; font: 3.0cqw/1.15 "Journal Hand", "Journal Hand Complete", serif; }
 .index-chip {
   display: grid;
   place-items: center;
@@ -499,7 +499,7 @@
   color: #57393e;
   border-color: #ae856f69;
   border-radius: 100px;
-  font: 3.25cqw/1.1 "Journal Hand", serif;
+  font: 3.25cqw/1.1 "Journal Hand", "Journal Hand Complete", serif;
   text-align: center;
 }
 .mini-calendar { display: grid; align-content: start; gap: .68cqw; padding: 1.2cqw 1.7cqw; }
@@ -508,7 +508,7 @@
 .chapter-cell { background: color-mix(in srgb, var(--tab) 61%, #fff4db); }
 .chapter-cell:nth-of-type(2n) { background: color-mix(in srgb, var(--tab) 44%, #fff4db); }
 .chapter-cell.has-photo, .chapter-cell.calendar-note { background: var(--swatch); }
-.chapter-cell small { font-family: "Journal Hand", serif; font-size: 2.2cqw; }
+.chapter-cell small { font-family: "Journal Hand", "Journal Hand Complete", serif; font-size: 2.2cqw; }
 .chapter-cell.calendar-note small { font-size: 2.5cqw; }
 .chapter-cell:not(.has-photo):not(.calendar-note)::after {
   content: "";
@@ -522,7 +522,7 @@
   background: color-mix(in srgb, var(--tab) 58%, #fff3da);
 }
 .weekly-collage.has-record { background: var(--swatch); }
-.weekly-collage small { font-family: "Journal Hand", serif; font-size: 2.75cqw; }
+.weekly-collage small { font-family: "Journal Hand", "Journal Hand Complete", serif; font-size: 2.75cqw; }
 .weekly-note-cell {
   background: repeating-linear-gradient(transparent 0 2.85cqw, #6e54542b 2.85cqw 3cqw),
     color-mix(in srgb, var(--tab) 52%, #fff6e6);
@@ -590,7 +590,7 @@
   padding: 1.1cqw 2cqw;
   display: grid;
   align-content: center;
-  font-family: "Journal Hand", serif;
+  font-family: "Journal Hand", "Journal Hand Complete", serif;
   font-size: 3.1cqw;
 }
 .shape-speech {
@@ -606,3 +606,30 @@
   box-shadow: .4cqw .5cqw 1.2cqw #4b2e2c51;
 }
 .week-sketch img { object-fit: contain; padding: 1.1cqw; }
+
+.font-sans { font-family: system-ui, "Noto Sans CJK SC", sans-serif; }
+.dot-page-background {
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none;
+}
+.canvas-element [data-asset-error="true"] { background: #dbccba66; }
+.calendar-cell .cell-miniature {
+  position: absolute; inset: 0; container-type: inline-size; overflow: hidden;
+}
+.calendar-cell .cell-miniature img {
+  position: static; height: 100%; width: 100%; object-fit: cover;
+}
+.calendar-cell.has-cell-design .canvas-link-title {
+  align-self: flex-start; background: #fff8e9df; padding-inline: 2px; border-radius: 2px;
+}
+.calendar-cell.has-cell-design small { background: #fff8e9df; }
+#journal-unlock:not([hidden]) { display: grid; gap: 10px; }
+#journal-unlock input { width: 100%; color: inherit; padding: 9px 12px; border: 1px solid #a78670; border-radius: 8px; font: inherit; }
+#journal-access-message { min-height: 1.3em; margin: 12px 0 0; font-size: .92rem; }
+.journal-canvas { isolation: isolate; }
+.calendar-cell .cell-miniature { z-index: 0; }
+
+@font-face {
+  font-family: "Journal Hand Complete";
+  src: url("../assets/journal/ma-shan-zheng-complete.woff") format("woff");
+  font-display: swap;
+}

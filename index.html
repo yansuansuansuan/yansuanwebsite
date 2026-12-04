@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f7ecdf">
   <title>个人手帐屋</title>
   <link rel="stylesheet" href="style.css?v=0.4">
-  <link rel="stylesheet" href="journal/reader.css?v=0.4">
+  <link rel="stylesheet" href="journal/reader.css?v=0.5">
   <link rel="preload" as="image" href="assets/scene/room.webp">
 </head>
 <body>
@@ -63,6 +63,19 @@
     <img class="player-art" src="assets/scene/music-player.webp" alt="">
     <p class="track-name">窗边小曲</p>
     <audio id="audio" controls loop preload="none" src="assets/scene/window-melody.mp3"></audio>
+  </dialog>
+
+  <dialog id="journal-access" class="panel" aria-labelledby="journal-access-title">
+    <header>
+      <h2 id="journal-access-title">私人手帐</h2>
+      <form method="dialog"><button class="close" aria-label="关闭">×</button></form>
+    </header>
+    <form id="journal-unlock">
+      <label for="journal-password">手帐密码</label>
+      <input id="journal-password" type="password" required autocomplete="current-password">
+      <button class="paper-button" type="submit">解锁</button>
+    </form>
+    <p id="journal-access-message" role="status"></p>
   </dialog>
 
   <dialog id="reader" class="reader" aria-label="电子手帐">
@@ -130,6 +143,6 @@
       <button type="button" class="index-button" id="print-page">打印当前页</button>
     </div>
   </dialog>
-  <script type="module" src="app.js?v=0.4-first-day1"></script>
+  <script type="module" src="app.js?v=0.5"></script>
 </body>
 </html>

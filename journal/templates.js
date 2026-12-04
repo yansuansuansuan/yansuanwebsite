@@ -130,13 +130,13 @@ function monthTemplate({ year, month }, provider) {
     const record = provider.getRecord(key);
     const cell = record?.calendar;
     const media = calendarArt(record);
-    const src = media?.length ? undefined : cell?.src ?? (record?.photo && photo(record.photo));
+    const src = media?.length ? undefined : cell?.src ?? record?.coverImage ?? (record?.photo && photo(record.photo));
     const holiday = HOLIDAYS[key.slice(5)];
     return link(key, x, y, colWidth - 3, rowHeight - 3, dayId(key), String(Number(key.slice(8))), {
       label: `${formatDate(key)}${holiday ? ` ${holiday}` : ''}`,
       sub: cell?.caption ?? record?.small ?? holiday,
-      variant: `calendar-cell chapter-cell${src || media?.length ? ' has-photo' : ''}${media?.length ? ' has-collage' : ''}${record && !src && !media?.length ? ' calendar-note' : ''}`,
-      src, media, frame: cell?.frame, background: cell?.background, colorIndex: record ? (index + month) % 7 : undefined,
+      variant: `calendar-cell chapter-cell${src || media?.length ? ' has-photo' : ''}${media?.length ? ' has-collage' : ''}${cell?.elements?.length ? ' has-cell-design' : ''}${record && !src && !media?.length ? ' calendar-note' : ''}`,
+      src, media, mini: cell?.elements, frame: cell?.frame, background: cell?.background, colorIndex: record ? (index + month) % 7 : undefined,
     });
   });
   return chapter(month, 'grid', [
@@ -159,12 +159,12 @@ function weekTemplate({ type, month, week }, provider) {
   const cards = dates.map((date, index) => {
     const record = provider.getRecord(date);
     const excerpts = dayHighlights(record);
-    const sketch = !record?.photo && record?.weather === '小雨' ? stickers.rain.src : undefined;
+    const sketch = !record?.photo && !record?.coverImage && record?.weather === '小雨' ? stickers.rain.src : undefined;
     const [x, y, width, height] = boxes[index];
     return link(date, x, y, width, height, dayId(date), shortDate(date), {
       label: formatDate(date), sub: planning ? ['一', '二', '三', '四', '五', '六', '日'][index]
         : excerpts.map(({ highlight }) => highlight).join('\n') || record?.small,
-      src: planning ? undefined : record?.photo ? photo(record.photo) : sketch,
+      src: planning ? undefined : record?.coverImage ?? (record?.photo ? photo(record.photo) : sketch),
       variant: planning ? 'week-card weekly-note-cell' : `week-card weekly-collage weekly-events${record ? ' has-record' : ''}${sketch ? ' week-sketch' : ''}`,
       rotation: [-3, 2, 3, -2, 1, 3, -3][index], colorIndex: index,
     });
@@ -186,14 +186,14 @@ function weekTemplate({ type, month, week }, provider) {
 function recapTemplate({ year, month, type }, provider) {
   const entries = recapRecords(provider, year, month);
   const feature = type === 'best';
-  const picks = [...entries.filter((entry) => entry.photo)].slice(feature ? -3 : 0, feature ? undefined : 3);
+  const picks = [...entries.filter((entry) => entry.photo || entry.coverImage)].slice(feature ? -3 : 0, feature ? undefined : 3);
   const slots = [[44, 167, 271, 238, -5], [292, 338, 245, 227, 5], [51, 479, 194, 171, -8]];
   const art = slots.map(([x, y, width, height, rotation], index) => {
     const record = picks[index];
     const highlight = dayHighlights(record, 1)[0];
     return record
       ? link(record.id, x, y, width, height, dayId(record.date), highlight?.highlight ?? record.small, {
-        variant: 'memory-photo', src: photo(record.photo), rotation,
+        variant: 'memory-photo', src: record.coverImage ?? photo(record.photo), rotation,
       })
       : decor(`frame-${index}`, x, y, width, height, { shape: 'empty-frame', rotation, z: 0 });
   });
@@ -270,5 +270,8 @@ export function pageLayout(page, provider) {
   const id = page.templateId ?? (page.elements.length && !['cover', 'back'].includes(page.type) ? 'free' : page.type);
   const template = provider.getTemplate?.(id) ?? templates[id] ?? templates[page.type];
   const base = template(page, provider);
-  return { ...page, ...base, templateId: id, elements: [...base.elements, ...page.elements] };
+  return { ...page, ...base, templateId: id,
+    palette: { ...base.palette, ...page.palette },
+    elements: [...base.elements, ...page.elements],
+  };
 }

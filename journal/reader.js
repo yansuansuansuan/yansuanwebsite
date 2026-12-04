@@ -1,8 +1,10 @@
 import { buildBook, dayId, localDateKey, MAX_YEAR, MIN_YEAR, monthId,
-  spreadStart, weekLabel, weekStart, yearForPage, yearId, yearWeeks } from './model.js?v=0.4';
-import { renderPage } from './pages.js?v=0.4';
+  spreadStart, weekLabel, weekStart, yearForPage, yearId, yearWeeks } from './model.js?v=0.5';
+import { readyPageImages, renderPage } from './pages.js?v=0.5';
+import { TEST_DATE } from './external-schema.js';
+import { createJournalProvider, openVault, readJournalConfig, readTestPacket } from './external.js';
 import { monthTheme } from './art.js?v=0.4';
-// Empty production provider until the encrypted journal data interface is ready.
+// Core templates and empty calendar pages are shared by both data sources.
 const coverStyles = {
   2025: { cloth: '#873f55', dark: '#4b263c', trim: '#eacaa9', title: '写给旧时光' },
   2026: { cloth: '#35446c', dark: '#252a49', trim: '#ecd59d', title: '把日子折好' },
@@ -40,7 +42,7 @@ function validYear(year) {
   return Number.isInteger(year) && year >= MIN_YEAR && year <= MAX_YEAR;
 }
 
-export function mountJournal({ scene, trigger, provider = emptyProvider, initialPage = null }) {
+export function mountJournal({ scene, trigger }) {
   const byId = (id) => document.getElementById(id);
   const reader = byId('reader');
   const directory = byId('journal-index');
@@ -58,10 +60,18 @@ export function mountJournal({ scene, trigger, provider = emptyProvider, initial
   const dayField = byId('index-date');
   const weekField = byId('index-week');
 
-  const initialYear = yearForPage(initialPage);
-  let year = validYear(initialYear) ? initialYear : Number(localDateKey().slice(0, 4));
+  const access = byId('journal-access');
+  const accessTitle = byId('journal-access-title');
+  const unlock = byId('journal-unlock');
+  const passwordInput = byId('journal-password');
+  const accessMessage = byId('journal-access-message');
+  const printRoot = byId('journal-print');
+  let provider = emptyProvider;
+  let waitingForTest = false;
+  let privatePosition;
+  let year = Number(localDateKey().slice(0, 4));
   let book = buildBook(year, provider);
-  let selected = book.byId.get(initialPage) ?? book.byId.get(dayId(localDateKey())) ?? 0;
+  let selected = book.byId.get(dayId(localDateKey())) ?? 0;
   let viewPreference = 'auto';
   let zoom = false;
   let opening = false;
@@ -120,7 +130,9 @@ export function mountJournal({ scene, trigger, provider = emptyProvider, initial
     leaves.replaceChildren(...displaying.map((page) => renderPage(page, provider)));
     if (hadFocus) byId('reader-index').focus({ preventScroll: true });
     byId('book-name').textContent = `${year} 年手帐`;
-    byId('book-section').textContent = current.title;
+    byId('book-section').textContent = waitingForTest && current.id === dayId(TEST_DATE)
+      ? '等待 Dot 上传 12 月 4 日测试手帐'
+      : current.title;
     const layout = byId('reader-layout');
     layout.textContent = view() === 'double' ? '双页' : '单页';
     layout.setAttribute('aria-label', view() === 'double' ? '切换为单页' : '切换为双页');
@@ -159,7 +171,7 @@ export function mountJournal({ scene, trigger, provider = emptyProvider, initial
     selected = book.byId.get(id);
     if (directory.open) directory.close();
     render();
-    savePosition(id);
+    rememberPosition(id);
     viewport.scrollTo(0, 0);
     return true;
   }
@@ -203,7 +215,7 @@ export function mountJournal({ scene, trigger, provider = emptyProvider, initial
       if (commit) {
         selected = target;
         render();
-        savePosition(book.pages[selected].id);
+        rememberPosition(book.pages[selected].id);
       }
       return;
     }
@@ -222,21 +234,109 @@ export function mountJournal({ scene, trigger, provider = emptyProvider, initial
     leaves.inert = false;
     if (commit) {
       selected = target;
-      savePosition(book.pages[selected].id);
+      rememberPosition(book.pages[selected].id);
     }
     cancelMotion();
     render();
   }
 
-  async function openReader() {
+  function rememberPosition(id) {
+    if (provider.private) privatePosition = id;
+    else savePosition(id);
+  }
+
+  function askForPassword(config) {
+    accessTitle.textContent = '解锁私人手帐';
+    unlock.hidden = false;
+    accessMessage.textContent = '在本机输入手帐密码。';
+    access.showModal();
+    passwordInput.focus();
+    return new Promise((resolve) => {
+      const submit = unlock.querySelector('button');
+      async function unlockSession(event) {
+        event.preventDefault();
+        if (submit.disabled) return;
+        submit.disabled = true;
+        accessMessage.textContent = '正在读取并解密手帐…';
+        const password = passwordInput.value;
+        passwordInput.value = '';
+        try {
+          const result = await openVault(config, password);
+          if (!access.open) return;
+          removeListeners();
+          access.close();
+          resolve(result);
+        } catch {
+          if (access.open) {
+            accessMessage.textContent = '解锁失败。请检查密码，或稍后重试最新发布的数据。';
+            passwordInput.focus();
+          }
+        } finally {
+          submit.disabled = false;
+        }
+      }
+      function removeListeners() {
+        unlock.removeEventListener('submit', unlockSession);
+        access.removeEventListener('close', cancel);
+        passwordInput.value = '';
+      }
+      function cancel() {
+        removeListeners();
+        resolve(null);
+      }
+      unlock.addEventListener('submit', unlockSession);
+      access.addEventListener('close', cancel);
+    });
+  }
+
+  function discardSession() {
+    cancelMotion();
+    leaves.replaceChildren();
+    printRoot.replaceChildren();
+    bound.querySelector('.opening-cover')?.remove();
+    byId('book-section').textContent = '';
+    provider.dispose?.();
+    provider = emptyProvider;
+    book = buildBook(year, provider);
+  }
+
+  async function openReader(initialPage = null) {
     if (opening || reader.open) return;
     opening = true;
-    previousSession = savedPage();
+    try {
+      const config = await readJournalConfig();
+      if (config.mode === 'vault') {
+        const session = await askForPassword(config);
+        if (!session) {
+          opening = false;
+          return;
+        }
+        provider = createJournalProvider(emptyProvider, session.packets, session);
+        waitingForTest = false;
+      } else {
+        const packet = await readTestPacket();
+        provider = createJournalProvider(emptyProvider, packet ? [packet] : []);
+        waitingForTest = !packet;
+      }
+    } catch {
+      accessTitle.textContent = '暂时无法打开手帐';
+      unlock.hidden = true;
+      accessMessage.textContent = '手帐文件无法读取或格式有误。请稍后重试。';
+      access.showModal();
+      opening = false;
+      return;
+    }
+    const today = localDateKey();
+    year = validYear(yearForPage(initialPage)) ? yearForPage(initialPage) : Number(today.slice(0, 4));
+    book = buildBook(year, provider);
+    selected = book.byId.get(initialPage) ?? book.byId.get(dayId(today)) ?? 0;
+    previousSession = provider.private ? privatePosition : savedPage();
     const rect = scene.getBoundingClientRect();
     const journalRect = trigger.getBoundingClientRect();
     scene.style.transformOrigin = `${journalRect.x + journalRect.width / 2 - rect.x}px ${journalRect.y + journalRect.height / 2 - rect.y}px`;
     scene.classList.add('opening');
     if (!reduceMotion.matches) await wait(230);
+    if (!opening) return;
     // Open the current date; prior reading position remains available in the directory.
     render();
     const openingCover = renderPage(book.pages[0], provider);
@@ -263,6 +363,7 @@ export function mountJournal({ scene, trigger, provider = emptyProvider, initial
     scene.classList.remove('opening');
     if (!reduceMotion.matches) await wait(300);
     reader.close();
+    discardSession();
     delete reader.dataset.transition;
     scene.style.removeProperty('transform-origin');
     closing = false;
@@ -305,7 +406,7 @@ export function mountJournal({ scene, trigger, provider = emptyProvider, initial
     if (dayField.reportValidity()) jump(dayId(dayField.value));
   }
 
-  trigger.addEventListener('click', openReader);
+  trigger.addEventListener('click', () => { void openReader(); });
   byId('reader-back').addEventListener('click', closeReader);
   reader.addEventListener('cancel', (event) => {
     event.preventDefault();
@@ -426,15 +527,27 @@ export function mountJournal({ scene, trigger, provider = emptyProvider, initial
       : yearId(type, yearValue));
   });
 
-  const printRoot = byId('journal-print');
   byId('print-page').addEventListener('click', async () => {
     directory.close();
     const page = renderPage(book.pages[selected], provider);
     printRoot.replaceChildren(page);
-    const images = [...page.querySelectorAll('img')];
-    await Promise.allSettled([...images.map((image) => image.decode()), document.fonts.ready]);
-    window.print();
+    await Promise.allSettled([readyPageImages(page), document.fonts.ready]);
+    if (reader.open && printRoot.contains(page)) window.print();
   });
   window.addEventListener('afterprint', () => printRoot.replaceChildren());
-  if (initialPage && book.byId.has(initialPage)) void openReader();
+  window.addEventListener('pagehide', () => {
+    if (access.open) access.close();
+    if (!provider.private) return;
+    opening = false;
+    if (directory.open) directory.close();
+    if (reader.open) reader.close();
+    scene.classList.remove('opening');
+    discardSession();
+    privatePosition = undefined;
+  });
+
+  const route = new URLSearchParams(location.search).get('journal');
+  const testMonth = TEST_DATE.slice(0, 7);
+  if (route === TEST_DATE) void openReader(dayId(TEST_DATE));
+  else if (route === testMonth) void openReader(`month:${testMonth}`);
 }

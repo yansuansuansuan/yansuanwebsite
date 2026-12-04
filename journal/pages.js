@@ -1,18 +1,38 @@
-import { pageLayout } from './templates.js?v=0.4';
+import { pageLayout } from './templates.js?v=0.5';
 export { pageLayout };
 
-function elementNode(element) {
-  const { type, content, src, media, alt, target, variant, sub, label, shape, frame, font, className,
+function assignAsset(img, src, provider) {
+  const resolved = provider.resolveImage?.(src) ?? src;
+  // Waitable for printing. Async encrypted images never receive an untrusted URL.
+  if (typeof resolved === 'string') img.src = resolved;
+  else img.assetReady = resolved.then((url) => { img.src = url; }).catch(() => {
+    img.dataset.assetError = 'true';
+    img.alt ||= '素材暂不可用';
+  });
+}
+
+export async function readyPageImages(root) {
+  await Promise.allSettled([...root.querySelectorAll('img')].map(async (img) => {
+    await img.assetReady;
+    if (img.src) await img.decode();
+  }));
+}
+
+function elementNode(element, provider) {
+  const { type, content, src, media, mini, alt, target, variant, sub, label, shape, frame, font, className,
     fontSize, align, rotation = 0, z = 1, x, y, width, height, colorIndex, lineHeight,
-    color, background, weight, direction, objectPosition, locked } = element;
+    color, background, weight, direction, objectPosition, locked, opacity, letterSpacing, clip, objectFit, cornerRadius } = element;
   const block = document.createElement(type === 'link' ? 'button' : 'div');
   block.className = ['canvas-element', `element-${type}`, variant, frame && `frame-${frame}`,
     font && `font-${font}`, shape && `shape-${shape}`, className].filter(Boolean).join(' ');
   block.dataset.elementId = element.id;
   if (locked) block.dataset.locked = 'true';
   for (const [name, value] of Object.entries({
-    x, y, w: width, h: height, rotation: `${rotation}deg`, layer: z,
+    x, y, w: width, h: height, rotation: `${rotation}deg`, layer: z + 101,
   })) block.style.setProperty(`--${name}`, value);
+  if (opacity !== undefined) block.style.opacity = opacity;
+  if (letterSpacing !== undefined) block.style.letterSpacing = `calc(${letterSpacing} * 100cqw / 600)`;
+  if (cornerRadius !== undefined) block.style.borderRadius = `calc(${cornerRadius} * 100cqw / 600)`;
   if (fontSize) block.style.setProperty('--font-size', fontSize);
   if (lineHeight) block.style.lineHeight = lineHeight;
   if (align) block.style.textAlign = align;
@@ -39,10 +59,13 @@ function elementNode(element) {
   }
   if (src) {
     const asset = document.createElement('img');
-    asset.src = src;
+    assignAsset(asset, src, provider);
     asset.alt = alt ?? '';
     asset.draggable = false;
     if (objectPosition) asset.style.objectPosition = objectPosition;
+    if (objectFit) asset.style.objectFit = objectFit;
+    if (clip) asset.style.clipPath = `polygon(${clip.map(([x, y]) => `${x}% ${y}%`).join(', ')})`;
+    if (cornerRadius !== undefined) asset.style.borderRadius = 'inherit';
     block.prepend(asset);
   }
   if (media?.length) {
@@ -50,13 +73,20 @@ function elementNode(element) {
     collage.className = 'cell-collage';
     for (const item of media) {
       const asset = document.createElement('img');
-      asset.src = item.src;
+      assignAsset(asset, item.src, provider);
       asset.alt = item.alt ?? '';
       asset.draggable = false;
       if (item.frame) asset.className = `cell-image-${item.frame}`;
       collage.append(asset);
     }
     block.prepend(collage);
+  }
+  if (mini?.length) {
+    const miniature = document.createElement('span');
+    miniature.className = 'cell-miniature';
+    miniature.setAttribute('aria-hidden', 'true');
+    miniature.append(...mini.map((item) => elementNode(item, provider)));
+    block.prepend(miniature);
   }
   if (type === 'decoration') block.setAttribute('aria-hidden', 'true');
   return block;
@@ -87,8 +117,16 @@ export function renderPage(page, provider) {
     canvas.style.setProperty('--cover-dark', layout.cover.dark);
     canvas.style.setProperty('--cover-trim', layout.cover.trim);
   }
-  canvas.append(...layout.elements.map(elementNode));
-  if (page.type !== 'cover' && page.type !== 'back') {
+  if (layout.background) {
+    const img = document.createElement('img');
+    img.className = 'dot-page-background';
+    img.alt = '';
+    img.style.objectFit = layout.backgroundFit ?? 'cover';
+    assignAsset(img, layout.background, provider);
+    canvas.append(img);
+  }
+  canvas.append(...layout.elements.map((element) => elementNode(element, provider)));
+  if (page.pageNumber !== false && page.type !== 'cover' && page.type !== 'back') {
     const number = document.createElement('span');
     number.className = 'leaf-number';
     number.textContent = String(page.order + 1).padStart(2, '0');
