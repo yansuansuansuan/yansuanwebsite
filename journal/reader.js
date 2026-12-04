@@ -40,7 +40,7 @@ function validYear(year) {
   return Number.isInteger(year) && year >= MIN_YEAR && year <= MAX_YEAR;
 }
 
-export function mountJournal({ scene, trigger, provider = emptyProvider }) {
+export function mountJournal({ scene, trigger, provider = emptyProvider, initialPage = null }) {
   const byId = (id) => document.getElementById(id);
   const reader = byId('reader');
   const directory = byId('journal-index');
@@ -58,9 +58,10 @@ export function mountJournal({ scene, trigger, provider = emptyProvider }) {
   const dayField = byId('index-date');
   const weekField = byId('index-week');
 
-  let year = Number(localDateKey().slice(0, 4));
+  const initialYear = yearForPage(initialPage);
+  let year = validYear(initialYear) ? initialYear : Number(localDateKey().slice(0, 4));
   let book = buildBook(year, provider);
-  let selected = book.byId.get(dayId(localDateKey())) ?? 0;
+  let selected = book.byId.get(initialPage) ?? book.byId.get(dayId(localDateKey())) ?? 0;
   let viewPreference = 'auto';
   let zoom = false;
   let opening = false;
@@ -435,4 +436,5 @@ export function mountJournal({ scene, trigger, provider = emptyProvider }) {
     window.print();
   });
   window.addEventListener('afterprint', () => printRoot.replaceChildren());
+  if (initialPage && book.byId.has(initialPage)) void openReader();
 }
