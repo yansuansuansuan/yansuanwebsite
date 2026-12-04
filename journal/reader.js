@@ -2,7 +2,7 @@ import { buildBook, dayId, localDateKey, MAX_YEAR, MIN_YEAR, monthId,
   spreadStart, weekLabel, weekStart, yearForPage, yearId, yearWeeks } from './model.js?v=0.5';
 import { readyPageImages, renderPage } from './pages.js?v=0.5';
 import { TEST_DATE } from './external-schema.js';
-import { createJournalProvider, openVault, readJournalConfig, readTestPacket } from './external.js';
+import { createJournalProvider, openVault, readJournalConfig } from './external.js?v=0.6';
 import { monthTheme } from './art.js?v=0.4';
 // Core templates and empty calendar pages are shared by both data sources.
 const coverStyles = {
@@ -67,7 +67,7 @@ export function mountJournal({ scene, trigger }) {
   const accessMessage = byId('journal-access-message');
   const printRoot = byId('journal-print');
   let provider = emptyProvider;
-  let waitingForTest = false;
+  let vaultPending = false;
   let privatePosition;
   let year = Number(localDateKey().slice(0, 4));
   let book = buildBook(year, provider);
@@ -130,8 +130,8 @@ export function mountJournal({ scene, trigger }) {
     leaves.replaceChildren(...displaying.map((page) => renderPage(page, provider)));
     if (hadFocus) byId('reader-index').focus({ preventScroll: true });
     byId('book-name').textContent = `${year} 年手帐`;
-    byId('book-section').textContent = waitingForTest && current.id === dayId(TEST_DATE)
-      ? '等待 Dot 上传 12 月 4 日测试手帐'
+    byId('book-section').textContent = vaultPending
+      ? '等待启用私人手帐'
       : current.title;
     const layout = byId('reader-layout');
     layout.textContent = view() === 'double' ? '双页' : '单页';
@@ -312,11 +312,10 @@ export function mountJournal({ scene, trigger }) {
           return;
         }
         provider = createJournalProvider(emptyProvider, session.packets, session);
-        waitingForTest = false;
+        vaultPending = false;
       } else {
-        const packet = await readTestPacket();
-        provider = createJournalProvider(emptyProvider, packet ? [packet] : []);
-        waitingForTest = !packet;
+        provider = emptyProvider;
+        vaultPending = true;
       }
     } catch {
       accessTitle.textContent = '暂时无法打开手帐';

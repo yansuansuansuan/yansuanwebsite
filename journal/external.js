@@ -1,6 +1,6 @@
-import { assetToken, invariant, mimeFor, OPAQUE_ID, publicImage, siteStock, TEST_DATE, validatePacket, VERSION } from './external-schema.js';
+import { assetToken, invariant, OPAQUE_ID, siteStock, validatePacket, VERSION } from './external-schema.js';
 import { decodeJson, unlockKey, unseal } from './vault-crypto.js';
-import { checkImage, MEDIA_LIMIT } from './media.js';
+import { checkImage } from './media.js';
 
 export function validateIndex(index) {
   invariant(index?.version === VERSION && index.entries && typeof index.entries === 'object' && !Array.isArray(index.entries), '加密索引格式无效');
@@ -23,14 +23,9 @@ async function requestJson(path, { latest = false, optional = false } = {}) {
 // invalid switch never falls back to plaintext.
 export async function readJournalConfig() {
   const config = await requestJson('journal-data/config.json', { latest: true });
-  invariant(config?.version === VERSION && ['dec04-test', 'vault'].includes(config.mode), '手帐发布配置无效');
+  invariant(config?.version === VERSION && ['vault-pending', 'vault'].includes(config.mode), '手帐发布配置无效');
   return config;
 }
-export async function readTestPacket() {
-  const data = await requestJson(`journal-data/public/${TEST_DATE}.json`, { latest: true, optional: true });
-  return data === null ? null : validatePacket(data, 'dec04-test');
-}
-
 export async function openVault(config, password) {
   const keyConfig = await requestJson('journal-data/vault/key.json', { latest: true });
   invariant(config.keyId === keyConfig.keyId, '站点配置与解锁密钥不匹配');
@@ -86,21 +81,11 @@ export function createJournalProvider(base, packets, options = {}) {
     if (closed) throw new Error('手帐已锁定');
     const asset = references.get(src);
     invariant(asset, '找不到手帐素材');
-    let data;
-    let mime;
-    if (typeof asset === 'string') {
-      invariant(!key && publicImage(asset), '公开素材路径无效');
-      const response = await fetch(asset, { cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer' });
-      invariant(response.ok && Number(response.headers.get('Content-Length') ?? 0) <= MEDIA_LIMIT, '无法读取公开素材');
-      data = new Uint8Array(await response.arrayBuffer());
-      mime = mimeFor(asset);
-    } else {
-      invariant(key, '解锁后才可读取加密素材');
-      const envelope = await requestJson(`journal-data/vault/media/${asset.id}.json`);
-      invariant(!closed && key, '手帐已锁定');
-      data = new Uint8Array(await unseal(envelope, key, keyId, 'asset', asset.id));
-      mime = asset.mime;
-    }
+    invariant(key, '解锁后才可读取加密素材');
+    const envelope = await requestJson(`journal-data/vault/media/${asset.id}.json`);
+    invariant(!closed && key, '手帐已锁定');
+    const data = new Uint8Array(await unseal(envelope, key, keyId, 'asset', asset.id));
+    const mime = asset.mime;
     invariant(!closed, '手帐已锁定');
     checkImage(data, mime);
     const url = URL.createObjectURL(new Blob([data], { type: mime }));
@@ -111,7 +96,7 @@ export function createJournalProvider(base, packets, options = {}) {
 
   return {
     ...base,
-    audience: privateKey ? 'private' : 'public-sanitized',
+    audience: 'private',
     private: Boolean(privateKey),
     getRecord: (date) => records.get(date) ?? null,
     getPageLayouts: (id) => pages.get(id) ?? [],
