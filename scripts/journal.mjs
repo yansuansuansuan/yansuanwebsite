@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { createInterface } from 'node:readline/promises';
+import { gzipSync, gunzipSync } from 'node:zlib';
 import { Writable } from 'node:stream';
 import { readFile, readdir, realpath, mkdir, rename, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve, isAbsolute, sep } from 'node:path';
@@ -76,7 +77,8 @@ async function pack(packet, sourceRoot, keys, slot) {
   }
   const sealedPacket = validatePacket({ ...checked, assets }, 'vault');
   const revision = newId();
-  const sealed = await seal(encodeJson(sealedPacket), recipient, keys.keyId, 'entry', revision);
+  const compressed = gzipSync(encodeJson(sealedPacket));
+  const sealed = { ...await seal(compressed, recipient, keys.keyId, 'entry', revision), compression: 'gzip' };
   // Publish objects first and the index last. Commit and push as one revision.
   for (const envelope of stagedMedia) await save(join(vault, 'media', `${envelope.id}.json`), envelope);
   await save(join(vault, 'entries', `${revision}.json`), sealed);
@@ -91,7 +93,10 @@ async function verifyVault(keys, key) {
   const assets = new Set();
   for (const [, revision] of entries) {
     const envelope = await json(join(vault, 'entries', `${revision}.json`));
-    const packet = validatePacket(decodeJson(await unseal(envelope, key, keys.keyId, 'entry', revision)), 'vault');
+    const sealed = new Uint8Array(await unseal(envelope, key, keys.keyId, 'entry', revision));
+    const plaintext = envelope.compression === 'gzip' ? gunzipSync(sealed) : sealed;
+    const packet = validatePacket(decodeJson(plaintext), 'vault');
+    if (plaintext !== sealed) sealed.fill(0);
     invariant(!owners.has(packet.owner), '存在重复日期或总结，更新时请复用原 slot');
     owners.add(packet.owner);
     for (const asset of Object.values(packet.assets)) {
