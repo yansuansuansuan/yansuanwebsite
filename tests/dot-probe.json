@@ -9,6 +9,10 @@
     {
       "stage": "manual",
       "executed_at": "2026-12-04T09:06:21.404Z"
+    },
+    {
+      "stage": "scheduled",
+      "executed_at": "2026-12-04T09:18:42.253Z"
     }
   ]
 }
