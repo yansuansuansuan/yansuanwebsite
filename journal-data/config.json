@@ -1,4 +1,5 @@
 {
   "version": 1,
-  "mode": "vault-pending"
+  "mode": "vault",
+  "keyId": "00e29cc351bebb06029d14803ad692fca6bfb20d18b9bd2cedd30d7c2d25a818"
 }

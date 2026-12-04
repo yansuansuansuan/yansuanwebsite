@@ -2,49 +2,11 @@
 
 发布仓库为 `yansuansuansuan/yansuanwebsite`，GitHub Pages 从 **`codex/journal-v0.1` 分支根目录**发布。同步发布分支后，从仓库根目录运行脚本，需要 Node.js 22.7 或更高版本。网站每次打开手帐均重新读取发布配置和密文索引。
 
-## 启用私人手帐
+## 正式站点已启用
 
-`vault-pending` 只展示空白日期及模板，12 月 4 日明文测试已经下线。主人在自己的终端创建密钥，保留仓库之外的离线备份。密码只在本机终端输入，不发给 Dot。
+正式站点的 `journal-data/config.json` 为 `vault`。主人的房间首页公开访问，点击手帐本后在浏览器内输入密码解锁。无须安装软件。发布目录的 `journal-data/vault/key.json` 提供公钥及以密码加密的私钥包装。Dot 的打包脚本只使用公钥，无需收集密码、解锁或初始化密钥。
 
-```bash
-node scripts/journal.mjs init ~/yansuan-vault-backup.json
-# 如有要导入的记录，可在启用前用新公钥生成密文，并保留返回的 slot
-node scripts/journal.mjs pack /outside-repo/journal/day.json - ~/yansuan-vault-backup.json
-node scripts/journal.mjs activate ~/yansuan-vault-backup.json
-```
-
-激活会检查旧公开目录为空，并验证现有加密记录和素材。将 `journal-data/config.json` 与 `journal-data/vault/` 在同一提交推送。此前公开过的文件仍可能留在 Git 历史、缓存、克隆或镜像中。
-
-### 主人首次启用 · Windows PowerShell
-
-先安装 [Git for Windows](https://git-scm.com/install/windows) 和 [Node.js LTS](https://nodejs.org/en/download)，然后重新打开 PowerShell。下面的命令会新建专用的仓库副本。运行过程中，按提示输入自选的至少 16 字符的密码，输入时终端不会显示字符。Git 登录请使用 Git 自己弹出的窗口。
-
-```powershell
-function Invoke-JournalStep {
-  param([string]$Program, [string[]]$ProgramArgs)
-  & $Program @ProgramArgs
-  if ($LASTEXITCODE -ne 0) { throw "$Program 执行失败，请查看上面的提示" }
-}
-
-$JournalRoot = Join-Path $env:LOCALAPPDATA 'YansuanJournal'
-$JournalRepo = Join-Path $JournalRoot 'website'
-$JournalBackup = Join-Path $JournalRoot 'vault-backup.json'
-New-Item -ItemType Directory -Force $JournalRoot | Out-Null
-if ((Test-Path $JournalRepo) -or (Test-Path $JournalBackup)) { throw '已有仓库副本或备份。首次初始化请勿重复运行。' }
-
-Invoke-JournalStep git @('clone', '--branch', 'codex/journal-v0.1', 'https://github.com/yansuansuansuan/yansuanwebsite.git', $JournalRepo)
-Set-Location $JournalRepo
-if ((Get-Content journal-data/config.json -Raw | ConvertFrom-Json).mode -ne 'vault-pending') { throw '站点已启用密钥，请使用现有密码或备份。' }
-
-Invoke-JournalStep node @('scripts/journal.mjs', 'init', $JournalBackup)
-Invoke-JournalStep node @('scripts/journal.mjs', 'activate', $JournalBackup)
-Invoke-JournalStep git @('add', '--', 'journal-data/config.json', 'journal-data/vault/key.json', 'journal-data/vault/index.json')
-Invoke-JournalStep git @('status', '--short')
-Invoke-JournalStep git @('commit', '-m', 'Activate encrypted journal')
-Invoke-JournalStep git @('push', 'origin', 'HEAD:codex/journal-v0.1')
-```
-
-GitHub Pages 构建完成后，从原网站点「进入私人手帐」，输入同一个密码。备份文件位于 `%LOCALAPPDATA%\YansuanJournal\vault-backup.json`，另存一份到离线存储。Git 只提交发布配置、索引和带密码保护的密钥包，离线备份文件留在仓库外。Dot 只使用发布分支提供的公开加密权限，不接收密码或离线备份。
+12 月 4 日的明文测试已经下线。此前公开过的文件仍可能留在 Git 历史、缓存、克隆或镜像中。
 
 ## 美术约定：先做成一页手帐，再装进书里
 
@@ -54,7 +16,7 @@ GitHub Pages 构建完成后，从原网站点「进入私人手帐」，输入�
 - 用 `templateId: free` 拿到空的 600 × 850 画布；只有作者提供的 `elements`，不会叠旧模板。明确填 `pageNumber: false` 可取消页码；背景另设 `background` 和 `backgroundFit`。每个元素独立用 `x/y/width/height`，旋转绕中心，`z` 数值越大越靠前（可以是小数，同值按输入顺序）。纸层用负层级也不会落到页背景下面。
 - 把大段正文从约 20–26 逻辑像素开始试排，短边注可更小；以真机可读为准。排不下就减少装饰、扩大文字框或新增续页。照片优先按重要部位取景：`contain` 显示原比例全图；`cover` 主动给 `objectPosition` 并复看裁切。拍立得等相框的内边距已经包含在所填的宽高内。
 - 交付前用网站实际渲染器等字体和图片加载完，再检查桌面及手机单页：有无旧模板漏出、旋转和实际叠放是否正确、图片是否加载、图中文字或人脸是否被无意裁掉、正文边界是否溢出。刻意重叠只是材料之间发生，不把正文交给层叠碰运气。
-- 新风格先以明确标注的虚构文案、合成照片独立渲染两张不同构图。不把样张注册到真实日历，也不在主人确认前覆盖真实日记。现有数据与加密流不因视觉迭代改变。
+- 功能及美术改动完成必要测试后，直接提交并部署到原 GitHub Pages。测试素材留在测试目录。维护代码时保留正式日记的数据、插画和作者排版。
 
 ## 数据包
 
@@ -172,19 +134,21 @@ GitHub Pages 构建完成后，从原网站点「进入私人手帐」，输入�
 
 ## Dot 日常提交
 
-确保发布配置是 `vault`。从仓库外的源文件生成密文，脚本只使用公开加密密钥。
+每次开始前同步 `codex/journal-v0.1`，核对发布配置为 `vault`。使用 Dot 已获授权的 GitHub 写入连接和 Node.js 22.7 或更新版本，从仓库外的源文件生成密文。打包只使用发布分支公钥。通过结构及素材校验后直接提交并部署，无需逐篇等待用户确认。
 
 ```bash
 node scripts/journal.mjs pack /outside-repo/dot/day.json
 # 已有日期的补写复用首次返回的 slot
 node scripts/journal.mjs pack /outside-repo/dot/day.json <原slot>
-git add journal-data/vault/index.json journal-data/vault/entries/ journal-data/vault/media/
+git add -- journal-data/vault/index.json journal-data/vault/entries/
+# 本次有加密素材才运行下一行，暂存前核对文件属于本次更新
+# git add -- journal-data/vault/media/
 git diff --cached --name-only
 git commit -m 'Update encrypted journal'
 git push origin HEAD:codex/journal-v0.1
 ```
 
-在 Dot 的私有工作记录保留日期与 slot 的对应关系，Git 索引只显示随机 ID。串行更新同一发布分支，冲突时重新同步，确认只改变自己的索引项。索引指向随机版本地址，更新无需改动前端代码。验证推送对应的 GitHub Pages 构建成功。主人可点击手帐本进入选中日期，解锁后验标题、照片、文字、布局、月历和页数。也可先从台历浏览房间，再按「打开这一天的手帐」。
+在 Dot 的私有工作记录保留日期与 slot 的对应关系，Git 索引只显示随机 ID。串行更新同一发布分支，冲突时重新同步，确认只改变自己的索引项。索引指向随机版本地址，更新无需改动前端代码。核对 Pages 的构建提交、密文索引和本次对象地址已上线，并向主人报告日记日期和发布状态。主人可点击手帐本或「打开这一天的手帐」并解锁阅读。日记内容保持加密，校验和发布无需主人代为解锁。
 
 ## 验证、修改密码与恢复
 
