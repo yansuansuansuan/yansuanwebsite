@@ -43,7 +43,7 @@ test('week summaries appear only after Sunday, even across a month or year bound
 
 test('overview, month and week elements link to applicable pages', () => {
   const { pages, byId } = buildBook(2026, sampleProvider);
-  for (const [id, count] of [[yearId('overview', 2026), 12], [monthId('month', 2026, 5), 31], ['week:2026-05-18', 7]]) {
+  for (const [id, count] of [[yearId('overview', 2026), 16], [monthId('month', 2026, 5), 31], ['week:2026-05-18', 7]]) {
     const view = pageLayout(pages[byId.get(id)], sampleProvider);
     const links = view.elements.filter(({ type }) => type === 'link');
     assert.equal(links.length, count);
@@ -65,4 +65,36 @@ test('sample records preserve record IDs, page styles and stable extensions', ()
   assert.equal(spreadStart(4, 10, 'double'), 3);
   assert.equal(spreadStart(4, 10, 'single'), 4);
   assert.equal(spreadStart(10, 10, 'double'), 10);
+});
+
+test('templates are reusable, and every monthly surface uses one chapter palette', () => {
+  const year = 2028;
+  const { pages, byId } = buildBook(year, sampleProvider);
+  const render = (id) => pageLayout(pages[byId.get(id)], sampleProvider);
+  const tabs = new Set();
+  for (let month = 1; month <= 12; month += 1) {
+    const calendar = render(monthId('month', year, month));
+    const divider = render(monthId('divider', year, month));
+    const week = pages.find((page) => page.type === 'week' && page.month === month);
+    const notes = render(`week-note:${week.week}`);
+    assert.deepEqual(calendar.palette, divider.palette);
+    assert.deepEqual(calendar.palette, render(week.id).palette);
+    assert.deepEqual(calendar.palette, notes.palette);
+    tabs.add(calendar.palette.tab);
+  }
+  assert.equal(tabs.size, 12);
+  for (const type of ['year-calendar', 'plan', 'stickers', 'notes', 'annual', 'best']) assert(render(yearId(type, year)).elements.length);
+  const customLayout = pageLayout({ type: 'day', templateId: 'custom', elements: [{ id: 'authored' }] }, {
+    getTemplate: () => () => ({ theme: 'rose', paper: 'dots', elements: [{ id: 'base' }] }),
+  });
+  assert.deepEqual(customLayout.elements.map(({ id }) => id), ['base', 'authored']);
+});
+
+test('fictional sample layouts vary by content and support pages with no photos', () => {
+  const { pages, byId } = buildBook(2026, sampleProvider);
+  const days = Array.from({ length: 7 }, (_, day) => pages[byId.get(dayId(addDays('2026-05-18', day)))]);
+  const photos = days.map(({ elements }) => elements.filter(({ type }) => type === 'photo').length);
+  assert.deepEqual(photos, [2, 3, 2, 0, 4, 2, 2]);
+  assert(days.every(({ date, elements }) =>
+    sampleProvider.getRecord(date).fictional && elements.some(({ content }) => content?.includes('虚构示例'))));
 });

@@ -1,7 +1,8 @@
 import { buildBook, dayId, localDateKey, MAX_YEAR, MIN_YEAR, monthId, SAMPLE_DATE, SAMPLE_YEAR,
-  spreadStart, weekLabel, weekStart, yearForPage, yearId, yearWeeks } from './model.js';
-import { renderPage } from './pages.js';
-import { sampleProvider } from './sample.js';
+  spreadStart, weekLabel, weekStart, yearForPage, yearId, yearWeeks } from './model.js?v=0.3';
+import { renderPage } from './pages.js?v=0.3';
+import { monthTheme } from './art.js';
+import { sampleProvider } from './sample.js?v=0.3';
 
 const storageKey = 'yansuan-journal:reader:v1';
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -123,6 +124,9 @@ export function mountJournal({ scene, trigger, provider = sampleProvider }) {
     for (const button of [next, edgeForward]) button.disabled = nextPosition(1) === null;
     for (const tab of tabs.children) {
       const month = Number(tab.dataset.month);
+      const { name, tab: color } = monthTheme(month);
+      tab.title = name;
+      tab.style.setProperty('--tab-color', color);
       tab.dataset.jump = monthId('month', year, month);
       if (month === current.month) tab.setAttribute('aria-current', 'true');
       else tab.removeAttribute('aria-current');
@@ -395,9 +399,11 @@ export function mountJournal({ scene, trigger, provider = sampleProvider }) {
     if (event.key === 'Enter') jumpByDate();
   });
   byId('go-date').addEventListener('click', jumpByDate);
-  byId('go-week').addEventListener('click', () => {
-    if (yearField.reportValidity() && weekField.value) jump(`week:${weekField.value}`);
-  });
+  for (const [control, type] of [['go-week', 'week'], ['go-week-note', 'week-note']]) {
+    byId(control).addEventListener('click', () => {
+      if (yearField.reportValidity() && weekField.value) jump(`${type}:${weekField.value}`);
+    });
+  }
   byId('go-today').addEventListener('click', () => jump(dayId(localDateKey())));
   byId('go-resume').addEventListener('click', () => jump(previousSession));
   byId('go-sample').addEventListener('click', () => jump(samplePage));
@@ -405,7 +411,7 @@ export function mountJournal({ scene, trigger, provider = sampleProvider }) {
     const type = event.target.closest('[data-index-page]')?.dataset.indexPage;
     if (!type || !yearField.reportValidity()) return;
     const yearValue = yearField.valueAsNumber;
-    jump(type === 'month' || type === 'recap'
+    jump(['month', 'divider', 'recap'].includes(type)
       ? monthId(type, yearValue, Number(monthField.value))
       : yearId(type, yearValue));
   });

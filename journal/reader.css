@@ -170,7 +170,7 @@
 .month-tabs button:nth-child(4n+3) { --tab-color: #cad0ea; }
 .month-tabs button:nth-child(4n+4) { --tab-color: #f0d7a3; }
 .month-tabs button[aria-current="true"], .month-tabs button:hover { transform: translateX(5px); box-shadow: 0 2px 3px #1e203355; }
-.month-tabs button[aria-current="true"] { background: #ffedab; color: #321e29; }
+.month-tabs button[aria-current="true"] { background: color-mix(in srgb, var(--tab-color) 67%, #fff5c9); color: #321e29; border-color: #ad8065; }
 .ribbon-bookmark {
   grid-area: book;
   justify-self: center;
@@ -472,3 +472,62 @@
   .journal-print .journal-leaf { border-radius: 0; }
   .journal-print .journal-leaf::after { display: none; }
 }
+
+/* Illustrated templates share the same canvas and export dimensions. */
+.chapter-title { color: var(--accent); letter-spacing: -.015em; }
+.chapter-number { color: var(--accent); opacity: .35; }
+.shape-memo { border-radius: .7cqw; box-shadow: .35cqw .4cqw .75cqw #533b3630; }
+.shape-receipt {
+  clip-path: polygon(0 0,100% 0,100% 97%,94% 100%,88% 97%,82% 100%,76% 97%,70% 100%,64% 97%,58% 100%,52% 97%,46% 100%,40% 97%,34% 100%,28% 97%,22% 100%,16% 97%,10% 100%,4% 97%,0 99%);
+  border: 1px dashed #bd9773;
+}
+.shape-write-line { border-bottom: 1px dashed var(--accent); opacity: .52; }
+.illustrated-index {
+  justify-content: end;
+  padding: 1.2cqw 1.5cqw;
+  border: .85cqw solid #faf0db;
+  border-radius: 2cqw 2.8cqw 2cqw 2.6cqw;
+  box-shadow: .28cqw .36cqw .65cqw #53383b35;
+}
+.illustrated-index img { top: 2%; left: 39%; width: 63%; height: 74%; object-fit: contain; }
+.illustrated-index .canvas-link-title { font: 700 4.05cqw/1.05 Georgia, serif; }
+.illustrated-index small { margin-top: .3cqw; font: 3.0cqw/1.15 "Journal Hand", serif; }
+.index-chip {
+  display: grid;
+  place-items: center;
+  background: #f8e2c5;
+  color: #57393e;
+  border-color: #ae856f69;
+  border-radius: 100px;
+  font: 3.25cqw/1.1 "Journal Hand", serif;
+  text-align: center;
+}
+.mini-calendar { display: grid; align-content: start; gap: .68cqw; padding: 1.2cqw 1.7cqw; }
+.mini-calendar .canvas-link-title { font: 700 3.35cqw/1 Georgia, serif; }
+.mini-calendar small { white-space: pre; font: 1.88cqw/1.19 ui-monospace, monospace; }
+.chapter-cell { background: color-mix(in srgb, var(--tab) 61%, #fff4db); }
+.chapter-cell:nth-of-type(2n) { background: color-mix(in srgb, var(--tab) 44%, #fff4db); }
+.chapter-cell.has-photo, .chapter-cell.calendar-note { background: var(--swatch); }
+.chapter-cell small { font-family: "Journal Hand", serif; font-size: 2.2cqw; }
+.chapter-cell.calendar-note small { font-size: 2.5cqw; }
+.chapter-cell:not(.has-photo):not(.calendar-note)::after {
+  content: "";
+  position: absolute;
+  left: 12%; right: 12%; top: 61%;
+  border-bottom: 1px dashed #805c6850;
+}
+.weekly-collage {
+  border: .7cqw solid #fff7e8;
+  border-radius: 1.15cqw 2.5cqw .95cqw 2cqw;
+  background: color-mix(in srgb, var(--tab) 58%, #fff3da);
+}
+.weekly-collage.has-record { background: var(--swatch); }
+.weekly-collage small { font-family: "Journal Hand", serif; font-size: 2.75cqw; }
+.weekly-note-cell {
+  background: repeating-linear-gradient(transparent 0 2.85cqw, #6e54542b 2.85cqw 3cqw),
+    color-mix(in srgb, var(--tab) 52%, #fff6e6);
+}
+.calendar-cell.frame-cutout img { object-fit: contain; }
+.weekly-collage img { height: 61%; }
+.index-week-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.index-week-actions button { padding-inline: 3px; }

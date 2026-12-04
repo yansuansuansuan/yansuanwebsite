@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f7ecdf">
   <title>个人手帐屋</title>
-  <link rel="stylesheet" href="style.css?v=0.2">
-  <link rel="stylesheet" href="journal/reader.css">
+  <link rel="stylesheet" href="style.css?v=0.3">
+  <link rel="stylesheet" href="journal/reader.css?v=0.3">
   <link rel="preload" as="image" href="assets/scene/room.webp">
 </head>
 <body>
@@ -105,11 +105,19 @@
       <label class="index-date">指定日期<input type="date" id="index-date" min="1900-01-01" max="2100-12-31" required></label>
       <button type="button" class="index-button" id="go-date">打开日期</button>
       <label class="index-date">自然周<select id="index-week"></select></label>
-      <button type="button" class="index-button" id="go-week">周总结</button>
+      <div class="index-week-actions">
+        <button type="button" class="index-button" id="go-week">周总结</button>
+        <button type="button" class="index-button" id="go-week-note">周记录</button>
+      </div>
     </div>
     <div class="index-links">
       <button type="button" class="index-button" data-index-page="cover">年度封面</button>
-      <button type="button" class="index-button" data-index-page="overview">年度总览</button>
+      <button type="button" class="index-button" data-index-page="overview">插画目录</button>
+      <button type="button" class="index-button" data-index-page="year-calendar">年历总览</button>
+      <button type="button" class="index-button" data-index-page="plan">年度计划</button>
+      <button type="button" class="index-button" data-index-page="divider">月份分隔页</button>
+      <button type="button" class="index-button" data-index-page="notes">自由笔记</button>
+      <button type="button" class="index-button" data-index-page="best">最佳回忆</button>
       <button type="button" class="index-button" data-index-page="month">查看月历</button>
       <button type="button" class="index-button" data-index-page="recap">月度回顾</button>
       <button type="button" class="index-button" data-index-page="annual">年度总结</button>
@@ -122,6 +130,6 @@
       <button type="button" class="index-button" id="print-page">打印当前页</button>
     </div>
   </dialog>
-  <script type="module" src="app.js?v=0.2"></script>
+  <script type="module" src="app.js?v=0.3"></script>
 </body>
 </html>

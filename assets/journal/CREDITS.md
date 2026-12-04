@@ -18,3 +18,5 @@
 | tea | [Unsplash](https://images.unsplash.com/photo-1544787219-7f47ccb76574) |
 
 [马善政毛笔楷书](https://github.com/google/fonts/tree/main/ofl/mashanzheng) 为本地 WOFF 子集，SIL Open Font License 见同目录。
+
+`stickers/` 包含为 V0.3 绘制的十二个月主题图案和通用装饰。

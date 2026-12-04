@@ -58,11 +58,11 @@ export function formatDate(date) {
 function pageMetadata(props) {
   const { id, type, year, month = null, date = null, week = date && weekStart(date),
     recordIds = [], relatedIds = [], theme = 'linen', paper = 'plain',
-    elements = [], createdAt = null, updatedAt = null, visibility = 'private',
+    elements = [], templateId = null, createdAt = null, updatedAt = null, visibility = 'private',
     generation = 'empty', editState = 'original', title, section = 1 } = props;
   return {
     schemaVersion: SCHEMA_VERSION, id, type, title, year, month, date, week, section,
-    size: PAGE_SIZE, theme, paper, sourceRecordIds: recordIds, relatedPageIds: relatedIds,
+    size: PAGE_SIZE, theme, paper, templateId, sourceRecordIds: recordIds, relatedPageIds: relatedIds,
     elements, createdAt, updatedAt, visibility, generation, editState,
   };
 }
@@ -94,10 +94,15 @@ export function buildBook(year, provider) {
   const recordIds = (entries) => entries.map(({ id }) => id);
   const dateLinks = (entries) => entries.map(({ date }) => dayId(date));
   const yearMonths = Array.from({ length: 12 }, (_, index) => monthId('month', year, index + 1));
-  add({ id: yearId('overview', year), type: 'overview', title: '年度总览', relatedIds: yearMonths, recordIds: recordIds(annualRecords) });
+  const frontMatter = [['year-calendar', '年历总览'], ['plan', '年度计划与愿望'], ['stickers', '贴纸索引']];
+  add({ id: yearId('overview', year), type: 'overview', title: '插画目录',
+    relatedIds: [...yearMonths, ...['year-calendar', 'plan', 'annual', 'notes'].map((type) => yearId(type, year))] });
+  for (const [type, title] of frontMatter) add({ id: yearId(type, year), type, title });
   for (let month = 1; month <= 12; month += 1) {
     const dates = monthDates(year, month);
     const monthRecords = records(dates);
+    add({ id: monthId('divider', year, month), type: 'divider', month, title: `${month} 月分隔页`,
+      relatedIds: [monthId('month', year, month)] });
     add({ id: monthId('month', year, month), type: 'month', month, title: `${month} 月月历`,
       recordIds: recordIds(monthRecords), relatedIds: dates.map(dayId) });
     for (const date of dates) {
@@ -110,11 +115,15 @@ export function buildBook(year, provider) {
       const weekRecords = records(datesOfWeek);
       add({ id: `week:${start}`, type: 'week', month, date, week: start, title: `周总结 · ${weekLabel(start)}`,
         recordIds: recordIds(weekRecords), relatedIds: datesOfWeek.map(dayId) });
+      add({ id: `week-note:${start}`, type: 'week-note', month, date, week: start, title: `周记录 · ${weekLabel(start)}`,
+        relatedIds: [`week:${start}`, ...datesOfWeek.map(dayId)] });
     }
     add({ id: monthId('recap', year, month), type: 'recap', month, title: `${month} 月回顾`,
       recordIds: recordIds(monthRecords), relatedIds: dateLinks(monthRecords) });
   }
   add({ id: yearId('annual', year), type: 'annual', title: '年度总结', recordIds: recordIds(annualRecords), relatedIds: [...yearMonths, ...dateLinks(annualRecords)] });
+  add({ id: yearId('best', year), type: 'best', title: '年度最佳回忆', recordIds: recordIds(annualRecords), relatedIds: dateLinks(annualRecords) });
+  add({ id: yearId('notes', year), type: 'notes', title: '自由笔记' });
   add({ id: yearId('back', year), type: 'back', title: '封底' });
   return { pages, byId: new Map(pages.map((page, index) => [page.id, index])) };
 }
@@ -122,9 +131,10 @@ export function buildBook(year, provider) {
 export function yearForPage(id) {
   if (typeof id !== 'string' || !id.includes(':')) return NaN;
   const [type, value] = id.split(':');
-  if (type === 'week' && !/^\d{4}-\d{2}-\d{2}$/.test(value)) return NaN;
-  if (type === 'week' && !Number.isFinite(fromKey(value).getTime())) return NaN;
-  return Number((type === 'week' ? addDays(value, 6) : value).slice(0, 4));
+  const isWeek = type === 'week' || type === 'week-note';
+  if (isWeek && !/^\d{4}-\d{2}-\d{2}$/.test(value)) return NaN;
+  if (isWeek && !Number.isFinite(fromKey(value).getTime())) return NaN;
+  return Number((isWeek ? addDays(value, 6) : value).slice(0, 4));
 }
 
 export function spreadStart(index, lastIndex, layout) {
