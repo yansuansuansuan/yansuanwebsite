@@ -34,7 +34,7 @@ function loadYouTubeApi() {
       script.src = 'https://www.youtube.com/iframe_api';
       script.async = true;
       script.dataset.journalYoutubeApi = 'true';
-      script.onerror = () => reject(new Error('YouTube IFrame API unavailable'));
+      script.onerror = () => {\n        window.__journalYouTubeApiPromise = null;\n        script.remove();\n        reject(new Error('YouTube IFrame API unavailable'));\n      };
       document.head.append(script);
     }
   });
