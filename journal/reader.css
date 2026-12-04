@@ -312,6 +312,7 @@
 .font-mono { font-family: ui-monospace, Consolas, "Noto Sans SC", monospace; }
 .caption { letter-spacing: .13em; font-weight: 600; color: var(--accent); }
 .headline { width: fit-content; max-width: calc(var(--w) * 100% / 600); color: var(--accent); }
+.journal-canvas[data-template-id="free"] .headline { width: calc(var(--w) * 100% / 600); max-width: none; }
 .headline::after {
   content: "";
   position: absolute;

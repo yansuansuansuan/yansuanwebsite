@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f7ecdf">
   <title>个人手帐屋</title>
-  <link rel="stylesheet" href="style.css?v=0.6">
-  <link rel="stylesheet" href="journal/reader.css?v=0.6">
+  <link rel="stylesheet" href="style.css?v=0.7">
+  <link rel="stylesheet" href="journal/reader.css?v=0.7">
   <link rel="preload" as="image" href="assets/scene/room.webp">
 </head>
 <body>
@@ -22,11 +22,10 @@
         <button class="object lamp" type="button" aria-label="落地灯" aria-pressed="true"><img src="assets/scene/floor-lamp.webp" alt=""><span class="label" aria-hidden="true">落地灯</span></button>
         <button class="object calendar" type="button" aria-label="台历" aria-haspopup="dialog"><img src="assets/scene/calendar-blank.webp" alt=""><span class="calendar-date" aria-hidden="true"><small></small><b></b></span><span class="label" aria-hidden="true">台历</span></button>
         <button class="object player" type="button" aria-label="音乐播放器" aria-haspopup="dialog"><img src="assets/scene/music-player.webp" alt=""><span class="label" aria-hidden="true">音乐播放器</span></button>
-        <button class="object journal" type="button" aria-label="手帐本" aria-haspopup="dialog"><img src="assets/scene/journal.webp" alt=""><span class="label" aria-hidden="true">手帐本</span></button>
+        <button class="object journal" type="button" aria-label="手帐本" aria-haspopup="dialog"><img src="assets/scene/journal-no-animals.webp" alt=""><span class="label" aria-hidden="true">手帐本</span></button>
       </div>
       <div class="characters" aria-hidden="true">
         <img class="girl" src="assets/scene/girl.webp" alt="">
-        <img class="bird" src="assets/scene/bird.webp" alt="">
       </div>
       <div id="life" class="decor" aria-hidden="true"></div>
       <div id="festivals" class="decor" aria-hidden="true"></div>
@@ -60,7 +59,7 @@
 
   <dialog id="music-dialog" class="panel" aria-labelledby="music-title">
     <header><h2 id="music-title">音乐播放器</h2><form method="dialog"><button class="close" aria-label="关闭">×</button></form></header>
-    <img class="player-art" src="assets/objects/music-player.png" width="1672" height="941" alt="蝴蝶结装饰的复古收音机，顶部坐着一只玄凤">
+    <img class="player-art" src="assets/scene/music-player.webp" width="700" height="387" alt="蝴蝶结和花藤装饰的复古唱机">
     <p class="track-name"><strong>晚风</strong><span>陈婧霏</span></p>
     <div class="music-embed" id="music-embed"></div>
     <div class="music-source">
@@ -147,6 +146,6 @@
       <button type="button" class="index-button" id="print-page">打印当前页</button>
     </div>
   </dialog>
-  <script type="module" src="app.js?v=0.6"></script>
+  <script type="module" src="app.js?v=0.7"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-import { pageLayout } from './templates.js?v=0.5';
+import { pageLayout } from './templates.js?v=0.7';
 export { pageLayout };
 
 function assignAsset(img, src, provider) {
@@ -18,9 +18,16 @@ export async function readyPageImages(root) {
   }));
 }
 
-function elementNode(element, provider) {
+// CSS z-index accepts only integers, while authored z values can be fractional.
+function elementsFor(elements, provider) {
+  const ranks = new Map([...new Set(elements.map(({ z = 1 }) => z))]
+    .sort((a, b) => a - b).map((value, index) => [value, index + 1]));
+  return elements.map((element) => elementNode(element, provider, ranks.get(element.z ?? 1)));
+}
+
+function elementNode(element, provider, layer) {
   const { type, content, src, media, mini, alt, target, variant, sub, label, shape, frame, font, className,
-    fontSize, align, rotation = 0, z = 1, x, y, width, height, colorIndex, lineHeight,
+    fontSize, align, rotation = 0, x, y, width, height, colorIndex, lineHeight,
     color, background, weight, direction, objectPosition, locked, opacity, letterSpacing, clip, objectFit, cornerRadius } = element;
   const block = document.createElement(type === 'link' ? 'button' : 'div');
   block.className = ['canvas-element', `element-${type}`, variant, frame && `frame-${frame}`,
@@ -28,7 +35,7 @@ function elementNode(element, provider) {
   block.dataset.elementId = element.id;
   if (locked) block.dataset.locked = 'true';
   for (const [name, value] of Object.entries({
-    x, y, w: width, h: height, rotation: `${rotation}deg`, layer: z + 101,
+    x, y, w: width, h: height, rotation: `${rotation}deg`, layer,
   })) block.style.setProperty(`--${name}`, value);
   if (opacity !== undefined) block.style.opacity = opacity;
   if (letterSpacing !== undefined) block.style.letterSpacing = `calc(${letterSpacing} * 100cqw / 600)`;
@@ -85,7 +92,7 @@ function elementNode(element, provider) {
     const miniature = document.createElement('span');
     miniature.className = 'cell-miniature';
     miniature.setAttribute('aria-hidden', 'true');
-    miniature.append(...mini.map((item) => elementNode(item, provider)));
+    miniature.append(...elementsFor(mini, provider));
     block.prepend(miniature);
   }
   if (type === 'decoration') block.setAttribute('aria-hidden', 'true');
@@ -105,6 +112,7 @@ export function renderPage(page, provider) {
   leaf.setAttribute('aria-label', page.title);
   const canvas = document.createElement('div');
   canvas.className = 'journal-canvas';
+  canvas.dataset.templateId = layout.templateId;
   canvas.dataset.theme = layout.theme;
   canvas.dataset.paper = layout.paper;
   if (layout.palette) {
@@ -125,7 +133,7 @@ export function renderPage(page, provider) {
     assignAsset(img, layout.background, provider);
     canvas.append(img);
   }
-  canvas.append(...layout.elements.map((element) => elementNode(element, provider)));
+  canvas.append(...elementsFor(layout.elements, provider));
   if (page.pageNumber !== false && page.type !== 'cover' && page.type !== 'back') {
     const number = document.createElement('span');
     number.className = 'leaf-number';

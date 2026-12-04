@@ -22,7 +22,7 @@ const variants = [
     note('speech', 391, 509, 158, 65, '#f7dcc4', -4, 'speech'),
     hand('mark', 406, 520, 130, 53, '下次直接看这里就行。', 18, { color: '#884843', rotation: -4, z: 4 }),
     sticker('bun', 'bun', 415, 601, 121, 97, { rotation: 5 }),
-    sticker('bird', 'bird', 429, 698, 119, 81, { rotation: 9 }),
+    sticker('fixture-bird', 'stars', 429, 698, 119, 81, { rotation: 9 }),
   ] },
   { theme: 'peach', paper: 'grain', className: 'title-outline', slots: [
     [288, 158, 262, 148, '#fae9c2', 3], [41, 429, 258, 148, '#f4e0a5', -2],
@@ -45,7 +45,7 @@ const variants = [
     text('receipt-label', 348, 412, 184, 32, '菜市小票 / 13:05', { font: 'mono', fontSize: 18, rotation: 4, z: 4 }),
     text('prices', 348, 457, 179, 152, record.receipt.map(([name, amount]) => `${name}  ¥${amount}`).join('\n') + '\n───────\n合计  ¥36.50',
       { font: 'mono', fontSize: 17, lineHeight: 1.47, rotation: 4, z: 4 }),
-    sticker('bird', 'bird', 437, 590, 107, 64, { rotation: 10 }),
+    sticker('fixture-bird', 'stars', 437, 590, 107, 64, { rotation: 10 }),
   ] },
   { theme: 'sage', paper: 'ruled', className: 'title-underline', slots: [
     [57, 156, 482, 152], [57, 323, 485, 148], [57, 484, 485, 144], [56, 647, 468, 144, '#efe2b6', -1],
@@ -80,10 +80,10 @@ const variants = [
     [44, 157, 297, 143, '#efcbd3', -2], [290, 308, 257, 151],
     [42, 473, 259, 161], [312, 617, 237, 177, '#ece1ae', 2], [43, 650, 242, 159],
   ], art: () => [
-    sticker('bird', 'bird', 373, 154, 151, 110, { rotation: 7 }),
+    sticker('fixture-bird', 'stars', 373, 154, 151, 110, { rotation: 7 }),
     pic('tea', 54, 315, 206, 149, 'tea', '热茶与点心', 'round', -6),
     pic('books', 327, 471, 213, 129, 'books', '周日读的书', 'polaroid', 5),
-    sticker('girl', 'girl', 467, 205, 76, 107, { rotation: -6 }),
+    sticker('fixture-girl', 'arrow', 467, 205, 76, 107, { rotation: -6 }),
     sticker('stars', 'stars', 461, 59, 77, 64),
   ] },
 ];

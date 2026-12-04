@@ -1,6 +1,6 @@
 import { defaultScene, scenery } from './data.js';
 import { mountMusic } from './music.js';
-import { mountJournal } from './journal/reader.js?v=0.6';
+import { mountJournal } from './journal/reader.js?v=0.7';
 
 import { calendarCells, formatDate, localDateKey, MIN_YEAR, MAX_YEAR } from './journal/model.js?v=0.5';
 

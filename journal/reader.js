@@ -1,8 +1,8 @@
 import { buildBook, dayId, localDateKey, MAX_YEAR, MIN_YEAR, monthId,
   spreadStart, weekLabel, weekStart, yearForPage, yearId, yearWeeks } from './model.js?v=0.5';
-import { readyPageImages, renderPage } from './pages.js?v=0.5';
+import { readyPageImages, renderPage } from './pages.js?v=0.7';
 import { createJournalProvider, openVault, readJournalConfig } from './external.js?v=0.6';
-import { monthTheme } from './art.js?v=0.4';
+import { monthTheme } from './art.js?v=0.7';
 // Core templates and empty calendar pages are shared by both data sources.
 const coverStyles = {
   2025: { cloth: '#873f55', dark: '#4b263c', trim: '#eacaa9', title: '写给旧时光' },

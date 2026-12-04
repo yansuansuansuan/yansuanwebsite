@@ -61,7 +61,6 @@ button:disabled { cursor: default; opacity: .45; }
 .characters { display: contents; }
 .characters img { position: absolute; pointer-events: none; }
 .characters .girl { left: 19.4%; top: 37.4%; width: 22.1%; z-index: 2; filter: drop-shadow(0 2px 2px #85502a35); }
-.characters .bird { left: 42.7%; top: 57%; width: 9.6%; z-index: 3; filter: drop-shadow(0 2px 2px #85502a35); }
 .calendar-date { position: absolute; inset: 25% 18% 15% 29%; display: grid; place-content: center; gap: .13em; transform: rotate(-3deg); line-height: 1; font-family: Georgia, serif; font-size: clamp(8px, 1.46cqw, 23px); }
 .calendar-date small { font-size: .46em; font-family: system-ui, sans-serif; }
 .scene { container-type: inline-size; }

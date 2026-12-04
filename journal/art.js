@@ -1,13 +1,13 @@
 import { image } from './elements.js';
 
-export const stickers = {
-  bird: { src: 'assets/scene/bird.webp', label: '黄白玄凤' },
-  girl: { src: 'assets/scene/girl.webp', label: '读书女孩' },
+// Only context-neutral materials are available to automatic templates.
+// Character art stays as files, not in this selectable default registry.
+export const stickers = Object.freeze({
   bun: { src: 'assets/journal/bun-cutout.webp', label: '面包剪贴' },
   arrow: { src: 'assets/journal/stickers/arrow.svg', label: '' },
   rain: { src: 'assets/journal/stickers/rain.svg', label: '' },
   stars: { src: 'assets/journal/stickers/stars.svg', label: '' },
-};
+});
 
 export const sticker = (id, key, x, y, width, height, style = {}) =>
   ({ ...image(id, x, y, width, height, stickers[key].src, {

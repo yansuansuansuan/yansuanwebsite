@@ -1,6 +1,6 @@
 import { calendarCells, dayId, formatDate, MONTHS, monthDates, monthId, shortDate, weekDates, weekLabel, yearId } from './model.js';
 import { decor, image, link, photo, text } from './elements.js';
-import { monthTheme, sticker, stickers } from './art.js?v=0.4';
+import { monthTheme, sticker, stickers } from './art.js?v=0.7';
 import { dayHighlights, themeHighlights } from './summaries.js';
 
 const HOLIDAYS = { '01-01': '元旦', '05-01': '劳动节', '10-01': '国庆节' };
@@ -50,7 +50,6 @@ function directoryTemplate({ year }) {
   const shortcuts = [['year-calendar', '年历'], ['plan', '计划与愿望'], ['annual', '年度回顾'], ['notes', '自由笔记']];
   return paper('linen', 'dots', [
     label(`${year} / 年度目录`), title('一年十二扇小窗', 59),
-    sticker('bird', 'bird', 457, 79, 103, 78, { rotation: -9 }),
     ...months,
     ...shortcuts.map(([id, name], index) =>
       link(id, 39 + index * 132, 747, 123, 45, yearId(id, year), name, { variant: 'index-chip' })),
@@ -76,7 +75,6 @@ function yearCalendarTemplate({ year }) {
 function planningTemplate({ year, type }) {
   if (type === 'notes') return paper('linen', 'grid', [
     label(`${year} / FREE NOTES`), title('自由笔记'),
-    sticker('girl', 'girl', 451, 674, 91, 125, { rotation: 8 }),
     hand('margin', 43, 781, 371, 38, '随手画几笔，或写下想留住的话。', 21),
   ]);
   return paper('lavender', 'dots', [
@@ -99,7 +97,6 @@ function dividerTemplate({ year, month }) {
     label(`${year} / ${MONTHS[month - 1]}`),
     text('number', 47, 90, 315, 185, String(month).padStart(2, '0'), { font: 'editorial', fontSize: 167, className: 'chapter-number' }),
     motif(month, 'art', 118, 267, 352, 326, { rotation: -8 }),
-    sticker('bird', 'bird', 404, 527, 137, 94, { rotation: 8 }),
     hand('name', 63, 634, 474, 84, name, 68, { align: 'center' }),
     link('calendar', 197, 755, 206, 45, monthId('month', year, month), '打开本月月历 ↗', { variant: 'index-chip' }),
   ]);
@@ -109,7 +106,7 @@ function calendarArt(record) {
   const cell = record?.calendar;
   if (!cell?.media) return null;
   return cell.media.map((item) => item.sticker
-    ? { src: stickers[item.sticker]?.src, frame: 'cutout', alt: stickers[item.sticker]?.label }
+    ? { src: (Object.hasOwn(stickers, item.sticker) ? stickers[item.sticker].src : undefined), frame: 'cutout', alt: (Object.hasOwn(stickers, item.sticker) ? stickers[item.sticker].label : undefined) }
     : { src: item.src ?? (item.asset && photo(item.asset)), frame: item.frame, alt: item.alt })
     .filter(({ src }) => src);
 }
@@ -143,7 +140,6 @@ function monthTemplate({ year, month }, provider) {
     label(`${year} / ${MONTHS[month - 1]} / ${monthTheme(month).name}${fictional(monthRecords)}`),
     title(`${month} 月月历`, 66), motif(month, 'month-art', 446, 41, 110, 107, { rotation: 8 }),
     ...weekdays, ...dates,
-    sticker('bird', 'bird', 44, 771, 85, 55, { rotation: -7 }),
     decor('footer-rule', 150, 790, 355, 10, { shape: 'write-line' }),
   ]);
 }
@@ -243,7 +239,7 @@ const templates = {
   cover: coverTemplate, back: coverTemplate,
   endpaper: ({ year }) => paper('sage', 'dots', [
     label(`${year} / PERSONAL JOURNAL`), title('日子落在纸上', 63),
-    sticker('girl', 'girl', 145, 215, 310, 450),
+    motif(3, 'flyleaf-kite', 175, 272, 250, 275, { rotation: -9 }),
     link('overview', 190, 745, 218, 52, yearId('overview', year), '翻到插画目录 ↗', { variant: 'index-chip' }),
   ]),
   overview: directoryTemplate, 'year-calendar': yearCalendarTemplate,
@@ -252,8 +248,6 @@ const templates = {
     label(`${year} / STICKER SHEET`), title('剪一张贴在手帐里', 54),
     ...MONTHS.map((name, index) => motif(index + 1, name,
       46 + index % 4 * 132, 180 + Math.floor(index / 4) * 130, 112, 113, { rotation: index % 2 ? 5 : -5 })),
-    sticker('bird', 'bird', 73, 630, 181, 126),
-    sticker('girl', 'girl', 360, 586, 122, 176, { rotation: 8 }),
     sticker('rain', 'rain', 238, 683, 90, 83, { rotation: -8 }),
   ]),
   month: monthTemplate, week: weekTemplate, 'week-note': weekTemplate,
@@ -268,7 +262,8 @@ const templates = {
 
 export function pageLayout(page, provider) {
   const id = page.templateId ?? (page.elements.length && !['cover', 'back'].includes(page.type) ? 'free' : page.type);
-  const template = provider.getTemplate?.(id) ?? templates[id] ?? templates[page.type];
+  const template = id === 'free' ? templates.free
+    : provider.getTemplate?.(id) ?? templates[id] ?? templates[page.type];
   const base = template(page, provider);
   return { ...page, ...base, templateId: id,
     palette: { ...base.palette, ...page.palette },
