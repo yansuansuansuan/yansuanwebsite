@@ -1,8 +1,8 @@
 import { buildBook, dayId, localDateKey, MAX_YEAR, MIN_YEAR, monthId, SAMPLE_DATE, SAMPLE_YEAR,
-  spreadStart, weekLabel, weekStart, yearForPage, yearId, yearWeeks } from './model.js?v=0.3';
-import { renderPage } from './pages.js?v=0.3';
-import { monthTheme } from './art.js';
-import { sampleProvider } from './sample.js?v=0.3';
+  spreadStart, weekLabel, weekStart, yearForPage, yearId, yearWeeks } from './model.js?v=0.4';
+import { renderPage } from './pages.js?v=0.4';
+import { monthTheme } from './art.js?v=0.4';
+import { sampleProvider } from './sample.js?v=0.4';
 
 const storageKey = 'yansuan-journal:reader:v1';
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');

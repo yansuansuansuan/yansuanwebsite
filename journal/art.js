@@ -5,6 +5,7 @@ export const stickers = {
   girl: { src: 'assets/scene/girl.webp', label: '读书女孩' },
   bun: { src: 'assets/journal/bun-cutout.webp', label: '面包剪贴' },
   arrow: { src: 'assets/journal/stickers/arrow.svg', label: '' },
+  rain: { src: 'assets/journal/stickers/rain.svg', label: '' },
   stars: { src: 'assets/journal/stickers/stars.svg', label: '' },
 };
 

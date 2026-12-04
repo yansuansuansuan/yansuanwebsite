@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  addDays, buildBook, calendarCells, dayId, monthId, spreadStart,
+  addDays, buildBook, calendarCells, dayId, monthId, PAGE_SIZE, spreadStart,
   weekStart, yearForPage, yearId, yearWeeks,
 } from '../journal/model.js';
 import { pageLayout } from '../journal/pages.js';
@@ -94,7 +94,42 @@ test('fictional sample layouts vary by content and support pages with no photos'
   const { pages, byId } = buildBook(2026, sampleProvider);
   const days = Array.from({ length: 7 }, (_, day) => pages[byId.get(dayId(addDays('2026-05-18', day)))]);
   const photos = days.map(({ elements }) => elements.filter(({ type }) => type === 'photo').length);
-  assert.deepEqual(photos, [2, 3, 2, 0, 4, 2, 2]);
+  assert.deepEqual(photos, [2, 3, 2, 0, 5, 2, 2]);
   assert(days.every(({ date, elements }) =>
     sampleProvider.getRecord(date).fictional && elements.some(({ content }) => content?.includes('虚构示例'))));
+});
+
+test('tall pages preserve each event across stable automatic continuations', () => {
+  assert.deepEqual(PAGE_SIZE, { width: 600, height: 850 });
+  const { pages, byId } = buildBook(2026, sampleProvider);
+  for (let offset = 0; offset < 7; offset += 1) {
+    const date = addDays('2026-05-18', offset);
+    const record = sampleProvider.getRecord(date);
+    const dayPages = pages.filter((page) => page.date === date && page.type === 'day');
+    const body = dayPages.flatMap((page) => page.elements.filter((element) => element.sourceEvent));
+    assert(record.events.length >= 4);
+    assert(record.events.map(({ body }) => body).join('').length >= 200);
+    assert.deepEqual(dayPages[0].size, PAGE_SIZE);
+    for (const event of record.events) {
+      assert.equal(body.filter((element) => element.sourceEvent === event.time)
+        .map((element) => element.content).join('').replaceAll('\n', ''), event.body.replaceAll('\n', ''));
+    }
+  }
+  const travel = pages.filter((page) => page.date === '2026-05-23' && page.type === 'day');
+  assert(travel.length > 2);
+  assert(byId.has('day:2026-05-23:contact-sheet'));
+});
+
+test('calendar collage and review sections draw from dated events', () => {
+  const { pages, byId } = buildBook(2026, sampleProvider);
+  const render = (id) => pageLayout(pages[byId.get(id)], sampleProvider);
+  const calendar = render('month:2026-05');
+  assert.equal(calendar.elements.find((cell) => cell.target === 'day:2026-05-19').media.length, 2);
+  const week = render('week:2026-05-18');
+  assert(week.elements.filter((item) => item.type === 'link').every((item) => item.sub.includes('\n')));
+  for (const id of ['recap:2026-05:themes', 'annual:2026:themes']) {
+    const layout = render(id);
+    assert(layout.elements.filter((item) => item.type === 'link').length >= 6);
+    assert(layout.elements.filter((item) => item.type === 'link').every((item) => byId.has(item.target)));
+  }
 });

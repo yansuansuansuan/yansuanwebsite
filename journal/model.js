@@ -1,4 +1,4 @@
-export const PAGE_SIZE = Object.freeze({ width: 480, height: 620 });
+export const PAGE_SIZE = Object.freeze({ width: 600, height: 850 });
 export const SCHEMA_VERSION = 1;
 export const SAMPLE_YEAR = 2026;
 export const SAMPLE_DATE = '2026-05-18';
@@ -120,8 +120,16 @@ export function buildBook(year, provider) {
     }
     add({ id: monthId('recap', year, month), type: 'recap', month, title: `${month} 月回顾`,
       recordIds: recordIds(monthRecords), relatedIds: dateLinks(monthRecords) });
+    if (monthRecords.some((record) => record.events?.length)) add({
+      id: `${monthId('recap', year, month)}:themes`, type: 'recap-themes', month, title: `${month} 月 · 生活主题`,
+      recordIds: recordIds(monthRecords), relatedIds: dateLinks(monthRecords),
+    });
   }
   add({ id: yearId('annual', year), type: 'annual', title: '年度总结', recordIds: recordIds(annualRecords), relatedIds: [...yearMonths, ...dateLinks(annualRecords)] });
+  if (annualRecords.some((record) => record.events?.length)) add({
+    id: `${yearId('annual', year)}:themes`, type: 'recap-themes', title: '这一年的生活主题',
+    recordIds: recordIds(annualRecords), relatedIds: dateLinks(annualRecords),
+  });
   add({ id: yearId('best', year), type: 'best', title: '年度最佳回忆', recordIds: recordIds(annualRecords), relatedIds: dateLinks(annualRecords) });
   add({ id: yearId('notes', year), type: 'notes', title: '自由笔记' });
   add({ id: yearId('back', year), type: 'back', title: '封底' });

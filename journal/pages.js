@@ -1,8 +1,8 @@
-import { pageLayout } from './templates.js';
+import { pageLayout } from './templates.js?v=0.4';
 export { pageLayout };
 
 function elementNode(element) {
-  const { type, content, src, alt, target, variant, sub, label, shape, frame, font, className,
+  const { type, content, src, media, alt, target, variant, sub, label, shape, frame, font, className,
     fontSize, align, rotation = 0, z = 1, x, y, width, height, colorIndex, lineHeight,
     color, background, weight, direction, objectPosition, locked } = element;
   const block = document.createElement(type === 'link' ? 'button' : 'div');
@@ -44,6 +44,19 @@ function elementNode(element) {
     asset.draggable = false;
     if (objectPosition) asset.style.objectPosition = objectPosition;
     block.prepend(asset);
+  }
+  if (media?.length) {
+    const collage = document.createElement('span');
+    collage.className = 'cell-collage';
+    for (const item of media) {
+      const asset = document.createElement('img');
+      asset.src = item.src;
+      asset.alt = item.alt ?? '';
+      asset.draggable = false;
+      if (item.frame) asset.className = `cell-image-${item.frame}`;
+      collage.append(asset);
+    }
+    block.prepend(collage);
   }
   if (type === 'decoration') block.setAttribute('aria-hidden', 'true');
   return block;
