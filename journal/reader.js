@@ -1,8 +1,19 @@
-import { buildBook, dayId, localDateKey, MAX_YEAR, MIN_YEAR, monthId, SAMPLE_DATE, SAMPLE_YEAR,
+import { buildBook, dayId, localDateKey, MAX_YEAR, MIN_YEAR, monthId,
   spreadStart, weekLabel, weekStart, yearForPage, yearId, yearWeeks } from './model.js?v=0.4';
 import { renderPage } from './pages.js?v=0.4';
 import { monthTheme } from './art.js?v=0.4';
-import { sampleProvider } from './sample.js?v=0.4';
+// Empty production provider until the encrypted journal data interface is ready.
+const coverStyles = {
+  2025: { cloth: '#873f55', dark: '#4b263c', trim: '#eacaa9', title: '写给旧时光' },
+  2026: { cloth: '#35446c', dark: '#252a49', trim: '#ecd59d', title: '把日子折好' },
+  2027: { cloth: '#556347', dark: '#333d2b', trim: '#eddbad', title: '日常慢慢来' },
+};
+export const emptyProvider = {
+  audience: 'private',
+  getRecord: () => null,
+  getPageLayouts: () => [],
+  getCover: (year) => coverStyles[year] ?? (year % 2 === 0 ? coverStyles[2027] : coverStyles[2025]),
+};
 
 const storageKey = 'yansuan-journal:reader:v1';
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -29,7 +40,7 @@ function validYear(year) {
   return Number.isInteger(year) && year >= MIN_YEAR && year <= MAX_YEAR;
 }
 
-export function mountJournal({ scene, trigger, provider = sampleProvider }) {
+export function mountJournal({ scene, trigger, provider = emptyProvider }) {
   const byId = (id) => document.getElementById(id);
   const reader = byId('reader');
   const directory = byId('journal-index');
@@ -47,10 +58,9 @@ export function mountJournal({ scene, trigger, provider = sampleProvider }) {
   const dayField = byId('index-date');
   const weekField = byId('index-week');
 
-  let year = SAMPLE_YEAR;
+  let year = Number(localDateKey().slice(0, 4));
   let book = buildBook(year, provider);
-  const samplePage = dayId(SAMPLE_DATE);
-  let selected = book.byId.get(samplePage);
+  let selected = book.byId.get(dayId(localDateKey())) ?? 0;
   let viewPreference = 'auto';
   let zoom = false;
   let opening = false;
@@ -226,8 +236,7 @@ export function mountJournal({ scene, trigger, provider = sampleProvider }) {
     scene.style.transformOrigin = `${journalRect.x + journalRect.width / 2 - rect.x}px ${journalRect.y + journalRect.height / 2 - rect.y}px`;
     scene.classList.add('opening');
     if (!reduceMotion.matches) await wait(230);
-    // Open on the sample spread so a first visit immediately shows finished pages.
-    // Returning visitors can resume through the directory.
+    // Open the current date; prior reading position remains available in the directory.
     render();
     const openingCover = renderPage(book.pages[0], provider);
     openingCover.classList.add('opening-cover');
@@ -406,7 +415,7 @@ export function mountJournal({ scene, trigger, provider = sampleProvider }) {
   }
   byId('go-today').addEventListener('click', () => jump(dayId(localDateKey())));
   byId('go-resume').addEventListener('click', () => jump(previousSession));
-  byId('go-sample').addEventListener('click', () => jump(samplePage));
+  byId('go-sample')?.remove();
   directory.addEventListener('click', (event) => {
     const type = event.target.closest('[data-index-page]')?.dataset.indexPage;
     if (!type || !yearField.reportValidity()) return;
