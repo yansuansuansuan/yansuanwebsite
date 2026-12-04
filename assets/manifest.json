@@ -1,0 +1,86 @@
+[
+  {
+    "path": "assets/characters/girl-reference-sheet.png",
+    "width": 1671,
+    "height": 941,
+    "mode": "RGBA",
+    "git_blob_sha": "be340af0f7f3acfa21677cd40859ed896aa8058a"
+  },
+  {
+    "path": "assets/characters/cockatiel-reference-sheet.png",
+    "width": 1670,
+    "height": 942,
+    "mode": "RGBA",
+    "git_blob_sha": "f3c85d02b4e1a7b6e2f0ee67094abb4974ea7c4a"
+  },
+  {
+    "path": "assets/reference/approved-composition.png",
+    "width": 1672,
+    "height": 941,
+    "mode": "RGB",
+    "git_blob_sha": "618cccf26fdd97d675b23a49e572a28a4d17868e"
+  },
+  {
+    "path": "assets/room/room-base.png",
+    "width": 1536,
+    "height": 864,
+    "mode": "RGBA",
+    "git_blob_sha": "6b970233605acc0e5f1e66a1657d2b8659901bd5"
+  },
+  {
+    "path": "assets/seasons/autumn.png",
+    "width": 1672,
+    "height": 941,
+    "mode": "RGB",
+    "git_blob_sha": "42cafc424d0a46702341c3689b872e0dd84bf07d"
+  },
+  {
+    "path": "assets/seasons/spring.png",
+    "width": 1672,
+    "height": 941,
+    "mode": "RGB",
+    "git_blob_sha": "c5c525b9cf5ec446d12fa627d3cd5d5aad9f0556"
+  },
+  {
+    "path": "assets/seasons/winter-snow.png",
+    "width": 1672,
+    "height": 941,
+    "mode": "RGB",
+    "git_blob_sha": "001082b81e808562e9e11d8743d8a1fad560ef6e"
+  },
+  {
+    "path": "assets/seasons/summer.png",
+    "width": 1672,
+    "height": 941,
+    "mode": "RGB",
+    "git_blob_sha": "7639d3a0ceb9b39d8a8501fbb3b8772ccf56b3c5"
+  },
+  {
+    "path": "assets/objects/journal.png",
+    "width": 1672,
+    "height": 941,
+    "mode": "RGBA",
+    "git_blob_sha": "4d838927091db8812b36759e097cbff324f8a707"
+  },
+  {
+    "path": "assets/objects/calendar-blank.png",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGBA",
+    "git_blob_sha": "8ad0fe5444e8d9330f5e12d332bbc001edc4d643"
+  },
+  {
+    "path": "assets/objects/music-player.png",
+    "width": 1672,
+    "height": 941,
+    "mode": "RGBA",
+    "git_blob_sha": "57b37f224740555e538ff4d721d126a6e8737a1b"
+  },
+  {
+    "path": "assets/objects/floor-lamp.png",
+    "width": 1254,
+    "height": 1254,
+    "mode": "RGBA",
+    "git_blob_sha": "f34fd0ea09ad735f554f8785511aadcfe5777d41"
+  }
+]
