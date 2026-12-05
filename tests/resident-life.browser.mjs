@@ -49,6 +49,13 @@ try{
  await page.waitForFunction(()=>!document.querySelector('.roaming-girl .pose-art').dataset.frame.endsWith('-blink'));
  await page.screenshot({path:out+'/'+name+'-v35-walk.png'});
  await page.locator('[data-review="zoom"]').click();
+ await page.locator('[data-review="walk-rest"]').click();
+ await page.waitForFunction(()=>document.querySelector('.roaming-girl').dataset.state==='walk-rest'&&+getComputedStyle(document.querySelector('.roaming-girl')).opacity>.99);
+ assert((await art.getAttribute('data-frame')).startsWith('walk-rest'));
+ assert.equal(await art.evaluate(e=>getComputedStyle(e).animationName),'walk-breath');
+ await page.locator('[data-review="blink"]').click();
+ await page.waitForFunction(()=>document.querySelector('.roaming-girl .pose-art').dataset.frame==='walk-rest-blink');
+ await page.screenshot({path:out+'/'+name+'-v36-walk-rest.png'});
  await page.locator('[data-review="home"]').click();await page.waitForFunction(()=>document.querySelector('.roaming-girl').dataset.state==='home'&&+getComputedStyle(document.querySelector('.roaming-girl')).opacity>.99);
  for(const action of ['perch','preen','fly']){
   await page.locator('[data-review="'+action+'"]').click();await page.waitForFunction(s=>document.querySelector('.roaming-bird').dataset.state===s&&+getComputedStyle(document.querySelector('.roaming-bird')).opacity>.95,action);
@@ -60,4 +67,13 @@ try{
  assert.equal(await girl.getAttribute('data-visible'),'true');await checkChair();assert.equal(await art.evaluate(e=>getComputedStyle(e).animationName),'none');assert.deepEqual(errors,[]);
  console.log(name+': 4 seated gestures, 3 standing poses, 3 bird poses, fixed chair, no duplicate, pause and reduced motion passed');await page.close();
  }));
+ const auto=await browser.newPage({viewport:{width:1280,height:800},reducedMotion:'no-preference'});
+ await auto.addInitScript(()=>{const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=cb=>raf(t=>cb(t*10));});
+ await auto.goto('http://127.0.0.1:8766/?date=2026-12-04',{waitUntil:'networkidle'});
+ await auto.waitForFunction(()=>document.querySelector('#scene').dataset.frameArt==='ready');
+ await auto.waitForFunction(()=>document.querySelector('.roaming-girl').dataset.state==='walk'&&+getComputedStyle(document.querySelector('.roaming-girl')).opacity>.99,null,{timeout:65000});
+ assert((await auto.locator('.roaming-girl .pose-art').getAttribute('data-frame')).startsWith('walk-'));
+ await auto.screenshot({path:out+'/desktop-v36-auto-walk.png'});
+ await auto.waitForFunction(()=>document.querySelector('.roaming-girl').dataset.state==='walk-rest'&&+getComputedStyle(document.querySelector('.roaming-girl')).opacity>.99,null,{timeout:12000});
+ await auto.screenshot({path:out+'/desktop-v36-auto-rest.png'});await auto.close();
 }finally{await browser?.close();server.kill();}

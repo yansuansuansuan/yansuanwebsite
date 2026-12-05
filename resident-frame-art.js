@@ -49,7 +49,7 @@ function line(g,points,color,width){
 }
 // Independent full-frame walk study: newly drawn overlapping silhouettes,
 // with a far and near leg, planted and lifted slippers; no split of old legs.
-// Deliberately review-only pending art approval.
+// The approved walk frames are used for a brief daily stroll.
 function fabricPalette(source){
  const data=source.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H).data,colors=[];
  for(let y=393;y<514;y+=2)for(let x=148;x<251;x+=2){
@@ -62,7 +62,7 @@ function fabricPalette(source){
  const rgb=(q,delta=0)=>'rgb('+quant(q).map(v=>clamp(v+delta,0,255)).join(',')+')';
  return {edge:rgb(.06,-10),crease:rgb(.15),shade:rgb(.25),mid:rgb(.5),light:rgb(.86),highlight:rgb(.96),farShade:rgb(.23,-8),farLight:rgb(.75,-7)};
 }
-function walkFrame(upper,i,dir,fabric,palette){
+function walkFrame(upper,i,dir,fabric,palette,rest=false){
  const c=canvas(),g=c.getContext('2d'),phase=i*Math.PI/4,s=Math.cos(phase);
  function leg(x,stride,lift,near){
   const a=x+stride*29,y=544-lift*18,k=x+stride*12,ky=452-lift*8;
@@ -81,7 +81,7 @@ function walkFrame(upper,i,dir,fabric,palette){
   path(g,[[a-18,y+5],[a-24,y+14,a-18,y+22],[a-9,y+28,a+26,y+25],[a+35,y+23,a+32,y+16],[a+24,y+8,a+12,y+5]],shoe,edge);
   line(g,[[a-19,y+21],[a+6,y+26,a+30,y+21]],palette.crease,1.1);
  }
- leg(219,-s,Math.max(0,Math.sin(phase)),false);leg(174,s,Math.max(0,-Math.sin(phase)),true);
+ leg(219,rest?0:-s,rest?0:Math.max(0,Math.sin(phase)),false);leg(174,rest?0:s,rest?0:Math.max(0,-Math.sin(phase)),true);
  // Preserve original upper body and hands, not the standing trouser legs.
  g.save();g.beginPath();g.moveTo(0,0);g.lineTo(W,0);g.lineTo(W,400);g.lineTo(252,400);g.lineTo(251,371);g.lineTo(161,372);g.lineTo(158,400);g.lineTo(0,400);g.closePath();g.clip();g.drawImage(upper,0,0);g.restore();
  const im=g.getImageData(0,400,W,H-400);for(let j=0;j<im.data.length;j+=4){if(!im.data[j+3])continue;const n=((j*13)%17-8)*.36;for(let k=0;k<3;k++)im.data[j+k]+=n;}g.putImageData(im,0,400);
@@ -93,6 +93,8 @@ export function buildResidentFrames(atlas,cells){
  out['scratch-stable']=stableFace(cell(atlas,cells,'scratch'),cell(atlas,cells,'scratch-move'),[199,207,85,66]);
  out['yawn-stable']=stableFace(cell(atlas,cells,'yawn'),cell(atlas,cells,'yawn-move'),[190,190,88,48]);
  const upper=cell(atlas,cells,'stand'),closed=out['stand-repaired'],palette=fabricPalette(upper);
+ out['walk-rest']=walkFrame(upper,0,'right',upper,palette,true);
+ out['walk-rest-blink']=walkFrame(closed,0,'right',upper,palette,true);
  for(const dir of ['left','right'])for(let i=0;i<8;i++){
   out['walk-'+dir+'-'+i]=walkFrame(upper,i,dir,upper,palette);
   out['walk-'+dir+'-'+i+'-blink']=walkFrame(closed,i,dir,upper,palette);
