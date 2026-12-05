@@ -8,6 +8,7 @@ on:
       - 'resident-art.js'
       - 'resident-life.css'
       - 'assets/scene/residents-v2.webp'
+      - 'assets/scene/residents-girl-v3.webp'
       - 'style.css'
       - 'index.html'
       - 'app.js'

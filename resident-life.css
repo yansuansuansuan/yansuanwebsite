@@ -1,36 +1,37 @@
-/* Original watercolor pictures, with one opaque resident at a time.
-   Move the anchor only when fully faded; the flight pose has a smooth arc. */
+/* Pose and furniture are separate: the sofa stays fully opaque in every state. */
 .characters .resident[data-away="true"]{display:none!important}
 .pose-actor{position:absolute;left:var(--x);top:var(--y);width:var(--w);aspect-ratio:384/576;transform:translate(-50%,-100%);border:0;padding:0;margin:0;background:none;line-height:0;visibility:hidden;pointer-events:none;z-index:3}
 .pose-actor[data-visible="true"]{visibility:visible}
 button.pose-actor[data-visible="true"]{pointer-events:auto;cursor:pointer;touch-action:manipulation}
 button.pose-actor:focus-visible{outline:1px dashed #ad896d;outline-offset:2px;border-radius:12px}
 .pose-art{position:absolute;inset:0;display:block;background-image:url('assets/scene/residents-v2.webp');background-size:400% 400%;background-position:var(--cell-x) var(--cell-y);background-repeat:no-repeat;pointer-events:none;transform-origin:50% 98%;filter:drop-shadow(0 1px 1px #85502a22)}
-.pose-chair{z-index:1;pointer-events:none}
+.roaming-girl .pose-art{background-image:url('assets/scene/residents-girl-v3.webp');background-size:500% 500%}
+.pose-chair{z-index:1;pointer-events:none;opacity:1!important}
 .pose-chair .pose-shadow{display:none}
 .roaming-girl{z-index:3}
 .roaming-bird{z-index:4}
 .pose-shadow{position:absolute;left:34%;right:34%;bottom:.5%;height:2.2%;border-radius:50%;background:#78513a28;filter:blur(2px);pointer-events:none}
-.roaming-bird .pose-shadow{display:none}
-.roaming-girl .pose-art{animation:pose-breathe 3.3s ease-in-out infinite}
-.roaming-girl[data-state="watch"] .pose-art{animation:pose-watch 4.2s ease-in-out infinite}
-.roaming-girl[data-state="stretch"] .pose-art{animation:pose-stretch 3.6s ease-in-out infinite}
-.roaming-bird .pose-art{transform-origin:50% 82%;animation:pose-bird-breathe 2.6s ease-in-out infinite}
-.roaming-bird[data-state="preen"] .pose-art{animation:pose-preen 2.4s ease-in-out infinite}
+.roaming-bird .pose-shadow,.roaming-girl[data-state="home"] .pose-shadow{display:none}
+.roaming-girl .pose-art{animation:pose-breathe 3.8s ease-in-out infinite}
+.roaming-girl[data-state="watch"] .pose-art{animation:pose-watch 5.2s ease-in-out infinite}
+.roaming-girl[data-state="stretch"] .pose-art{animation:pose-stretch 4.4s ease-in-out infinite}
+.roaming-girl[data-action="doze"] .pose-art{animation:pose-doze 3.1s ease-in-out infinite}
+.roaming-bird .pose-art{transform-origin:50% 82%;animation:pose-bird-breathe 3.1s ease-in-out infinite}
+.roaming-bird[data-state="preen"] .pose-art{animation:pose-preen 2.8s ease-in-out infinite}
 .roaming-bird[data-state="fly"] .pose-art{transform-origin:50% 75%;animation:pose-flight .74s ease-in-out infinite}
-@keyframes pose-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.005,1.013)}}
-@keyframes pose-watch{0%,100%{transform:rotate(0) scaleY(1)}50%{transform:rotate(.5deg) scaleY(1.011)}}
-@keyframes pose-stretch{0%,100%{transform:rotate(0) scaleY(1)}50%{transform:rotate(-.7deg) scaleY(1.018)}}
-@keyframes pose-bird-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.007,1.016)}}
-@keyframes pose-preen{0%,100%{transform:rotate(0) scaleY(1)}50%{transform:rotate(-.8deg) scaleY(1.014)}}
+@keyframes pose-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.003,1.008)}}
+@keyframes pose-watch{0%,100%{transform:rotate(0) scaleY(1)}50%{transform:rotate(.35deg) scaleY(1.009)}}
+@keyframes pose-stretch{0%,100%{transform:rotate(0) scaleY(1)}50%{transform:rotate(-.45deg) scaleY(1.014)}}
+@keyframes pose-doze{0%,100%{transform:rotate(0) scaleY(1)}50%{transform:rotate(.7deg) scaleY(1.007)}}
+@keyframes pose-bird-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.005,1.013)}}
+@keyframes pose-preen{0%,100%{transform:rotate(0) scaleY(1)}50%{transform:rotate(-.65deg) scaleY(1.012)}}
 @keyframes pose-flight{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2.4%) scale(1.007,1.012)}}
-/* Existing home poses keep their original illustration. The amplitude is tiny
-   and the floor contact stays fixed. The original eyelid/peek animation remains. */
-.scene[data-motion="on"] #resident-girl:not([data-away="true"]) > img,.scene[data-motion="on"] #resident-girl:not([data-away="true"]) > .resident-overlay{transform-origin:50% 100%;animation:home-girl-breathe 3.6s ease-in-out infinite}
-.scene[data-motion="on"] #resident-bird:not([data-away="true"]) > img,.scene[data-motion="on"] #resident-bird:not([data-away="true"]) > .resident-overlay{transform-origin:50% 100%;animation:home-bird-breathe 2.8s ease-in-out infinite}
-@keyframes home-girl-breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.004)}}
-@keyframes home-bird-breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.018)}}
+.scene[data-motion="on"] #resident-bird:not([data-away="true"]) > img,.scene[data-motion="on"] #resident-bird:not([data-away="true"]) > .resident-overlay{transform-origin:50% 100%;animation:home-bird-breathe 3.3s ease-in-out infinite}
+@keyframes home-bird-breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.015)}}
 .scene[data-motion="paused"] .pose-art{animation-play-state:paused!important}
-.scene[data-motion="off"] .pose-actor{visibility:hidden!important;pointer-events:none!important}
-.scene[data-motion="off"] .characters .resident{opacity:1!important}.scene[data-motion="off"] .characters .resident > img,.scene[data-motion="off"] .characters .resident > .resident-overlay{animation:none!important}
-@media(prefers-reduced-motion:reduce){.pose-actor{visibility:hidden!important;pointer-events:none!important}.pose-art,.characters .resident,.characters .resident > img,.characters .resident > .resident-overlay{animation:none!important}}
+.scene[data-motion="off"] .pose-art{animation:none!important}
+.scene[data-motion="off"] .roaming-bird{visibility:hidden!important;pointer-events:none!important}
+.scene[data-motion="off"] .characters .resident-bird{opacity:1!important}
+@media(prefers-reduced-motion:reduce){.pose-art,.characters .resident,.characters .resident > img,.characters .resident > .resident-overlay{animation:none!important}.roaming-bird{visibility:hidden!important}}
+.resident-review{position:fixed;bottom:max(8px,env(safe-area-inset-bottom));left:50%;translate:-50% 0;z-index:20;width:max-content;max-width:calc(100vw - 18px);padding:8px 10px;background:#fff8edee;border:1px solid #c3a88c;border-radius:14px;box-shadow:0 3px 15px #55403225;color:#6c5242;font:13px/1.4 system-ui,sans-serif;text-align:center}
+.resident-review div{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;margin-bottom:4px}.resident-review b{font-weight:600;margin-right:4px}.resident-review button{background:#fffdf7;color:#6c5242;border:1px solid #d7c0aa;border-radius:8px;padding:6px 8px;cursor:pointer;font:inherit}.resident-review button:hover,.resident-review button:focus-visible{background:#f4e2ca}

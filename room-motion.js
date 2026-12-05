@@ -14,8 +14,8 @@ export function mountRoomMotion(scene) {
   try { saved=readMotionPreference(localStorage); } catch {}
   preference.value=saved;
   const residents=[
-    {el:document.querySelector('#resident-girl'),idle:['blink','blink','read'],active:'read',reply:'女孩翻了一页书。',min:1800,max:3600},
-    {el:document.querySelector('#resident-bird'),idle:['peek','peek','flutter'],active:'flutter',reply:'玄凤歪头，轻轻扑翅。',min:1700,max:3300}
+    {el:document.querySelector('#resident-girl'),idle:['blink','blink','read'],active:'read',reply:'女孩翻了一页书。',min:6500,max:12500},
+    {el:document.querySelector('#resident-bird'),idle:['peek','peek','flutter'],active:'flutter',reply:'玄凤歪头，轻轻扑翅。',min:6800,max:13500}
   ];
   const duration={blink:360,read:1750,peek:1760,flutter:1760};
   function cancel(r){

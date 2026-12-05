@@ -17,8 +17,9 @@ try{
     await page.waitForFunction(()=>document.querySelector('#scene').dataset.motion==='on');
     await page.waitForFunction(()=>[...document.querySelectorAll('.scene img')].filter(i=>i.src).every(i=>i.complete&&i.naturalWidth>0));
     await page.screenshot({path:out+'/'+name+'-idle.png'});
-    await page.locator('#resident-girl').click({position:{x:35,y:45}});
-    await page.waitForFunction(()=>document.querySelector('#resident-girl').dataset.action==='read');
+    await page.waitForFunction(()=>document.querySelector('#scene').dataset.residentArt==='ready');
+    await page.locator('.roaming-girl').click({position:{x:35,y:45}});
+    await page.waitForFunction(()=>document.querySelector('.roaming-girl').dataset.action==='page');
     await page.waitForTimeout(360);await page.screenshot({path:out+'/'+name+'-girl.png'});
     await page.waitForTimeout(1500);
     await page.locator('#resident-bird').click({position:{x:20,y:9}});
