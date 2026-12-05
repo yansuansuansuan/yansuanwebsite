@@ -50,15 +50,23 @@ export function girlFrame(a,blink){
   if(a.manual&&clips[a.manual.action]){clip=a.manual.action;offset=a.manualAge;}
   else if(a.phase==='hold'){for(const [start,n] of schedule){if(t>=start&&t<start+clips[n].ms){clip=n;offset=t-start;break;}}}
   if(clip){frame=at(clips[clip].frames,offset);action=clip;}
- }else if(state==='stand'){
-  action='look-around';const cycle=age%6800;frame=cycle>1900&&cycle<3900?'stand-move':'stand';
- }else if(state==='watch'){
-  action='watch-window';const cycle=age%7500;frame=cycle>2700&&cycle<5200?'watch-move':'watch';
+ }else if(state==='stand'||state==='watch'){
+  // Separate quiet holds from deliberate gestures. No rapid swapping between near-identical poses.
+  const cycle=t%18600,standing=state==='stand';
+  frame=standing?'stand':'watch';action=standing?'standing-idle':'window-idle';
+  if(a.phase==='hold'){
+   if(cycle>=1700&&cycle<4500){frame=standing?'stand-move':'watch-move';action='shift-weight';}
+   else if(cycle>=6500&&cycle<9300){frame=standing?'watch':'stand';action='glance';}
+   else if(cycle>=12500&&cycle<15000){frame=standing?'stand-move':'watch-move';action='nod';}
+  }
  }else{
   action='stretch';frame=at([[0,'stretch'],[1900,'stretch-wide'],[5000,'stretch'],[7600,'stretch-wide']],age);
  }
- if(blink&&GIRL_CELLS[frame+'-blink'])frame+='-blink';
- return {frame,action};
+ // Standing blinks composite only the eye area over the unchanged pose.
+ const standing=state==='stand'||state==='watch';
+ const eyeFrame=standing&&blink&&GIRL_CELLS[frame+'-blink']?frame+'-blink':null;
+ if(!standing&&blink&&GIRL_CELLS[frame+'-blink'])frame+='-blink';
+ return {frame,action,eyeFrame};
 }
 export function viewActor(a,kind='bird'){
  const p=a.plan[a.index];
@@ -81,7 +89,9 @@ function sprite(scene,cls,interactive=false){
  const el=document.createElement(interactive?'button':'div');if(interactive){el.type='button';el.setAttribute('aria-label',cls.includes('girl')?'和房间里的女孩互动':'逗逗玄凤鹦鹉');}
  else el.setAttribute('aria-hidden','true');
  el.className='pose-actor '+cls;const shadow=document.createElement('span');shadow.className='pose-shadow';shadow.setAttribute('aria-hidden','true');
- const art=document.createElement('span');art.className='pose-art';art.setAttribute('aria-hidden','true');el.append(shadow,art);scene.append(el);return {el,art};
+ const art=document.createElement('span');art.className='pose-art';art.setAttribute('aria-hidden','true');const eyes=cls==='roaming-girl'?document.createElement('span'):null;
+ if(eyes){eyes.className='pose-eyelids';eyes.setAttribute('aria-hidden','true');art.append(eyes);}
+ el.append(shadow,art);scene.append(el);return {el,art,eyes};
 }
 function setFrame(art,frame,kind='bird'){
  const cells=kind==='girl'?GIRL_CELLS:CELLS,cell=cells[frame],n=kind==='girl'?4:3;if(!cell||art.dataset.frame===frame)return;
@@ -93,6 +103,11 @@ function paintSprite(sprite,v,kind){
  el.style.opacity=visible?v.alpha:0;el.tabIndex=visible&&v.alpha>.7?0:-1;
  if(visible){
   el.style.setProperty('--x',v.x.toFixed(3)+'%');el.style.setProperty('--y',v.y.toFixed(3)+'%');el.style.setProperty('--w',v.w+'%');setFrame(art,v.frame,kind);
+  if(sprite.eyes){
+   const eyes=sprite.eyes;
+   if(v.eyeFrame){setFrame(eyes,v.eyeFrame,'girl');eyes.dataset.facing=v.frame.startsWith('watch')?'left':'right';}
+   eyes.dataset.visible=String(!!v.eyeFrame);
+  }
  }
 }
 function reviewPanel(onGirl,onBird,onAuto){
