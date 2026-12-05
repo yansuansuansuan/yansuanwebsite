@@ -1,13 +1,17 @@
 name: Room animation checks
 on:
   push:
-    branches: [codex/journal-v0.1]
+    branches: [codex/journal-v0.1, codex/resident-life-review]
     paths:
       - 'room-motion.js'
+      - 'resident-life.js'
+      - 'resident-art.js'
+      - 'resident-life.css'
       - 'style.css'
       - 'index.html'
       - 'app.js'
       - 'tests/room-motion*'
+      - 'tests/resident-life*'
       - '.github/workflows/room-motion-check.yml'
   workflow_dispatch:
 permissions:
@@ -31,6 +35,9 @@ jobs:
       - name: Test actual room in Chromium
         if: always()
         run: node tests/room-motion.browser.mjs
+      - name: Observe autonomous movement and record poses
+        if: always()
+        run: node tests/resident-life.browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

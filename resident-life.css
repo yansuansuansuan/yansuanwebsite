@@ -1,0 +1,69 @@
+/* The original seated reader is unchanged. These poses only appear during
+   autonomous outings. Their floor anchor moves independently of limbs. */
+.resident-seat {position:absolute;left:19.4%;top:37.4%;width:22.1%;aspect-ratio:648/846;z-index:2;pointer-events:none;visibility:hidden}
+.resident-seat svg,.roaming-resident svg{display:block;width:100%;height:auto;overflow:visible}
+.resident-seat[data-visible="true"]{visibility:visible}
+.characters .resident[data-away="true"]{visibility:hidden;pointer-events:none}
+.roaming-resident{position:absolute;left:var(--x);top:var(--y);width:var(--w);transform:translate(-50%,-100%);z-index:3;pointer-events:none;visibility:hidden;line-height:0}
+.roaming-resident[data-visible="true"]{visibility:visible}
+.roaming-girl{aspect-ratio:280/440}
+.roaming-bird{aspect-ratio:280/242;z-index:4}
+.roaming-shadow{position:absolute;left:21%;right:21%;bottom:-1%;height:4%;background:#73563c38;filter:blur(2px);border-radius:50%;transform:scaleX(var(--shadow,1));opacity:.6}
+.roaming-bird[data-state="fly"] .roaming-shadow{opacity:0}
+.roaming-resident svg{transform:scaleX(var(--facing,1))}
+.living-girl-figure{transform-box:view-box;transform-origin:140px 433px}
+.living-leg,.living-arm,.living-girl-head,.living-hair,.living-bird-wing,.living-bird-head,.living-bird-tail,.living-bird-foot,.living-bird-figure{transform-box:view-box}
+.living-leg-left{transform-origin:123px 303px}.living-leg-right{transform-origin:161px 303px}
+.living-arm-left{transform-origin:93px 212px}.living-arm-right{transform-origin:187px 212px}
+.living-girl-head{transform-origin:140px 176px}.living-hair{transform-origin:140px 170px}
+.roaming-girl[data-state="walk"] .living-leg-left,.roaming-girl[data-state="walk"] .living-leg-right{animation:life-step .64s ease-in-out infinite alternate}
+.roaming-girl[data-state="walk"] .living-leg-right{animation-direction:alternate-reverse}
+.roaming-girl[data-state="walk"] .living-arm-left,.roaming-girl[data-state="walk"] .living-arm-right{animation:life-arm .64s ease-in-out infinite alternate}
+.roaming-girl[data-state="walk"] .living-arm-left{animation-direction:alternate-reverse}
+.roaming-girl[data-state="walk"] .living-girl-figure{animation:life-bob .64s ease-in-out infinite}
+.roaming-girl[data-state="walk"] .living-hair{animation:life-hair .64s ease-in-out infinite alternate}
+.roaming-girl[data-state="rise"] .living-girl-figure{animation:life-rise .75s cubic-bezier(.2,.6,.3,1) both}
+.roaming-girl[data-state="sit"] .living-girl-figure{animation:life-rise .75s ease-in reverse both}
+.roaming-girl[data-state="watch"] .living-girl-head{animation:life-look 3s ease-in-out infinite alternate}
+.roaming-girl[data-state="watch"] .living-girl-figure{animation:life-breathe 3.4s ease-in-out infinite}
+.roaming-girl[data-state="stretch"] .living-arm-left{animation:life-stretch-left 2.8s ease-in-out both}
+.roaming-girl[data-state="stretch"] .living-arm-right{animation:life-stretch-right 2.8s ease-in-out both}
+.roaming-girl[data-state="stretch"] .living-girl-head{animation:life-look 2.8s ease-in-out both}
+@keyframes life-step{from{transform:rotate(-14deg) translateY(-3px)}to{transform:rotate(13deg)}}
+@keyframes life-arm{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+@keyframes life-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes life-hair{from{transform:rotate(-1.8deg)}to{transform:rotate(1.8deg)}}
+@keyframes life-rise{from{transform:scaleY(.72) scaleX(1.035) translateY(0)}to{transform:scale(1)}}
+@keyframes life-look{0%,100%{transform:rotate(0)}45%{transform:rotate(-4deg)}70%{transform:rotate(3deg)}}
+@keyframes life-breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.012)}}
+@keyframes life-stretch-left{0%,100%{transform:rotate(0)}30%,70%{transform:rotate(145deg)}}
+@keyframes life-stretch-right{0%,100%{transform:rotate(0)}30%,70%{transform:rotate(-145deg)}}
+.living-bird-wing{transform-origin:139px 138px}
+.living-bird-tail{transform-origin:170px 166px}
+.living-bird-head{transform-origin:112px 137px}
+.living-bird-figure{transform-origin:140px 232px}
+.living-foot-left{transform-origin:104px 204px}.living-foot-right{transform-origin:148px 204px}
+.living-wing-back{opacity:0}
+.roaming-bird[data-state="fly"] .living-wing-back{opacity:1;animation:life-flap-back .29s ease-in-out infinite alternate}
+.roaming-bird[data-state="fly"] .living-wing-front{animation:life-flap-front .29s ease-in-out infinite alternate}
+.roaming-bird[data-state="fly"] .living-bird-foot{transform:translateY(-14px) rotate(-20deg)}
+.roaming-bird[data-state="fly"] .living-bird-tail{animation:life-tail .58s ease-in-out infinite alternate}
+.roaming-bird[data-state="fly"] .living-bird-figure{animation:life-flight .58s ease-in-out infinite}
+.roaming-bird[data-state="perch"] .living-bird-head{animation:life-bird-look 2.6s ease-in-out infinite alternate}
+.roaming-bird[data-state="perch"] .living-bird-figure{animation:life-breathe 2.7s ease-in-out infinite}
+.roaming-bird[data-state="preen"] .living-bird-head{animation:life-preen 1.3s ease-in-out infinite}
+.roaming-bird[data-state="hop"] .living-bird-figure{animation:life-hop .52s ease-in-out infinite}
+.roaming-bird[data-state="hop"] .living-foot-left{animation:life-toe .52s ease-in-out infinite}
+.roaming-bird[data-state="hop"] .living-foot-right{animation:life-toe .52s ease-in-out infinite reverse}
+@keyframes life-flap-front{from{transform:rotate(-55deg) scaleY(1.03)}to{transform:rotate(36deg) scaleY(.83)}}
+@keyframes life-flap-back{from{transform:rotate(-27deg)}to{transform:rotate(58deg) scaleY(.85)}}
+@keyframes life-tail{from{transform:rotate(-5deg)}to{transform:rotate(4deg)}}
+@keyframes life-flight{0%,100%{transform:translateY(-1px) rotate(-2deg)}50%{transform:translateY(-7px) rotate(1deg)}}
+@keyframes life-bird-look{from{transform:rotate(-5deg)}to{transform:rotate(9deg)}}
+@keyframes life-preen{0%,100%{transform:rotate(0)}40%,70%{transform:rotate(-22deg) translate(7px,6px)}}
+@keyframes life-hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-13px)}}
+@keyframes life-toe{0%,100%{transform:rotate(0)}50%{transform:rotate(-16deg)}}
+.scene[data-motion="paused"] .roaming-resident *{animation-play-state:paused!important}
+.scene[data-motion="off"] .roaming-resident,.scene[data-motion="off"] .resident-seat{visibility:hidden!important}
+.scene[data-motion="off"] .characters .resident[data-away="true"]{visibility:visible}
+@media(prefers-reduced-motion:reduce){.roaming-resident,.resident-seat{visibility:hidden!important}.characters .resident[data-away="true"]{visibility:visible}.roaming-resident *{animation:none!important}}
