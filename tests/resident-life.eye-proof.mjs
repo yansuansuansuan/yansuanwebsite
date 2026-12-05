@@ -23,8 +23,8 @@ try{
    let inkPixels=0,skinPixels=0;
    for(let i=0;i<ink.length;i+=4){if(ink[i+3]<12)continue;inkPixels++;if(ink[i]>170&&ink[i+1]>125&&ink[i+2]>100)skinPixels++;}
    result.push({name,changed,openError,bodyError,inkPixels,skinPixels});
-   const column=document.createElement('div');column.textContent=name+' · 原画 / 无眼脸底 / 闭眼 / 纯眼线';
-   for(const src of [orig,l.base,closed,l.closed]){const crop=document.createElement('canvas');crop.width=280;crop.height=220;crop.getContext('2d').drawImage(src,85,75,210,165,0,0,280,220);crop.style.cssText='display:block;width:100%;max-width:280px;border-bottom:1px solid #cfbda9';column.append(crop);}board.append(column);
+   const column=document.createElement('div');column.dataset.pose=name;column.textContent=name+' · 原画 / 无眼脸底 / 闭眼 / 纯眼线';
+   for(const src of [orig,l.base,closed,l.closed]){const crop=document.createElement('canvas');crop.width=280;crop.height=220;crop.getContext('2d').drawImage(src,85,['read','turn','settle','scratch','scratch-move'].includes(name)?110:75,210,165,0,0,280,220);crop.style.cssText='display:block;width:100%;max-width:280px;border-bottom:1px solid #cfbda9';column.append(crop);}board.append(column);
   }
   const frames=buildResidentFrames(atlas,GIRL_CELLS);
   for(const key of [...Object.keys(EYE_LAYOUT),'walk-rest',...Array.from({length:8},(_,i)=>'walk-right-'+i),...Array.from({length:8},(_,i)=>'walk-left-'+i)]){
@@ -32,10 +32,11 @@ try{
    if(frames[key].base!==frames[key+suffix].base)throw Error('Body changed when blinking: '+key);
    if(frames[key].eyes===frames[key+suffix].eyes)throw Error('Eye did not change: '+key);
   }
-  document.body.append(board);return result;
+  board.id='eye-layer-proof-board';for(const col of board.children)if(['read','turn','settle','scratch','scratch-move'].includes(col.dataset.pose))col.hidden=true;document.body.append(board);return result;
  });
  console.log('eye layer pixel checks',JSON.stringify(metrics));
- await proof.screenshot({path:out+'/v40-eye-layer-proof.png'});await proof.evaluate(async()=>{
+ await proof.screenshot({path:out+'/v40-eye-layer-proof.png'});await proof.evaluate(()=>{for(const col of document.querySelector('#eye-layer-proof-board').children)col.hidden=!col.hidden;});
+ await proof.screenshot({path:out+'/v40-seated-eye-proof.png'});await proof.evaluate(async()=>{
  const {GIRL_CELLS}=await import('./resident-life.js?v=4.0'),{buildResidentFrames}=await import('./resident-frame-art.js?v=4.0');
  const atlas=new Image();atlas.src='assets/scene/residents-girl-v3.webp';await atlas.decode();
  const frames=buildResidentFrames(atlas,GIRL_CELLS);
@@ -43,7 +44,10 @@ try{
  const board=document.createElement('div');board.style.cssText='position:fixed;inset:0;background:#f8eddf;display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:10px;align-content:start;overflow:auto;color:#563e32;font:14px sans-serif';
  const add=(name,canvas)=>{const col=document.createElement('div');col.textContent=name;const crop=document.createElement('canvas');crop.width=280;crop.height=220;const g=crop.getContext('2d');const y=name.startsWith('walk')?75:110;g.drawImage(canvas,85,y,210,165,0,0,280,220);crop.style.width='100%';col.append(crop);board.append(col);};
  for(const name of ['read-blink','turn-blink','settle-blink','scratch-blink','scratch-move-blink','yawn','yawn-move','doze','doze-move','stretch-wide']){
-  const canvas=document.createElement('canvas');canvas.width=384;canvas.height=576;const [x,y]=GIRL_CELLS[name];canvas.getContext('2d').drawImage(atlas,x*384,y*576,384,576,0,0,384,576);add(name,canvas);
+  const canvas=document.createElement('canvas');canvas.width=384;canvas.height=576;const g=canvas.getContext('2d');
+  if(frames[name]&&typeof frames[name]==='object'){
+   for(const url of [frames[name].base,frames[name].eyes]){const img=new Image();img.src=url;await img.decode();g.drawImage(img,0,0);}
+  }else{const [x,y]=GIRL_CELLS[name];g.drawImage(atlas,x*384,y*576,384,576,0,0,384,576);}add(name,canvas);
  }
  for(const name of ['walk-rest-blink','walk-right-0-blink','walk-right-4-blink','walk-left-0-blink','walk-left-4-blink']){
   const canvas=document.createElement('canvas');canvas.width=384;canvas.height=576;const g=canvas.getContext('2d');

@@ -89,8 +89,8 @@ try{
    let inkPixels=0,skinPixels=0;
    for(let i=0;i<ink.length;i+=4){if(ink[i+3]<12)continue;inkPixels++;if(ink[i]>170&&ink[i+1]>125&&ink[i+2]>100)skinPixels++;}
    result.push({name,changed,openError,bodyError,inkPixels,skinPixels});
-   const column=document.createElement('div');column.textContent=name+' · 原画 / 无眼脸底 / 闭眼 / 纯眼线';
-   for(const src of [orig,l.base,closed,l.closed]){const crop=document.createElement('canvas');crop.width=280;crop.height=220;crop.getContext('2d').drawImage(src,85,75,210,165,0,0,280,220);crop.style.cssText='display:block;width:100%;max-width:280px;border-bottom:1px solid #cfbda9';column.append(crop);}board.append(column);
+   const column=document.createElement('div');column.dataset.pose=name;column.textContent=name+' · 原画 / 无眼脸底 / 闭眼 / 纯眼线';
+   for(const src of [orig,l.base,closed,l.closed]){const crop=document.createElement('canvas');crop.width=280;crop.height=220;crop.getContext('2d').drawImage(src,85,['read','turn','settle','scratch','scratch-move'].includes(name)?110:75,210,165,0,0,280,220);crop.style.cssText='display:block;width:100%;max-width:280px;border-bottom:1px solid #cfbda9';column.append(crop);}board.append(column);
   }
   const frames=buildResidentFrames(atlas,GIRL_CELLS);
   for(const key of [...Object.keys(EYE_LAYOUT),'walk-rest',...Array.from({length:8},(_,i)=>'walk-right-'+i),...Array.from({length:8},(_,i)=>'walk-left-'+i)]){
@@ -98,10 +98,11 @@ try{
    if(frames[key].base!==frames[key+suffix].base)throw Error('Body changed when blinking: '+key);
    if(frames[key].eyes===frames[key+suffix].eyes)throw Error('Eye did not change: '+key);
   }
-  document.body.append(board);return result;
+  board.id='eye-layer-proof-board';for(const col of board.children)if(['read','turn','settle','scratch','scratch-move'].includes(col.dataset.pose))col.hidden=true;document.body.append(board);return result;
  });
  console.log('eye layer pixel checks',JSON.stringify(metrics));
- await proof.screenshot({path:out+'/v40-eye-layer-proof.png'});await proof.close();
+ await proof.screenshot({path:out+'/v40-eye-layer-proof.png'});await proof.evaluate(()=>{for(const col of document.querySelector('#eye-layer-proof-board').children)col.hidden=!col.hidden;});
+ await proof.screenshot({path:out+'/v40-seated-eye-proof.png'});await proof.close();
  for(const m of metrics){assert(m.changed>100);assert(m.openError<=2);assert(m.bodyError<=2);assert(m.inkPixels>20&&m.inkPixels<450);assert.equal(m.skinPixels,0);}
  const auto=await browser.newPage({viewport:{width:1280,height:800},reducedMotion:'no-preference'});
  await auto.addInitScript(()=>{const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=cb=>raf(t=>cb(t*10));});
