@@ -1,4 +1,4 @@
-import { buildResidentFrames } from './resident-frame-art.js?v=3.9';
+import { buildResidentFrames } from './resident-frame-art.js?v=4.0';
 // Independently painted transparent poses. Furniture is always a separate, fixed layer.
 const GIRL='assets/scene/residents-girl-v3.webp', BIRD='assets/scene/residents-v2.webp';
 export const GIRL_CELLS=Object.fromEntries(['read','turn','settle','scratch','yawn','doze','read-blink','turn-blink','settle-blink','scratch-blink','scratch-move','scratch-move-blink','yawn-move','doze-move','stand','stand-blink','stand-move','stand-move-blink','watch','watch-blink','watch-move','watch-move-blink','stretch','stretch-blink','stretch-wide'].map((n,i)=>[n,[i%5,Math.floor(i/5)]]));

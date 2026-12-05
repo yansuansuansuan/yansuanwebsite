@@ -29,7 +29,7 @@ try{
    assert((await art.evaluate(e=>e.style.backgroundImage)).startsWith('url("data:image/png'));
    assert.equal(await art.getAttribute('data-eye-layers'),'separate');
    assert.equal(await art.evaluate(e=>e.style.backgroundImage.split('"),').length),2);
-   await page.screenshot({path:out+'/'+name+'-v39-'+action+'-blink.png'});
+   await page.screenshot({path:out+'/'+name+'-v40-'+action+'-blink.png'});
    const x=await girl.evaluate(e=>e.style.getPropertyValue('--x'));
    await page.waitForFunction(()=>document.querySelector('.roaming-girl').dataset.action==='glance',null,{timeout:10000});
    assert.equal(await girl.evaluate(e=>e.style.getPropertyValue('--x')),x);
@@ -72,7 +72,7 @@ try{
  const proof=await browser.newPage({viewport:{width:1550,height:1120},reducedMotion:'reduce'});
  await proof.goto('http://127.0.0.1:8766/?resident-review=1',{waitUntil:'networkidle'});
  const metrics=await proof.evaluate(async()=>{
-  const {EYE_LAYOUT,buildEyeLayers,buildResidentFrames}=await import('./resident-frame-art.js?v=3.9'),{GIRL_CELLS}=await import('./resident-life.js?v=3.9');
+  const {EYE_LAYOUT,buildEyeLayers,buildResidentFrames}=await import('./resident-frame-art.js?v=4.0'),{GIRL_CELLS}=await import('./resident-life.js?v=4.0');
   const atlas=new Image();atlas.src='assets/scene/residents-girl-v3.webp';await atlas.decode();
   const board=document.createElement('div');board.style.cssText='position:fixed;inset:0;z-index:1000;background:#faf0e4;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:10px;overflow:auto;color:#573e32;font:16px sans-serif';
   const result=[];
@@ -102,7 +102,7 @@ try{
  });
  for(const m of metrics){assert(m.changed>100);assert(m.openError<=2);assert(m.bodyError<=2);assert(m.inkPixels>20&&m.inkPixels<450);assert.equal(m.skinPixels,0);}
  console.log('eye layer pixel checks',JSON.stringify(metrics));
- await proof.screenshot({path:out+'/v39-eye-layer-proof.png'});await proof.close();
+ await proof.screenshot({path:out+'/v40-eye-layer-proof.png'});await proof.close();
  const auto=await browser.newPage({viewport:{width:1280,height:800},reducedMotion:'no-preference'});
  await auto.addInitScript(()=>{const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=cb=>raf(t=>cb(t*10));});
  await auto.goto('http://127.0.0.1:8766/?date=2026-12-04',{waitUntil:'networkidle'});

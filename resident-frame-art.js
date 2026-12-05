@@ -86,6 +86,61 @@ function lashStroke(c,lashes){
  // Thin outer lash with a natural tapered end; no skin or opaque eye patch.
  c.beginPath();c.moveTo(x1-2,y1+1);c.quadraticCurveTo(x1+.2,y1-1,x1+1.5,y1-3.2);c.strokeStyle='#76554a';c.lineWidth=.85;c.lineCap='round';c.stroke();
 }
+// Seam smoothing is applied to the actual clean face, never to the eye
+// artwork. Use skin-weighted convolution so hair, nose and mouth stay sharp.
+// The broader smooth falloff carries cheek blush across the old eye boundary.
+function blendSkinSeams(im,src,maskUnion,openPixels){
+ const pad=34,reach=16,sigma=5.5,radius=17;
+ let x0=W,y0=H,x1=0,y1=0;
+ for(let j=0;j<W*H;j++)if(maskUnion[j]){
+  const x=j%W,y=Math.floor(j/W);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
+ }
+ x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(W-1,x1+pad);y1=Math.min(H-1,y1+pad);
+ const w=x1-x0+1,h=y1-y0+1,n=w*h;
+ const dist=new Float32Array(n),a=new Float32Array(n*4),tmp=new Float32Array(n*4),out=new Float32Array(n*4);
+ const weights=new Float32Array(n);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const j=y*w+x,i=((y+y0)*W+x+x0)*4,k=j*4;
+  dist[j]=maskUnion[i/4]?0:1e4;
+  const [r,g,b,alpha]=im.data.subarray(i,i+4);
+  const skin=alpha>=248?clamp((r-200)/30,0,1)*clamp((g-142)/35,0,1)*clamp((b-113)/32,0,1)*clamp((105-(r-b))/25,0,1):0;
+  weights[j]=skin;
+  a[k]=r*skin;a[k+1]=g*skin;a[k+2]=b*skin;a[k+3]=skin;
+ }
+ // Chamfer transform gives a continuous feather distance from the union of
+ // the original eye masks. Never smooth any distant face/body feature.
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const j=y*w+x;
+  if(x)dist[j]=Math.min(dist[j],dist[j-1]+1);
+  if(y){dist[j]=Math.min(dist[j],dist[j-w]+1);if(x)dist[j]=Math.min(dist[j],dist[j-w-1]+1.414);if(x<w-1)dist[j]=Math.min(dist[j],dist[j-w+1]+1.414);}
+ }
+ for(let y=h-1;y>=0;y--)for(let x=w-1;x>=0;x--){
+  const j=y*w+x;
+  if(x<w-1)dist[j]=Math.min(dist[j],dist[j+1]+1);
+  if(y<h-1){dist[j]=Math.min(dist[j],dist[j+w]+1);if(x)dist[j]=Math.min(dist[j],dist[j+w-1]+1.414);if(x<w-1)dist[j]=Math.min(dist[j],dist[j+w+1]+1.414);}
+ }
+ const kernel=Array.from({length:radius*2+1},(_,i)=>Math.exp(-((i-radius)**2)/(2*sigma*sigma)));
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const j=(y*w+x)*4;
+  for(let d=-radius;d<=radius;d++){const k=(y*w+clamp(x+d,0,w-1))*4,s=kernel[d+radius];for(let c=0;c<4;c++)tmp[j+c]+=a[k+c]*s;}
+ }
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const j=(y*w+x)*4;
+  for(let d=-radius;d<=radius;d++){const k=(clamp(y+d,0,h-1)*w+x)*4,s=kernel[d+radius];for(let c=0;c<4;c++)out[j+c]+=tmp[k+c]*s;}
+ }
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const j=y*w+x,i=((y+y0)*W+x+x0)*4,k=j*4;
+  if(dist[j]>=reach||weights[j]===0||out[k+3]<.001)continue;
+  const t=clamp(1-dist[j]/reach,0,1),blend=t*t*(3-2*t)*weights[j];
+  if(blend<.003)continue;
+  const grain=(((x*17+y*29)%13)-6)*.12;
+  for(let c=0;c<3;c++)im.data[i+c]=Math.round(im.data[i+c]*(1-blend)+(out[k+c]/out[k+3]+grain)*blend);
+  // The original open texture restores every touched pixel exactly.
+  for(let c=0;c<4;c++)openPixels.data[i+c]=src[i+c];
+  maskUnion[i/4]=1;
+ }
+}
+
 export function buildEyeLayers(openSource,layout){
  const base=canvas(),b=base.getContext('2d',{willReadFrequently:true});b.drawImage(openSource,0,0);
  const im=b.getImageData(0,0,W,H),src=new Uint8ClampedArray(im.data);
@@ -114,6 +169,7 @@ export function buildEyeLayers(openSource,layout){
   }
   lashStroke(c,lashes);
  }
+ blendSkinSeams(im,src,maskUnion,openPixels);
  b.putImageData(im,0,0);o.putImageData(openPixels,0,0);
  return {base,opened,closed,mask:maskUnion};
 }
