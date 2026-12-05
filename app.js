@@ -1,5 +1,5 @@
 import { defaultScene, roomSourceDate, scenery, validateRoomIndex, validateRoomSnapshot } from './data.js?v=0.9';
-import { mountResidentLife } from './resident-life.js?v=1.2';
+import { mountResidentLife } from './resident-life.js?v=1.3';
 import { mountRoomMotion } from './room-motion.js?v=1.0.0';
 import { mountMusic } from './music.js?v=0.9.5';
 import { mountJournal } from './journal/reader.js?v=0.9.9';

@@ -1,4 +1,4 @@
-import {chairArt,girlArt,birdArt} from './resident-art.js?v=1.2';
+import {chairArt,girlArt,birdArt} from './resident-art.js?v=1.3';
 // Foot coordinates use the room's 16:9 logical canvas. Routes stay between the
 // chair and the window ledge; existing foreground buttons keep their own layers.
 export const girlHome={x:31,y:87.5,w:19.4};

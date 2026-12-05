@@ -3,7 +3,7 @@
 .resident-seat {position:absolute;left:19.4%;top:37.4%;width:22.1%;aspect-ratio:648/846;z-index:2;pointer-events:none;visibility:hidden}
 .resident-seat svg,.roaming-resident svg{display:block;width:100%;height:auto;overflow:visible}
 .resident-seat[data-visible="true"]{visibility:visible}
-.characters .resident[data-away="true"]{visibility:hidden;pointer-events:none}
+.characters .resident[data-away="true"]{display:none;visibility:hidden;pointer-events:none}
 .roaming-resident{position:absolute;left:var(--x);top:var(--y);width:var(--w);transform:translate(-50%,-100%);z-index:3;pointer-events:none;visibility:hidden;line-height:0}
 .roaming-resident[data-visible="true"]{visibility:visible}
 .roaming-girl{aspect-ratio:280/440}
@@ -65,5 +65,5 @@
 @keyframes life-toe{0%,100%{transform:rotate(0)}50%{transform:rotate(-16deg)}}
 .scene[data-motion="paused"] .roaming-resident *{animation-play-state:paused!important}
 .scene[data-motion="off"] .roaming-resident,.scene[data-motion="off"] .resident-seat{visibility:hidden!important}
-.scene[data-motion="off"] .characters .resident[data-away="true"]{visibility:visible}
-@media(prefers-reduced-motion:reduce){.roaming-resident,.resident-seat{visibility:hidden!important}.characters .resident[data-away="true"]{visibility:visible}.roaming-resident *{animation:none!important}}
+.scene[data-motion="off"] .characters .resident[data-away="true"]{display:block;visibility:visible}
+@media(prefers-reduced-motion:reduce){.roaming-resident,.resident-seat{visibility:hidden!important}.characters .resident[data-away="true"]{display:block;visibility:visible}.roaming-resident *{animation:none!important}}
