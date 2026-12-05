@@ -58,6 +58,7 @@ export function girlFrame(a,blink){
    if(cycle>=1700&&cycle<4500){frame=standing?'stand-move':'watch-move';action='shift-weight';}
    else if(cycle>=6500&&cycle<9300){frame=standing?'watch':'stand';action='glance';}
    else if(cycle>=12500&&cycle<15000){frame=standing?'stand-move':'watch-move';action='nod';}
+   else if(cycle>=15000){const q=(cycle-15000)/3600;frame=(q<.5)===standing?'stand':'watch';action='walk';}
   }
  }else{
   action='stretch';frame=at([[0,'stretch'],[1900,'stretch-wide'],[5000,'stretch'],[7600,'stretch-wide']],age);
@@ -75,7 +76,9 @@ export function viewActor(a,kind='bird'){
  const x=p.toX===undefined?p.x:lerp(p.x,p.toX,t),y=p.toY===undefined?p.y:lerp(p.y,p.toY,t)-Math.sin(t*Math.PI)*6;
  const blink=a.forceBlink>0||((a.age+480)%4300>=4020&&(a.age+480)%4300<4230);
  if(kind==='girl'){
-  const g=girlFrame(a,blink);return {...(p.state==='home'?SEAT:{x,y,w:p.w}),state:p.state,alpha,phase:a.phase,blink,...g};
+  const g=girlFrame(a,blink);
+  const q=(a.elapsed%18600-15000)/3600,dx=g.action==='walk'?(p.state==='stand'?1:-1)*3.8*(1-Math.abs(2*q-1)):0;
+  return {...(p.state==='home'?SEAT:{x:x+dx,y,w:p.w}),state:p.state,alpha,phase:a.phase,blink,...g};
  }
  let base=p.state,action=p.state;
  if(base==='fly'&&Math.floor(a.age/185)%2===1)base='fly-flex';
@@ -89,14 +92,68 @@ function sprite(scene,cls,interactive=false){
  const el=document.createElement(interactive?'button':'div');if(interactive){el.type='button';el.setAttribute('aria-label',cls.includes('girl')?'和房间里的女孩互动':'逗逗玄凤鹦鹉');}
  else el.setAttribute('aria-hidden','true');
  el.className='pose-actor '+cls;const shadow=document.createElement('span');shadow.className='pose-shadow';shadow.setAttribute('aria-hidden','true');
- const art=document.createElement('span');art.className='pose-art';art.setAttribute('aria-hidden','true');const eyes=cls==='roaming-girl'?document.createElement('span'):null;
- if(eyes){eyes.className='pose-eyelids';eyes.setAttribute('aria-hidden','true');art.append(eyes);}
- el.append(shadow,art);scene.append(el);return {el,art,eyes};
+ const art=document.createElement('span');art.className='pose-art';art.setAttribute('aria-hidden','true');const eyes=cls==='roaming-girl'?document.createElement('canvas'):null;
+ if(eyes){
+  eyes.className='pose-eyelids';eyes.setAttribute('aria-hidden','true');eyes.width=384;eyes.height=576;
+  for(const cls of ['step-leg step-leg-a','step-leg step-leg-b','step-torso']){const layer=document.createElement('span');layer.className=cls;art.append(layer);}
+  art.append(eyes);
+ }
+ el.append(shadow,art);scene.append(el);return {el,art,eyes,blinkPatches:null};
 }
 function setFrame(art,frame,kind='bird'){
  const cells=kind==='girl'?GIRL_CELLS:CELLS,cell=cells[frame],n=kind==='girl'?4:3;if(!cell||art.dataset.frame===frame)return;
  art.dataset.frame=frame;art.style.setProperty('--cell-x',(cell[0]*100/n)+'%');art.style.setProperty('--cell-y',(cell[1]*100/n)+'%');
 }
+
+// Local eye measurements on the four original 384×576 standing cells.
+// Each patch replaces the entire iris/pupil before drawing a clean closed lid.
+// No pixels from the old, smudged closed-eye sprites are used.
+export const STANDING_EYES={
+ 'stand':[[199,176,25,21],[252,169,17,20]],
+ 'stand-move':[[203,174,25,21],[253,168,17,20]],
+ 'watch':[[156,177,13,18],[194,186,22,21]],
+ 'watch-move':[[155,178,13,18],[193,187,22,21]]
+};
+function skinColor(data,x,y){
+ const values=[[],[],[]];
+ for(let dy=19;dy<=32;dy+=2)for(let dx=-8;dx<=8;dx+=2){
+  const i=(Math.round(y+dy)*384+Math.round(x+dx))*4,r=data[i],g=data[i+1],b=data[i+2];
+  if(data[i+3]>240&&r>185&&g>125&&b>95&&r>g&&g>b){values[0].push(r);values[1].push(g);values[2].push(b);}
+ }
+ return values[0].length?values.map(v=>{v.sort((a,b)=>a-b);return v[Math.floor(v.length/2)];}):[239,209,184];
+}
+function makeBlinkPatches(atlas){
+ const patches={};
+ for(const [frame,eyes] of Object.entries(STANDING_EYES)){
+  const [cx,cy]=GIRL_CELLS[frame],src=document.createElement('canvas');src.width=384;src.height=576;
+  const sc=src.getContext('2d',{willReadFrequently:true});sc.drawImage(atlas,cx*384,cy*576,384,576,0,0,384,576);
+  const data=sc.getImageData(0,0,384,576).data,canvas=document.createElement('canvas');canvas.width=384;canvas.height=576;
+  const ctx=canvas.getContext('2d'),pixels=ctx.createImageData(384,576);
+  for(const [x,y,rx,ry] of eyes){
+   const color=skinColor(data,x,y);
+   for(let py=Math.floor(y-ry);py<=y+ry;py++)for(let px=Math.floor(x-rx);px<=x+rx;px++){
+    const r=Math.hypot((px-x)/rx,(py-y)/ry);if(r>=1)continue;
+    const i=(py*384+px)*4;if(data[i+3]<245)continue;
+    // The solid center removes the original eye completely; only the skin edge feathers.
+    const alpha=Math.round(255*Math.min(1,(1-r)/.18));
+    const noise=((px*13+py*29)%7-3)*.45;
+    const tint=2.5*(py-y)/ry;
+    for(let k=0;k<3;k++)pixels.data[i+k]=Math.max(0,Math.min(255,color[k]+noise+tint));
+    pixels.data[i+3]=alpha;
+   }
+  }
+  ctx.putImageData(pixels,0,0);
+  for(const [x,y,rx] of eyes){
+   const w=rx*.72,yy=y+2;
+   ctx.beginPath();ctx.moveTo(x-w,yy-3);ctx.bezierCurveTo(x-w*.38,yy+7,x+w*.38,yy+7,x+w,yy-4);
+   ctx.strokeStyle='#69473e';ctx.lineWidth=2.8;ctx.lineCap='round';ctx.stroke();
+   ctx.beginPath();ctx.moveTo(x+w-2,yy-2);ctx.lineTo(x+w+3,yy-7);ctx.lineWidth=1.7;ctx.stroke();
+  }
+  patches[frame]=canvas;
+ }
+ return patches;
+}
+
 function paintSprite(sprite,v,kind){
  const {el,art}=sprite,visible=kind==='girl'||v.state!=='home';
  el.dataset.state=v.state;el.dataset.phase=v.phase;el.dataset.visible=String(visible);el.dataset.blink=String(v.blink);el.dataset.action=v.action;
@@ -105,8 +162,11 @@ function paintSprite(sprite,v,kind){
   el.style.setProperty('--x',v.x.toFixed(3)+'%');el.style.setProperty('--y',v.y.toFixed(3)+'%');el.style.setProperty('--w',v.w+'%');setFrame(art,v.frame,kind);
   if(sprite.eyes){
    const eyes=sprite.eyes;
-   if(v.eyeFrame){setFrame(eyes,v.eyeFrame,'girl');eyes.dataset.facing=v.frame.startsWith('watch')?'left':'right';}
-   eyes.dataset.visible=String(!!v.eyeFrame);
+   const patch=v.eyeFrame&&sprite.blinkPatches?.[v.frame];
+   if(patch&&eyes.dataset.frame!==v.frame){
+    const ctx=eyes.getContext('2d');ctx.clearRect(0,0,384,576);ctx.drawImage(patch,0,0);eyes.dataset.frame=v.frame;
+   }
+   eyes.dataset.visible=String(!!patch);
   }
  }
 }
@@ -114,15 +174,16 @@ function reviewPanel(onGirl,onBird,onAuto){
  if(!new URLSearchParams(location.search).has('resident-review'))return;
  const panel=document.createElement('aside');panel.className='resident-review';panel.setAttribute('aria-label','角色动作预览');
  const row=(label,items,fn)=>{const div=document.createElement('div'),title=document.createElement('b');title.textContent=label;div.append(title);for(const [value,name] of items){const button=document.createElement('button');button.type='button';button.dataset.review=value;button.textContent=name;button.addEventListener('click',()=>fn(value));div.append(button);}panel.append(div);};
- row('小人',[['home','读书'],['page','翻页'],['scratch','挠头'],['yawn','哈欠'],['doze','瞌睡'],['stand','站立'],['watch','看窗'],['stretch','伸懒腰']],onGirl);
+ row('小人',[['home','读书'],['page','翻页'],['scratch','挠头'],['yawn','哈欠'],['doze','瞌睡'],['stand','站立'],['watch','看窗'],['stretch','伸懒腰'],['blink','检查闭眼']],onGirl);
  row('鹦鹉',[['bird-home','休息'],['fly','飞行'],['perch','停栖'],['preen','梳羽']],onBird);
  const auto=document.createElement('button');auto.type='button';auto.dataset.review='auto';auto.textContent='恢复自动活动';auto.addEventListener('click',onAuto);panel.append(auto);document.body.append(panel);
 }
-async function decode(url,w,h){const im=new Image();im.src=url;await im.decode();if(im.naturalWidth!==w||im.naturalHeight!==h)throw Error('invalid atlas');}
+async function decode(url,w,h){const im=new Image();im.src=url;await im.decode();if(im.naturalWidth!==w||im.naturalHeight!==h)throw Error('invalid atlas');return im;}
 export async function mountResidentLife(scene){
  const originalGirl=scene.querySelector('#resident-girl'),originalBird=scene.querySelector('#resident-bird'),status=scene.querySelector('#resident-status');
- try{await Promise.all([decode(GIRL,1920,2880),decode(BIRD,1536,2304)]);}catch{scene.dataset.residentArt='fallback';return;}
+ let atlas;try{[atlas]=await Promise.all([decode(GIRL,1920,2880),decode(BIRD,1536,2304)]);}catch{scene.dataset.residentArt='fallback';return;}
  const seat=sprite(scene,'pose-chair'),girl=sprite(scene,'roaming-girl',true),bird=sprite(scene,'roaming-bird',true);
+ try{girl.blinkPatches=makeBlinkPatches(atlas);scene.dataset.blinkArt='clean';}catch{scene.dataset.blinkArt='disabled';}
  setFrame(seat.art,'chair');seat.el.style.setProperty('--x','30.55%');seat.el.style.setProperty('--y','88.6%');seat.el.style.setProperty('--w','22.8%');
  seat.el.dataset.visible='true';seat.el.style.opacity='1';seat.el.tabIndex=-1;
  const makeGirl=()=>createActor(girlPlan(Math.random,scene.dataset.time==='night')),makeBird=()=>createActor(birdPlan(Math.random,scene.dataset.time==='night'));
@@ -147,6 +208,7 @@ export async function mountResidentLife(scene){
  }
  function selectGirl(n){
   if(scene.dataset.motion!=='on')return;
+  if(n==='blink'){if(['stand','watch'].includes(currentState(g))){g.forceBlink=1800;render();}return;}
   const seated=n==='home'||!!clips[n],target=seated?home(900000):n==='stand'?pose('stand',43,84,24.7,900000):n==='watch'?pose('watch',55,74,23.2,900000):pose('stretch',46,83,24.8,900000);
   overrideG=true;pendingG=null;
   if(currentState(g)==='home'&&seated){g=createActor([target]);if(clips[n])g.manual={action:n,ms:clips[n].ms};}

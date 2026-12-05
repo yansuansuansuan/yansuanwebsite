@@ -17,3 +17,11 @@ test('standing eye blinks preserve the base pose, and both standing modes perfor
   for(const action of ['shift-weight','glance','nod'])assert(actions.has(action),action);
  }
 });
+
+test('standing walk has a bounded out-and-back path, not a stationary sprite',()=>{
+ for(const state of ['stand','watch']){
+  const a=createActor([{state,x:43,y:84,w:24.7,ms:22000}]),xs=[],faces=new Set();
+  for(let i=0;i<22000;i+=20){stepActor(a,20);const v=viewActor(a,'girl');if(v.action==='walk'){xs.push(v.x);faces.add(v.frame);}}
+  assert(xs.length>100);assert(Math.max(...xs)-Math.min(...xs)>3.5);assert(faces.has('stand')&&faces.has('watch'));
+ }
+});

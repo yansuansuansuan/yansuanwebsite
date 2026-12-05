@@ -26,8 +26,15 @@ try{
    const eyes=girl.locator('.pose-eyelids');
    await page.waitForFunction(()=>document.querySelector('.roaming-girl .pose-eyelids').dataset.visible==='true',null,{timeout:6000});
    assert.equal(await eyes.evaluate(e=>getComputedStyle(e).visibility),'visible');
+   assert.equal(await page.locator('#scene').getAttribute('data-blink-art'),'clean');
+   assert(await eyes.evaluate(e=>{const d=e.getContext('2d').getImageData(0,0,e.width,e.height).data;return d.some((v,i)=>i%4===3&&v===255);}));
+   await page.locator('[data-review="blink"]').click();
+   await page.screenshot({path:out+'/'+name+'-v32-'+action+'-closed.png'});
    assert(!((await art.getAttribute('data-frame'))||'').endsWith('-blink'));
    await page.waitForFunction(()=>document.querySelector('.roaming-girl').dataset.action==='glance',null,{timeout:10000});
+   await page.waitForFunction(()=>document.querySelector('.roaming-girl').dataset.action==='walk',null,{timeout:14000});
+   assert.equal(await girl.locator('.step-leg-a').evaluate(e=>getComputedStyle(e).display),'block');
+   await page.screenshot({path:out+'/'+name+'-v32-'+action+'-walk.png'});
   }
  }
  await page.locator('[data-review="home"]').click();await page.waitForFunction(()=>document.querySelector('.roaming-girl').dataset.state==='home'&&+getComputedStyle(document.querySelector('.roaming-girl')).opacity>.99);
