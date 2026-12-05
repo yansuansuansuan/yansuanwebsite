@@ -103,7 +103,7 @@ function blendSkinSeams(im,src,maskUnion,openPixels){
   const j=y*w+x,i=((y+y0)*W+x+x0)*4,k=j*4;
   dist[j]=maskUnion[i/4]?0:1e4;
   const [r,g,b,alpha]=im.data.subarray(i,i+4);
-  const skin=alpha>=248?clamp((r-200)/30,0,1)*clamp((g-142)/35,0,1)*clamp((b-113)/32,0,1)*clamp((105-(r-b))/25,0,1):0;
+  const skin=alpha===255?clamp((r-200)/30,0,1)*clamp((g-142)/35,0,1)*clamp((b-113)/32,0,1)*clamp((105-(r-b))/25,0,1):0;
   weights[j]=skin;
   a[k]=r*skin;a[k+1]=g*skin;a[k+2]=b*skin;a[k+3]=skin;
  }

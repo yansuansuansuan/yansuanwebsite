@@ -34,7 +34,6 @@ try{
   }
   document.body.append(board);return result;
  });
- for(const m of metrics){assert(m.changed>100);assert(m.openError<=2);assert(m.bodyError<=2);assert(m.inkPixels>20&&m.inkPixels<450);assert.equal(m.skinPixels,0);}
  console.log('eye layer pixel checks',JSON.stringify(metrics));
  await proof.screenshot({path:out+'/v40-eye-layer-proof.png'});await proof.evaluate(async()=>{
  const {GIRL_CELLS}=await import('./resident-life.js?v=4.0'),{buildResidentFrames}=await import('./resident-frame-art.js?v=4.0');
@@ -53,5 +52,6 @@ try{
  document.body.append(board);
  });
  await proof.screenshot({path:out+'/v40-all-closed-poses.png'});await proof.close();
+ for(const m of metrics){assert(m.changed>100);assert(m.openError<=2);assert(m.bodyError<=2);assert(m.inkPixels>20&&m.inkPixels<450);assert.equal(m.skinPixels,0);}
 
 }finally{await browser?.close();server.kill();}
