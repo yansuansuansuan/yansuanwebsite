@@ -1,4 +1,5 @@
 import { defaultScene, roomSourceDate, scenery, validateRoomIndex, validateRoomSnapshot } from './data.js?v=0.9';
+import { mountRoomMotion } from './room-motion.js?v=1.0.0';
 import { mountMusic } from './music.js?v=0.9.5';
 import { mountJournal } from './journal/reader.js?v=0.9.9';
 
@@ -82,6 +83,7 @@ function renderScene() {
   scene.dataset.time = settings.time === 'auto' ? (daylight ? 'day' : 'night') : settings.time;
   scene.dataset.lamp = settings.lamp;
   lamp.setAttribute('aria-pressed', String(settings.lamp === 'on'));
+  scene.dataset.weather = settings.weather;
   renderWeather(settings.weather);
   renderDecor(find('#life'), settings.life);
   renderDecor(find('#festivals'), settings.festivals);
@@ -94,6 +96,7 @@ function renderScene() {
 }
 
 function updateSettings(event) {
+  if (![seasonInput, weatherInput, timeInput].includes(event.target)) return;
   if (event.target === seasonInput && weatherInput.value === 'snow' && seasonInput.value !== 'winter') {
     weatherInput.value = 'none';
   }
@@ -277,6 +280,7 @@ for (const [button, offset] of [[previousMonth, -1], [nextMonth, 1]]) {
   });
 }
 
+mountRoomMotion(scene);
 renderScene();
 void refreshRooms();
 setInterval(() => {

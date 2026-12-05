@@ -1,0 +1,39 @@
+name: Room animation checks
+on:
+  push:
+    branches: [codex/journal-v0.1]
+    paths:
+      - 'room-motion.js'
+      - 'style.css'
+      - 'index.html'
+      - 'app.js'
+      - 'tests/room-motion*'
+      - '.github/workflows/room-motion-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Regression suite
+        run: node --test tests/*.test.mjs
+      - name: Install browser
+        if: always()
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install chromium --with-deps
+      - name: Test actual room in Chromium
+        if: always()
+        run: node tests/room-motion.browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: room-animation-screens
+          path: /tmp/room-animation-screens/
+          if-no-files-found: ignore
