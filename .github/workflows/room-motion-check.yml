@@ -5,6 +5,7 @@ on:
     paths:
       - 'room-motion.js'
       - 'resident-life.js'
+      - 'resident-frame-art.js'
       - 'resident-art.js'
       - 'resident-life.css'
       - 'assets/scene/residents-v2.webp'

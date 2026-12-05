@@ -25,4 +25,6 @@ test('scratch and yawn use stable face alternates, without blink switching',()=>
  }
 });
 
-test('walk study has eight independent frames in each direction and a bounded path',()=>{const a=createActor([{state:'walk',x:43,y:84,w:24.7,ms:4800}]),frames=new Set(),xs=[];for(let i=0;i<4800;i+=20){stepActor(a,20);const v=viewActor(a,'girl');frames.add(v.frame);xs.push(v.x);}assert.equal(frames.size,16);assert(Math.max(...xs)<=51);assert(Math.max(...xs)>50);});
+test('walk study has eight independent frames in each direction and a bounded path',()=>{const a=createActor([{state:'walk',x:43,y:84,w:24.7,ms:4800}]),frames=new Set(),xs=[];for(let i=0;i<4800;i+=20){stepActor(a,20);const v=viewActor(a,'girl');frames.add(v.frame.replace(/-blink$/,''));xs.push(v.x);}assert.equal(frames.size,16);assert(Math.max(...xs)<=51);assert(Math.max(...xs)>50);});
+
+test('walking keeps blinking without changing stride frame',()=>{for(const t of [250,2650]){const a=createActor([{state:'walk',x:69,y:89,w:22.6,ms:10000}]);stepActor(a,t);const open=viewActor(a,'girl');a.forceBlink=220;const closed=viewActor(a,'girl');assert.equal(closed.frame,open.frame+'-blink');assert.equal(open.x,closed.x);assert.equal(closed.y,89);}});

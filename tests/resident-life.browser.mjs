@@ -27,7 +27,7 @@ try{
    await page.locator('[data-review="blink"]').click();
    await page.waitForFunction(()=>document.querySelector('.roaming-girl .pose-art').dataset.frame.endsWith('-repaired'));
    assert((await art.evaluate(e=>e.style.backgroundImage)).startsWith('url("data:image/png'));
-   await girl.screenshot({path:out+'/'+name+'-v34-'+action+'-blink.png'});
+   await page.screenshot({path:out+'/'+name+'-v35-'+action+'-blink.png'});
    const x=await girl.evaluate(e=>e.style.getPropertyValue('--x'));
    await page.waitForFunction(()=>document.querySelector('.roaming-girl').dataset.action==='glance',null,{timeout:10000});
    assert.equal(await girl.evaluate(e=>e.style.getPropertyValue('--x')),x);
@@ -38,7 +38,17 @@ try{
  }
  await page.locator('[data-review="walk"]').click();await page.waitForFunction(()=>document.querySelector('.roaming-girl').dataset.state==='walk'&&+getComputedStyle(document.querySelector('.roaming-girl')).opacity>.99);
  assert((await art.evaluate(e=>e.style.backgroundImage)).startsWith('url("data:image/png'));
- await girl.screenshot({path:out+'/'+name+'-v34-walk.png'});
+ assert.equal(await art.evaluate(e=>getComputedStyle(e).animationName),'walk-breath');
+ assert.equal(await girl.evaluate(e=>getComputedStyle(e).zIndex),'6');
+ assert.equal(await girl.evaluate(e=>e.style.getPropertyValue('--y')),'89.000%');
+ await page.locator('[data-review="zoom"]').click();
+ assert.equal(await page.locator('.resident-inspect').isVisible(),true);
+ await page.locator('[data-review="blink"]').click();
+ await page.waitForFunction(()=>document.querySelector('.roaming-girl .pose-art').dataset.frame.endsWith('-blink'));
+ await page.screenshot({path:out+'/'+name+'-v35-walk-blink.png'});
+ await page.waitForFunction(()=>!document.querySelector('.roaming-girl .pose-art').dataset.frame.endsWith('-blink'));
+ await page.screenshot({path:out+'/'+name+'-v35-walk.png'});
+ await page.locator('[data-review="zoom"]').click();
  await page.locator('[data-review="home"]').click();await page.waitForFunction(()=>document.querySelector('.roaming-girl').dataset.state==='home'&&+getComputedStyle(document.querySelector('.roaming-girl')).opacity>.99);
  for(const action of ['perch','preen','fly']){
   await page.locator('[data-review="'+action+'"]').click();await page.waitForFunction(s=>document.querySelector('.roaming-bird').dataset.state===s&&+getComputedStyle(document.querySelector('.roaming-bird')).opacity>.95,action);

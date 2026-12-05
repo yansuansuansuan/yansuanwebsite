@@ -50,21 +50,36 @@ function line(g,points,color,width){
 // Independent full-frame walk study: newly drawn overlapping silhouettes,
 // with a far and near leg, planted and lifted slippers; no split of old legs.
 // Deliberately review-only pending art approval.
-function walkFrame(upper,i,dir){
+function fabricPalette(source){
+ const data=source.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H).data,colors=[];
+ for(let y=393;y<514;y+=2)for(let x=148;x<251;x+=2){
+  const j=(y*W+x)*4,r=data[j],g=data[j+1],b=data[j+2];
+  if(data[j+3]>248&&r>150&&r>=g&&g>=b&&r-b<90)colors.push([r,g,b]);
+ }
+ if(colors.length<50)throw Error('not enough original fabric');
+ colors.sort((a,b)=>(a[0]+a[1]+a[2])-(b[0]+b[1]+b[2]));
+ const quant=q=>colors[Math.min(colors.length-1,Math.floor(q*colors.length))];
+ const rgb=(q,delta=0)=>'rgb('+quant(q).map(v=>clamp(v+delta,0,255)).join(',')+')';
+ return {edge:rgb(.06,-10),crease:rgb(.15),shade:rgb(.25),mid:rgb(.5),light:rgb(.86),highlight:rgb(.96),farShade:rgb(.23,-8),farLight:rgb(.75,-7)};
+}
+function walkFrame(upper,i,dir,fabric,palette){
  const c=canvas(),g=c.getContext('2d'),phase=i*Math.PI/4,s=Math.cos(phase);
  function leg(x,stride,lift,near){
   const a=x+stride*29,y=544-lift*18,k=x+stride*12,ky=452-lift*8;
-  const edge=near?'#ad907d':'#a08473',shade=near?'#d2b8a1':'#bda18e',light=near?'#f0deca':'#dfcbb6';
+  const edge=palette.edge,shade=near?palette.shade:palette.farShade,light=near?palette.light:palette.farLight;
   const fill=g.createLinearGradient(x-32,400,x+32,490);fill.addColorStop(0,shade);fill.addColorStop(.38,light);fill.addColorStop(.72,light);fill.addColorStop(1,shade);
   path(g,[[x-29,350],[x-36,394,k-27,ky-9],[a-29,y-15,a-22,y-7],[a-17,y+1,a+16,y+1],[a+26,y-4,a+28,y-18],[k+29,ky+3,x+31,368]],fill,edge);
-  line(g,[[x-20,366],[k-17,ky-16,a-11,y-20]],'#bba08b',1.7);
-  line(g,[[x+8,372],[k+5,ky,a+14,y-26]],'#e7ceba',2);
-  line(g,[[a-24,y-25],[a-6,y-13,a+21,y-19]],'#c0a38e',1.6);
+  // Use original painted fabric as an overlay within each newly drawn complete leg.
+  // The contour and near/far occlusion come from the new shape, not a cut of the old sprite.
+  g.save();g.clip();g.globalAlpha=.48;g.drawImage(fabric,166,405,28,92,x-36,370,75,Math.max(110,y-368));g.restore();
+  line(g,[[x-20,366],[k-17,ky-16,a-11,y-20]],palette.crease,1.3);
+  line(g,[[x+8,372],[k+5,ky,a+14,y-26]],palette.highlight,1.7);
+  line(g,[[a-24,y-25],[a-6,y-13,a+21,y-19]],palette.crease,1.3);
   path(g,[[a-19,y-4],[a+18,y-3],[a+17,y+9],[a-18,y+9]],light,edge,1);
-  for(let t=-12;t<=12;t+=6)line(g,[[a+t,y-2],[a+t+1,y+7]],'#c6ac98',.9);
-  const shoe=g.createLinearGradient(a,y,a,y+27);shoe.addColorStop(0,light);shoe.addColorStop(.75,near?'#e9d3be':'#d4bda8');shoe.addColorStop(1,shade);
+  for(let t=-12;t<=12;t+=6)line(g,[[a+t,y-2],[a+t+1,y+7]],palette.crease,.8);
+  const shoe=g.createLinearGradient(a,y,a,y+27);shoe.addColorStop(0,light);shoe.addColorStop(.75,near?palette.mid:palette.farLight);shoe.addColorStop(1,shade);
   path(g,[[a-18,y+5],[a-24,y+14,a-18,y+22],[a-9,y+28,a+26,y+25],[a+35,y+23,a+32,y+16],[a+24,y+8,a+12,y+5]],shoe,edge);
-  line(g,[[a-19,y+21],[a+6,y+26,a+30,y+21]],'#b99c88',1.1);
+  line(g,[[a-19,y+21],[a+6,y+26,a+30,y+21]],palette.crease,1.1);
  }
  leg(219,-s,Math.max(0,Math.sin(phase)),false);leg(174,s,Math.max(0,-Math.sin(phase)),true);
  // Preserve original upper body and hands, not the standing trouser legs.
@@ -77,7 +92,10 @@ export function buildResidentFrames(atlas,cells){
  for(const [name,eyes] of Object.entries(BLINK_HEAL))out[name+'-repaired']=heal(cell(atlas,cells,name+'-blink'),eyes);
  out['scratch-stable']=stableFace(cell(atlas,cells,'scratch'),cell(atlas,cells,'scratch-move'),[199,207,85,66]);
  out['yawn-stable']=stableFace(cell(atlas,cells,'yawn'),cell(atlas,cells,'yawn-move'),[190,190,88,48]);
- const upper=cell(atlas,cells,'stand');
- for(const dir of ['left','right'])for(let i=0;i<8;i++)out['walk-'+dir+'-'+i]=walkFrame(upper,i,dir);
+ const upper=cell(atlas,cells,'stand'),closed=out['stand-repaired'],palette=fabricPalette(upper);
+ for(const dir of ['left','right'])for(let i=0;i<8;i++){
+  out['walk-'+dir+'-'+i]=walkFrame(upper,i,dir,upper,palette);
+  out['walk-'+dir+'-'+i+'-blink']=walkFrame(closed,i,dir,upper,palette);
+ }
  return Object.fromEntries(Object.entries(out).map(([n,c])=>[n,c.toDataURL('image/png')]));
 }

@@ -45,4 +45,13 @@ button.pose-actor:focus-visible{outline:1px dashed #ad896d;outline-offset:2px;bo
 @keyframes standing-glance{0%,100%{transform:rotate(0) scaleX(1)}25%,70%{transform:rotate(1.5deg) scaleX(.985)}}
 @keyframes standing-nod{0%,100%{transform:rotate(0) scaleY(1)}30%{transform:rotate(1.3deg) scaleY(.977)}55%{transform:rotate(-.5deg) scaleY(1.003)}75%{transform:rotate(.7deg) scaleY(.99)}}
 
-.roaming-girl[data-state="walk"] .pose-art{animation:none}
+.roaming-girl[data-state="walk"]{z-index:6}
+.roaming-girl[data-state="walk"] .pose-art{animation:walk-breath 3.1s ease-in-out infinite}
+@keyframes walk-breath{0%,100%{transform:scale(1)}50%{transform:scale(1.003,1.009)}}
+.resident-inspect{position:fixed;z-index:19;left:12px;top:12px;width:min(260px,36vw);max-height:65vh;padding:8px;border:1px solid #c3a88c;border-radius:14px;background:#f8ecdc;box-shadow:0 3px 16px #55403235;color:#6c5242;font:12px/1.4 system-ui,sans-serif;text-align:center;pointer-events:none}
+.resident-inspect[hidden]{display:none}
+.resident-inspect-art{display:block;width:100%;aspect-ratio:2/3;background-repeat:no-repeat;transform-origin:50% 98%}
+.resident-inspect-art[data-walk="true"]{animation:walk-breath 3.1s ease-in-out infinite}
+.resident-inspect-art[data-paused="true"]{animation-play-state:paused}
+@media(max-width:500px){.resident-inspect{width:min(160px,42vw);top:6px;left:6px}}
+@media(prefers-reduced-motion:reduce){.resident-inspect-art{animation:none!important}}

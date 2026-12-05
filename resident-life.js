@@ -1,4 +1,4 @@
-import { buildResidentFrames } from './resident-frame-art.js?v=3.4';
+import { buildResidentFrames } from './resident-frame-art.js?v=3.5';
 // Independently painted transparent poses. Furniture is always a separate, fixed layer.
 const GIRL='assets/scene/residents-girl-v3.webp', BIRD='assets/scene/residents-v2.webp';
 export const GIRL_CELLS=Object.fromEntries(['read','turn','settle','scratch','yawn','doze','read-blink','turn-blink','settle-blink','scratch-blink','scratch-move','scratch-move-blink','yawn-move','doze-move','stand','stand-blink','stand-move','stand-move-blink','watch','watch-blink','watch-move','watch-move-blink','stretch','stretch-blink','stretch-wide'].map((n,i)=>[n,[i%5,Math.floor(i/5)]]));
@@ -62,7 +62,7 @@ export function girlFrame(a,blink){
   }
  }else if(state==='walk'){
   const q=(t%4800)/4800,dir=q<.5?'right':'left';
-  action='walk';frame='walk-'+dir+'-'+Math.floor((t%800)/100);
+  action='walk';frame='walk-'+dir+'-'+Math.floor((t%800)/100)+(blink?'-blink':'');
  }else{
   action='stretch';frame=at([[0,'stretch'],[1900,'stretch-wide'],[5000,'stretch'],[7600,'stretch-wide']],age);
  }
@@ -115,13 +115,21 @@ function paintSprite(sprite,v,kind){
   }
  }
 }
-function reviewPanel(onGirl,onBird,onAuto){
+function reviewPanel(onGirl,onBird,onAuto,scene,girl){
  if(!new URLSearchParams(location.search).has('resident-review'))return;
  const panel=document.createElement('aside');panel.className='resident-review';panel.setAttribute('aria-label','角色动作预览');
  const row=(label,items,fn)=>{const div=document.createElement('div'),title=document.createElement('b');title.textContent=label;div.append(title);for(const [value,name] of items){const button=document.createElement('button');button.type='button';button.dataset.review=value;button.textContent=name;button.addEventListener('click',()=>fn(value));div.append(button);}panel.append(div);};
  row('小人',[['home','读书'],['page','翻页'],['scratch','挠头'],['yawn','哈欠'],['doze','瞌睡'],['stand','站立'],['watch','看窗'],['stretch','伸懒腰'],['blink','闭眼检查'],['walk','走路样片']],onGirl);
  row('鹦鹉',[['bird-home','休息'],['fly','飞行'],['perch','停栖'],['preen','梳羽']],onBird);
- const auto=document.createElement('button');auto.type='button';auto.dataset.review='auto';auto.textContent='恢复自动活动';auto.addEventListener('click',onAuto);panel.append(auto);document.body.append(panel);
+ const auto=document.createElement('button');auto.type='button';auto.dataset.review='auto';auto.textContent='恢复自动活动';auto.addEventListener('click',onAuto);panel.append(auto);
+ const zoom=document.createElement('button');zoom.type='button';zoom.textContent='放大全身';zoom.dataset.review='zoom';zoom.setAttribute('aria-pressed','false');
+ const stage=document.createElement('aside');stage.className='resident-inspect';stage.hidden=true;
+ const caption=document.createElement('span');caption.textContent='全身动作检查 · 无家具遮挡';
+ const art=document.createElement('span');art.className='resident-inspect-art';stage.append(caption,art);
+ const update=()=>{if(stage.hidden)return;const style=getComputedStyle(girl.art);art.style.backgroundImage=style.backgroundImage;art.style.backgroundSize=style.backgroundSize;art.style.backgroundPosition=style.backgroundPosition;art.dataset.walk=String(girl.el.dataset.state==='walk');art.dataset.paused=String(scene.dataset.motion!=='on');};
+ const observer=new MutationObserver(update);observer.observe(girl.art,{attributes:true,attributeFilter:['style','data-frame']});observer.observe(girl.el,{attributes:true,attributeFilter:['data-state']});observer.observe(scene,{attributes:true,attributeFilter:['data-motion']});
+ zoom.addEventListener('click',()=>{stage.hidden=!stage.hidden;zoom.textContent=stage.hidden?'放大全身':'关闭放大';zoom.setAttribute('aria-pressed',String(!stage.hidden));update();});
+ panel.append(zoom);document.body.append(stage,panel);
 }
 async function decode(url,w,h){const im=new Image();im.src=url;await im.decode();if(im.naturalWidth!==w||im.naturalHeight!==h)throw Error('invalid atlas');return im;}
 export async function mountResidentLife(scene){
@@ -153,8 +161,8 @@ export async function mountResidentLife(scene){
  }
  function selectGirl(n){
   if(scene.dataset.motion!=='on')return;
-  if(n==='blink'){if(['stand','watch'].includes(currentState(g))){g.forceBlink=1800;render();}return;}
-  const seated=n==='home'||!!clips[n],target=seated?home(900000):n==='stand'?pose('stand',43,84,24.7,900000):n==='watch'?pose('watch',55,74,23.2,900000):n==='walk'?pose('walk',43,84,24.7,900000):pose('stretch',46,83,24.8,900000);
+  if(n==='blink'){if(['stand','watch','walk'].includes(currentState(g))){g.forceBlink=1800;render();}return;}
+  const seated=n==='home'||!!clips[n],target=seated?home(900000):n==='stand'?pose('stand',43,84,24.7,900000):n==='watch'?pose('watch',55,74,23.2,900000):n==='walk'?pose('walk',69,89,22.6,900000):pose('stretch',46,83,24.8,900000);
   overrideG=true;pendingG=null;
   if(currentState(g)==='home'&&seated){g=createActor([target]);if(clips[n])g.manual={action:n,ms:clips[n].ms};}
   else{g.plan=[{...g.plan[g.index],ms:0},target];g.index=0;g.phase='out';g.elapsed=0;g.done=false;if(clips[n])g.manual={action:n,ms:clips[n].ms+FADE*2};}
@@ -165,9 +173,9 @@ export async function mountResidentLife(scene){
   const target=n==='bird-home'?home(900000):n==='fly'?{state:'fly',x:69,y:60,w:10.3,toX:74,toY:37,ms:3100}:pose(n,66,55,6.4,900000);
   overrideB=true;b.plan=[{...b.plan[b.index],ms:0},target];b.index=0;b.phase='out';b.elapsed=0;b.done=false;render();
  }
- girl.el.addEventListener('click',()=>{if(scene.dataset.motion!=='on')return;if(currentState(g)==='home'){g.manual={action:'page',ms:clips.page.ms};g.manualAge=0;}else if(['stand','watch'].includes(currentState(g)))g.forceBlink=160;status.textContent=currentState(g)==='home'?'女孩翻了一页书。':'女孩正在房间里休息。';render();});
+ girl.el.addEventListener('click',()=>{if(scene.dataset.motion!=='on')return;if(currentState(g)==='home'){g.manual={action:'page',ms:clips.page.ms};g.manualAge=0;}else if(['stand','watch','walk'].includes(currentState(g)))g.forceBlink=160;status.textContent=currentState(g)==='home'?'女孩翻了一页书。':'女孩正在房间里休息。';render();});
  bird.el.addEventListener('click',()=>{if(scene.dataset.motion==='on'){b.forceBlink=220;render();}});
- reviewPanel(selectGirl,selectBird,()=>{overrideG=overrideB=false;pendingG=pendingB=null;g=makeGirl();b=makeBird();render();});
+ reviewPanel(selectGirl,selectBird,()=>{overrideG=overrideB=false;pendingG=pendingB=null;g=makeGirl();b=makeBird();render();},scene,girl);
  new MutationObserver(sync).observe(scene,{attributes:true,attributeFilter:['data-motion']});
  render();scene.dataset.residentArt='ready';sync();
 }
