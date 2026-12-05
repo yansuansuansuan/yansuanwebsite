@@ -27,7 +27,9 @@ try{
    await page.locator('[data-review="blink"]').click();
    await page.waitForFunction(()=>document.querySelector('.roaming-girl .pose-art').dataset.frame.endsWith('-repaired'));
    assert((await art.evaluate(e=>e.style.backgroundImage)).startsWith('url("data:image/png'));
-   await page.screenshot({path:out+'/'+name+'-v35-'+action+'-blink.png'});
+   assert.equal(await art.getAttribute('data-eye-layers'),'separate');
+   assert.equal(await art.evaluate(e=>e.style.backgroundImage.split('"),').length),2);
+   await page.screenshot({path:out+'/'+name+'-v39-'+action+'-blink.png'});
    const x=await girl.evaluate(e=>e.style.getPropertyValue('--x'));
    await page.waitForFunction(()=>document.querySelector('.roaming-girl').dataset.action==='glance',null,{timeout:10000});
    assert.equal(await girl.evaluate(e=>e.style.getPropertyValue('--x')),x);
@@ -70,7 +72,7 @@ try{
  const proof=await browser.newPage({viewport:{width:1550,height:1120},reducedMotion:'reduce'});
  await proof.goto('http://127.0.0.1:8766/?resident-review=1',{waitUntil:'networkidle'});
  const metrics=await proof.evaluate(async()=>{
-  const {EYE_LAYOUT,buildEyeLayers}=await import('./resident-frame-art.js?v=3.8'),{GIRL_CELLS}=await import('./resident-life.js?v=3.8');
+  const {EYE_LAYOUT,buildEyeLayers,buildResidentFrames}=await import('./resident-frame-art.js?v=3.9'),{GIRL_CELLS}=await import('./resident-life.js?v=3.9');
   const atlas=new Image();atlas.src='assets/scene/residents-girl-v3.webp';await atlas.decode();
   const board=document.createElement('div');board.style.cssText='position:fixed;inset:0;z-index:1000;background:#faf0e4;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:10px;overflow:auto;color:#573e32;font:16px sans-serif';
   const result=[];
@@ -90,11 +92,17 @@ try{
    const column=document.createElement('div');column.textContent=name+' · 原画 / 无眼脸底 / 闭眼 / 纯眼线';
    for(const src of [orig,l.base,closed,l.closed]){const crop=document.createElement('canvas');crop.width=280;crop.height=220;crop.getContext('2d').drawImage(src,85,75,210,165,0,0,280,220);crop.style.cssText='display:block;width:100%;max-width:280px;border-bottom:1px solid #cfbda9';column.append(crop);}board.append(column);
   }
+  const frames=buildResidentFrames(atlas,GIRL_CELLS);
+  for(const key of [...Object.keys(EYE_LAYOUT),'walk-rest',...Array.from({length:8},(_,i)=>'walk-right-'+i),...Array.from({length:8},(_,i)=>'walk-left-'+i)]){
+   const suffix=key.startsWith('walk-')?'-blink':'-repaired';
+   if(frames[key].base!==frames[key+suffix].base)throw Error('Body changed when blinking: '+key);
+   if(frames[key].eyes===frames[key+suffix].eyes)throw Error('Eye did not change: '+key);
+  }
   document.body.append(board);return result;
  });
  for(const m of metrics){assert(m.changed>100);assert(m.openError<=2);assert(m.bodyError<=2);assert(m.inkPixels>20&&m.inkPixels<450);assert.equal(m.skinPixels,0);}
  console.log('eye layer pixel checks',JSON.stringify(metrics));
- await proof.screenshot({path:out+'/v38-eye-layer-proof.png'});await proof.close();
+ await proof.screenshot({path:out+'/v39-eye-layer-proof.png'});await proof.close();
  const auto=await browser.newPage({viewport:{width:1280,height:800},reducedMotion:'no-preference'});
  await auto.addInitScript(()=>{const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=cb=>raf(t=>cb(t*10));});
  await auto.goto('http://127.0.0.1:8766/?date=2026-12-04',{waitUntil:'networkidle'});

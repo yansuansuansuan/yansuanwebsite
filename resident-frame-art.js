@@ -1,4 +1,4 @@
-// Build complete, cached pose bitmaps from the original art. No eye overlays.
+// Build cached, independent face and eye textures; runtime displays both layers.
 const W=384,H=576;
 const canvas=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c;};
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -54,14 +54,20 @@ function boundarySamples(src,mask,poly,sx,sy){
  if(samples.length<24)for(let y=sy-5;y<=sy+7;y+=2)for(let x=sx-7;x<=sx+7;x+=2){
   const i=(y*W+x)*4;if(isSkin(src,i)&&mask[i+3]<3)samples.push([x,y,src[i],src[i+1],src[i+2]]);
  }
- return samples;
+ // Reject dark eyelid/hair shadows from the skin estimator using a local
+ // brightness reference, not a global hard-coded flesh colour.
+ const brightness=s=>.30*s[2]+.59*s[3]+.11*s[4];
+ const tones=samples.map(brightness).sort((a,b)=>a-b);
+ const anchor=tones[Math.floor(tones.length*.67)]||210;
+ const clean=samples.filter(s=>brightness(s)>=anchor-15&&s[2]>=220);
+ return clean.length>=12?clean:samples;
 }
 function interpolateSkin(samples,x,y){
  // Distance-weighted boundary reconstruction: preserves cheek blush and upper
  // face brightness at their respective sides instead of imposing a flat patch.
  const rgb=[0,0,0];let total=0;
  for(const s of samples){
-  const d=(x-s[0])**2+(y-s[1])**2+7,w=1/(d*Math.sqrt(d));
+  const d=(x-s[0])**2+(y-s[1])**2+48,w=1/(d*Math.sqrt(d));
   total+=w;for(let k=0;k<3;k++)rgb[k]+=w*s[k+2];
  }
  return total>0?rgb.map(v=>v/total):[244,219,201];
@@ -95,7 +101,12 @@ export function buildEyeLayers(openSource,layout){
    const px=(i/4)%W,py=Math.floor(i/(4*W)),skin=interpolateSkin(samples,px,py);
    // Ensure old iris pixels cannot leak through the interior. Feather only
    // a narrow perimeter; preserve naturally textured skin at the transition.
-   const a=clamp(mask[i+3]/205,0,1);
+   const opacity=clamp(mask[i+3]/205,0,1);
+   // Keep matching original skin/blush in the transition, but remove the
+   // eye's entire dark core. This avoids a visible skin-coloured sticker edge.
+   const delta=Math.max(...skin.map((v,k)=>Math.abs(v-src[i+k])));
+   const matchingSkin=isSkin(src,i)&&delta<15;
+   const a=matchingSkin?opacity*clamp(delta/15,.12,1):opacity;
    const grain=(((px*17+py*29)%13)-6)*.16;
    for(let k=0;k<3;k++)im.data[i+k]=Math.round(src[i+k]*(1-a)+(skin[k]+grain)*a);
    for(let k=0;k<4;k++)openPixels.data[i+k]=src[i+k];
@@ -164,20 +175,35 @@ function walkFrame(upper,i,dir,fabric,palette,rest=false){
  const im=g.getImageData(0,400,W,H-400);for(let j=0;j<im.data.length;j+=4){if(!im.data[j+3])continue;const n=((j*13)%17-8)*.36;for(let k=0;k<3;k++)im.data[j+k]+=n;}g.putImageData(im,0,400);
  if(dir==='left'){const m=canvas(),ctx=m.getContext('2d');ctx.translate(W,0);ctx.scale(-1,1);ctx.drawImage(c,0,0);return m;}return c;
 }
+// Stand and walk use a fixed no-eye body texture with two independent
+// transparent eye textures. No baked closed-face sprite is used at runtime.
+const png=c=>c.toDataURL('image/png');
+function mirror(src){
+ const c=canvas(),g=c.getContext('2d');g.translate(W,0);g.scale(-1,1);g.drawImage(src,0,0);return c;
+}
 export function buildResidentFrames(atlas,cells){
- const out={};
- for(const [name,eyes] of Object.entries(EYE_LAYOUT)){
-  const layers=buildEyeLayers(cell(atlas,cells,name),eyes);
-  out[name+'-repaired']=composeEyes(layers,true);
+ const out={},eyes={};
+ for(const [name,layout] of Object.entries(EYE_LAYOUT)){
+  const layers=buildEyeLayers(cell(atlas,cells,name),layout);
+  eyes[name]=layers;
+  const body=png(layers.base),opened=png(layers.opened),closed=png(layers.closed);
+  out[name]={base:body,eyes:opened};
+  out[name+'-repaired']={base:body,eyes:closed};
  }
- out['scratch-stable']=stableFace(cell(atlas,cells,'scratch'),cell(atlas,cells,'scratch-move'),[199,207,85,66]);
- out['yawn-stable']=stableFace(cell(atlas,cells,'yawn'),cell(atlas,cells,'yawn-move'),[190,190,88,48]);
- const upper=cell(atlas,cells,'stand'),closed=out['stand-repaired'],palette=fabricPalette(upper);
- out['walk-rest']=walkFrame(upper,0,'right',upper,palette,true);
- out['walk-rest-blink']=walkFrame(closed,0,'right',upper,palette,true);
- for(const dir of ['left','right'])for(let i=0;i<8;i++){
-  out['walk-'+dir+'-'+i]=walkFrame(upper,i,dir,upper,palette);
-  out['walk-'+dir+'-'+i+'-blink']=walkFrame(closed,i,dir,upper,palette);
+ out['scratch-stable']=png(stableFace(cell(atlas,cells,'scratch'),cell(atlas,cells,'scratch-move'),[199,207,85,66]));
+ out['yawn-stable']=png(stableFace(cell(atlas,cells,'yawn'),cell(atlas,cells,'yawn-move'),[190,190,88,48]));
+ const upper=cell(atlas,cells,'stand'),l=eyes.stand,palette=fabricPalette(upper);
+ for(const dir of ['left','right']){
+  const opened=png(dir==='left'?mirror(l.opened):l.opened);
+  const closed=png(dir==='left'?mirror(l.closed):l.closed);
+  for(let i=0;i<8;i++){
+   const name='walk-'+dir+'-'+i,base=png(walkFrame(l.base,i,dir,upper,palette));
+   out[name]={base,eyes:opened};out[name+'-blink']={base,eyes:closed};
+  }
+  if(dir==='right'){
+   const base=png(walkFrame(l.base,0,dir,upper,palette,true));
+   out['walk-rest']={base,eyes:opened};out['walk-rest-blink']={base,eyes:closed};
+  }
  }
- return Object.fromEntries(Object.entries(out).map(([n,c])=>[n,c.toDataURL('image/png')]));
+ return out;
 }

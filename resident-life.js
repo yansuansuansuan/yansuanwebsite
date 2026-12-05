@@ -1,4 +1,4 @@
-import { buildResidentFrames } from './resident-frame-art.js?v=3.8';
+import { buildResidentFrames } from './resident-frame-art.js?v=3.9';
 // Independently painted transparent poses. Furniture is always a separate, fixed layer.
 const GIRL='assets/scene/residents-girl-v3.webp', BIRD='assets/scene/residents-v2.webp';
 export const GIRL_CELLS=Object.fromEntries(['read','turn','settle','scratch','yawn','doze','read-blink','turn-blink','settle-blink','scratch-blink','scratch-move','scratch-move-blink','yawn-move','doze-move','stand','stand-blink','stand-move','stand-move-blink','watch','watch-blink','watch-move','watch-move-blink','stretch','stretch-blink','stretch-wide'].map((n,i)=>[n,[i%5,Math.floor(i/5)]]));
@@ -124,11 +124,24 @@ function paintSprite(sprite,v,kind){
  el.style.opacity=visible?v.alpha:0;el.tabIndex=visible&&v.alpha>.7?0:-1;
  if(visible){
   el.style.setProperty('--x',v.x.toFixed(3)+'%');el.style.setProperty('--y',v.y.toFixed(3)+'%');el.style.setProperty('--w',v.w+'%');if(kind==='girl'&&sprite.frames?.[v.frame]){
-   if(art.dataset.frame!==v.frame){art.dataset.frame=v.frame;art.style.backgroundImage='url("'+sprite.frames[v.frame]+'")';art.style.backgroundSize='100% 100%';art.style.backgroundPosition='center';}
+   if(art.dataset.frame!==v.frame){
+    art.dataset.frame=v.frame;
+    const entry=sprite.frames[v.frame];
+    if(typeof entry==='string'){
+     art.style.backgroundImage='url("'+entry+'")';
+     art.style.backgroundSize='100% 100%';art.style.backgroundPosition='center';delete art.dataset.eyeLayers;
+    }else{
+     // Two genuinely independent runtime layers. The rear texture remains
+     // identical between open and closed eyes; the front is transparent ink.
+     art.style.backgroundImage='url("'+entry.eyes+'"),url("'+entry.base+'")';
+     art.style.backgroundSize='100% 100%,100% 100%';art.style.backgroundPosition='center,center';
+     art.dataset.eyeLayers='separate';
+    }
+   }
   }else{
    const fallback=v.frame.endsWith('-repaired')?v.frame.replace('-repaired',''):v.frame==='scratch-stable'?'scratch':v.frame==='yawn-stable'?'yawn':v.frame.startsWith('walk-')?'stand':v.frame;
    if(art.style.backgroundImage){art.style.removeProperty('background-image');art.style.removeProperty('background-size');art.style.removeProperty('background-position');delete art.dataset.frame;}
-   setFrame(art,fallback,kind);
+   delete art.dataset.eyeLayers;setFrame(art,fallback,kind);
   }
  }
 }
