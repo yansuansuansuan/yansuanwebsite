@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "date": "2026-12-05",
+  "title": "周末夜，桌上有一杯奶茶",
+  "season": "winter",
+  "time": "night",
+  "life": [
+    {
+      "image": "room-media/2026-12-05/65f17dafcf60ad2f5508fe6698058594ecd6afbdcb31762d005237eebdf8ac18.webp",
+      "x": 63,
+      "y": 65,
+      "width": 4.6,
+      "rotation": -3
+    }
+  ]
+}
