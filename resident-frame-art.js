@@ -35,14 +35,50 @@ function eyeMask(poly){
  const c=canvas(),g=c.getContext('2d');
  g.filter='blur(1.2px)';g.beginPath();g.moveTo(...poly[0]);for(const p of poly.slice(1))g.lineTo(...p);g.closePath();g.fill();return g.getImageData(0,0,W,H).data;
 }
-function cheekColor(src,x,y){
+// Reconstruct missing skin from the immediately surrounding watercolor, rather
+// than painting a single cheek-coloured disk. Dark hair/lashes are not samples.
+function isSkin(src,i){
+ const r=src[i],g=src[i+1],b=src[i+2];
+ return src[i+3]>=248&&r>=190&&g>=142&&b>=113&&r>=g&&g>=b&&r-g<=67&&g-b<=43&&r-b<=103;
+}
+function boundarySamples(src,mask,poly,sx,sy){
+ const minX=Math.max(0,Math.min(...poly.map(p=>p[0]))-11),maxX=Math.min(W-1,Math.max(...poly.map(p=>p[0]))+11);
+ const minY=Math.max(0,Math.min(...poly.map(p=>p[1]))-11),maxY=Math.min(H-1,Math.max(...poly.map(p=>p[1]))+11);
  const samples=[];
- for(let dy=-5;dy<=7;dy++)for(let dx=-8;dx<=8;dx++){
-  const i=((y+dy)*W+x+dx)*4,r=src[i],g=src[i+1],b=src[i+2];
-  if(src[i+3]>=250&&r>205&&g>155&&b>130&&r>=g&&g>=b&&r-b<110)samples.push([r,g,b]);
+ for(let y=minY;y<=maxY;y+=2)for(let x=minX;x<=maxX;x+=2){
+  const i=(y*W+x)*4;
+  if(mask[i+3]>2||!isSkin(src,i))continue;
+  samples.push([x,y,src[i],src[i+1],src[i+2]]);
  }
- if(samples.length<8)return [244,213,191];
- return [0,1,2].map(k=>samples.map(c=>c[k]).sort((a,b)=>a-b)[Math.floor(samples.length*.60)]);
+ // Sparse profile eye: add actual cheek pixels as a second source of local tone.
+ if(samples.length<24)for(let y=sy-5;y<=sy+7;y+=2)for(let x=sx-7;x<=sx+7;x+=2){
+  const i=(y*W+x)*4;if(isSkin(src,i)&&mask[i+3]<3)samples.push([x,y,src[i],src[i+1],src[i+2]]);
+ }
+ return samples;
+}
+function interpolateSkin(samples,x,y){
+ // Distance-weighted boundary reconstruction: preserves cheek blush and upper
+ // face brightness at their respective sides instead of imposing a flat patch.
+ const rgb=[0,0,0];let total=0;
+ for(const s of samples){
+  const d=(x-s[0])**2+(y-s[1])**2+7,w=1/(d*Math.sqrt(d));
+  total+=w;for(let k=0;k<3;k++)rgb[k]+=w*s[k+2];
+ }
+ return total>0?rgb.map(v=>v/total):[244,219,201];
+}
+function lashStroke(c,lashes){
+ const [p,q]=lashes,[x0,y0]=p,[cx,cy,x1,y1]=q;
+ // A tapered watercolor lash, not a uniformly thick marker stroke.
+ const top=[],bottom=[];
+ for(let i=0;i<=24;i++){
+  const t=i/24,u=1-t,x=u*u*x0+2*u*t*cx+t*t*x1,y=u*u*y0+2*u*t*cy+t*t*y1;
+  const dx=2*u*(cx-x0)+2*t*(x1-cx),dy=2*u*(cy-y0)+2*t*(y1-cy),len=Math.hypot(dx,dy)||1;
+  const w=.22+1.05*Math.sin(Math.PI*t)**.72;
+  top.push([x-dy/len*w,y+dx/len*w]);bottom.push([x+dy/len*w,y-dx/len*w]);
+ }
+ c.beginPath();c.moveTo(...top[0]);for(const p of top.slice(1))c.lineTo(...p);for(const p of bottom.reverse())c.lineTo(...p);c.closePath();c.fillStyle='#76554a';c.fill();
+ // Thin outer lash with a natural tapered end; no skin or opaque eye patch.
+ c.beginPath();c.moveTo(x1-2,y1+1);c.quadraticCurveTo(x1+.2,y1-1,x1+1.5,y1-3.2);c.strokeStyle='#76554a';c.lineWidth=.85;c.lineCap='round';c.stroke();
 }
 export function buildEyeLayers(openSource,layout){
  const base=canvas(),b=base.getContext('2d',{willReadFrequently:true});b.drawImage(openSource,0,0);
@@ -51,22 +87,21 @@ export function buildEyeLayers(openSource,layout){
  const closed=canvas(),c=closed.getContext('2d');
  const maskUnion=new Uint8Array(W*H);
  for(const [poly,sx,sy,lashes] of layout){
-  const mask=eyeMask(poly),skin=cheekColor(src,sx,sy);
+  const mask=eyeMask(poly),samples=boundarySamples(src,mask,poly,sx,sy);
+  if(samples.length<8)throw Error('Insufficient real skin samples for eye layer');
+  // Build a continuous skin field and then blend only the subpixel seam.
   for(let i=0;i<src.length;i+=4){
    if(!mask[i+3]||src[i+3]<248)continue;
-   // Fully remove the original eye in the core; blend only the outer skin seam.
-   // No dark source pixels are copied into the regenerated skin.
-   const a=Math.min(1,mask[i+3]/225),px=(i/4)%W,py=Math.floor(i/(4*W));
-   const shade=clamp((py-sy)*.065,-3,3),texture=(((px*17+py*29)%11)-5)*.25;
-   for(let k=0;k<3;k++)im.data[i+k]=Math.round(src[i+k]*(1-a)+(skin[k]+shade+texture)*a);
-   // Open-eye layer is an exact cutout from the original; it restores the base
-   // wherever we changed it, including the feathered edge.
+   const px=(i/4)%W,py=Math.floor(i/(4*W)),skin=interpolateSkin(samples,px,py);
+   // Ensure old iris pixels cannot leak through the interior. Feather only
+   // a narrow perimeter; preserve naturally textured skin at the transition.
+   const a=clamp(mask[i+3]/205,0,1);
+   const grain=(((px*17+py*29)%13)-6)*.16;
+   for(let k=0;k<3;k++)im.data[i+k]=Math.round(src[i+k]*(1-a)+(skin[k]+grain)*a);
    for(let k=0;k<4;k++)openPixels.data[i+k]=src[i+k];
    maskUnion[i/4]=1;
   }
-  const [p0,p1]=lashes;
-  c.beginPath();c.moveTo(...p0);c.quadraticCurveTo(...p1);c.strokeStyle='#76554a';c.lineWidth=2.4;c.lineCap='round';c.stroke();
-  c.beginPath();c.moveTo(p1[2]-2,p1[3]+1);c.lineTo(p1[2]+1,p1[3]-3);c.strokeStyle='#76554a';c.lineWidth=1.35;c.stroke();
+  lashStroke(c,lashes);
  }
  b.putImageData(im,0,0);o.putImageData(openPixels,0,0);
  return {base,opened,closed,mask:maskUnion};
