@@ -1,3 +1,4 @@
+import { buildResidentFrames } from './resident-frame-art.js?v=3.4';
 // Independently painted transparent poses. Furniture is always a separate, fixed layer.
 const GIRL='assets/scene/residents-girl-v3.webp', BIRD='assets/scene/residents-v2.webp';
 export const GIRL_CELLS=Object.fromEntries(['read','turn','settle','scratch','yawn','doze','read-blink','turn-blink','settle-blink','scratch-blink','scratch-move','scratch-move-blink','yawn-move','doze-move','stand','stand-blink','stand-move','stand-move-blink','watch','watch-blink','watch-move','watch-move-blink','stretch','stretch-blink','stretch-wide'].map((n,i)=>[n,[i%5,Math.floor(i/5)]]));
@@ -36,8 +37,8 @@ export function stepActor(a,dt){
 }
 const clips={
  page:{ms:1650,frames:[[0,'read'],[220,'turn'],[850,'settle'],[1250,'read']]},
- scratch:{ms:3100,frames:[[0,'read'],[180,'scratch'],[2580,'read']]},
- yawn:{ms:3200,frames:[[0,'read'],[300,'yawn'],[2650,'read']]},
+ scratch:{ms:3100,frames:[[0,'read'],[180,'scratch'],[700,'scratch-stable'],[1220,'scratch'],[1710,'scratch-stable'],[2240,'scratch'],[2580,'read']]},
+ yawn:{ms:3200,frames:[[0,'read'],[300,'yawn'],[950,'yawn-stable'],[1950,'yawn'],[2650,'read']]},
  doze:{ms:5500,frames:[[0,'read'],[350,'doze'],[1800,'doze-move'],[3100,'doze'],[4500,'doze-move'],[5100,'read']]}
 };
 const at=(seq,t)=>{let result=seq[0][1];for(const [s,f] of seq){if(s>t)break;result=f;}return result;};
@@ -59,12 +60,15 @@ export function girlFrame(a,blink){
    else if(cycle>=6500&&cycle<9300){frame=standing?'watch':'stand';action='glance';}
    else if(cycle>=12500&&cycle<15000){frame=standing?'stand-move':'watch-move';action='nod';}
   }
+ }else if(state==='walk'){
+  const q=(t%4800)/4800,dir=q<.5?'right':'left';
+  action='walk';frame='walk-'+dir+'-'+Math.floor((t%800)/100);
  }else{
   action='stretch';frame=at([[0,'stretch'],[1900,'stretch-wide'],[5000,'stretch'],[7600,'stretch-wide']],age);
  }
- // Do not use misregistered eyelid assets. Keep the face fixed during scratch/yawn.
  const standing=state==='stand'||state==='watch';
- if(!standing&&action!=='scratch'&&action!=='yawn'&&blink&&GIRL_CELLS[frame+'-blink'])frame+='-blink';
+ if(standing&&blink&&GIRL_CELLS[frame+'-blink'])frame+='-repaired';
+ else if(!standing&&state!=='walk'&&action!=='scratch'&&action!=='yawn'&&blink&&GIRL_CELLS[frame+'-blink'])frame+='-blink';
  return {frame,action,eyeFrame:null};
 }
 export function viewActor(a,kind='bird'){
@@ -75,7 +79,8 @@ export function viewActor(a,kind='bird'){
  const blink=a.forceBlink>0||((a.age+480)%4300>=4020&&(a.age+480)%4300<4230);
  if(kind==='girl'){
   const g=girlFrame(a,blink);
-  return {...(p.state==='home'?SEAT:{x,y,w:p.w}),state:p.state,alpha,phase:a.phase,blink,...g};
+  const q=(a.elapsed%4800)/4800,dx=p.state==='walk'&&a.phase==='hold'?8*(1-Math.abs(2*q-1)):0;
+  return {...(p.state==='home'?SEAT:{x:x+dx,y,w:p.w}),state:p.state,alpha,phase:a.phase,blink,...g};
  }
  let base=p.state,action=p.state;
  if(base==='fly'&&Math.floor(a.age/185)%2===1)base='fly-flex';
@@ -101,23 +106,29 @@ function paintSprite(sprite,v,kind){
  el.dataset.state=v.state;el.dataset.phase=v.phase;el.dataset.visible=String(visible);el.dataset.blink=String(v.blink);el.dataset.action=v.action;
  el.style.opacity=visible?v.alpha:0;el.tabIndex=visible&&v.alpha>.7?0:-1;
  if(visible){
-  el.style.setProperty('--x',v.x.toFixed(3)+'%');el.style.setProperty('--y',v.y.toFixed(3)+'%');el.style.setProperty('--w',v.w+'%');setFrame(art,v.frame,kind);
-
+  el.style.setProperty('--x',v.x.toFixed(3)+'%');el.style.setProperty('--y',v.y.toFixed(3)+'%');el.style.setProperty('--w',v.w+'%');if(kind==='girl'&&sprite.frames?.[v.frame]){
+   if(art.dataset.frame!==v.frame){art.dataset.frame=v.frame;art.style.backgroundImage='url("'+sprite.frames[v.frame]+'")';art.style.backgroundSize='100% 100%';art.style.backgroundPosition='center';}
+  }else{
+   const fallback=v.frame.endsWith('-repaired')?v.frame.replace('-repaired','-blink'):v.frame==='scratch-stable'?'scratch':v.frame==='yawn-stable'?'yawn':v.frame.startsWith('walk-')?'stand':v.frame;
+   if(art.style.backgroundImage){art.style.removeProperty('background-image');art.style.removeProperty('background-size');art.style.removeProperty('background-position');delete art.dataset.frame;}
+   setFrame(art,fallback,kind);
+  }
  }
 }
 function reviewPanel(onGirl,onBird,onAuto){
  if(!new URLSearchParams(location.search).has('resident-review'))return;
  const panel=document.createElement('aside');panel.className='resident-review';panel.setAttribute('aria-label','角色动作预览');
  const row=(label,items,fn)=>{const div=document.createElement('div'),title=document.createElement('b');title.textContent=label;div.append(title);for(const [value,name] of items){const button=document.createElement('button');button.type='button';button.dataset.review=value;button.textContent=name;button.addEventListener('click',()=>fn(value));div.append(button);}panel.append(div);};
- row('小人',[['home','读书'],['page','翻页'],['scratch','挠头'],['yawn','哈欠'],['doze','瞌睡'],['stand','站立'],['watch','看窗'],['stretch','伸懒腰']],onGirl);
+ row('小人',[['home','读书'],['page','翻页'],['scratch','挠头'],['yawn','哈欠'],['doze','瞌睡'],['stand','站立'],['watch','看窗'],['stretch','伸懒腰'],['blink','闭眼检查'],['walk','走路样片']],onGirl);
  row('鹦鹉',[['bird-home','休息'],['fly','飞行'],['perch','停栖'],['preen','梳羽']],onBird);
  const auto=document.createElement('button');auto.type='button';auto.dataset.review='auto';auto.textContent='恢复自动活动';auto.addEventListener('click',onAuto);panel.append(auto);document.body.append(panel);
 }
 async function decode(url,w,h){const im=new Image();im.src=url;await im.decode();if(im.naturalWidth!==w||im.naturalHeight!==h)throw Error('invalid atlas');return im;}
 export async function mountResidentLife(scene){
  const originalGirl=scene.querySelector('#resident-girl'),originalBird=scene.querySelector('#resident-bird'),status=scene.querySelector('#resident-status');
- try{await Promise.all([decode(GIRL,1920,2880),decode(BIRD,1536,2304)]);}catch{scene.dataset.residentArt='fallback';return;}
+ let atlas;try{[atlas]=await Promise.all([decode(GIRL,1920,2880),decode(BIRD,1536,2304)]);}catch{scene.dataset.residentArt='fallback';return;}
  const seat=sprite(scene,'pose-chair'),girl=sprite(scene,'roaming-girl',true),bird=sprite(scene,'roaming-bird',true);
+ try{girl.frames=buildResidentFrames(atlas,GIRL_CELLS);scene.dataset.frameArt='ready';}catch(e){scene.dataset.frameArt='fallback';console.warn('New character frames unavailable',e);}
  setFrame(seat.art,'chair');seat.el.style.setProperty('--x','30.55%');seat.el.style.setProperty('--y','88.6%');seat.el.style.setProperty('--w','22.8%');
  seat.el.dataset.visible='true';seat.el.style.opacity='1';seat.el.tabIndex=-1;
  const makeGirl=()=>createActor(girlPlan(Math.random,scene.dataset.time==='night')),makeBird=()=>createActor(birdPlan(Math.random,scene.dataset.time==='night'));
@@ -142,7 +153,8 @@ export async function mountResidentLife(scene){
  }
  function selectGirl(n){
   if(scene.dataset.motion!=='on')return;
-  const seated=n==='home'||!!clips[n],target=seated?home(900000):n==='stand'?pose('stand',43,84,24.7,900000):n==='watch'?pose('watch',55,74,23.2,900000):pose('stretch',46,83,24.8,900000);
+  if(n==='blink'){if(['stand','watch'].includes(currentState(g))){g.forceBlink=1800;render();}return;}
+  const seated=n==='home'||!!clips[n],target=seated?home(900000):n==='stand'?pose('stand',43,84,24.7,900000):n==='watch'?pose('watch',55,74,23.2,900000):n==='walk'?pose('walk',43,84,24.7,900000):pose('stretch',46,83,24.8,900000);
   overrideG=true;pendingG=null;
   if(currentState(g)==='home'&&seated){g=createActor([target]);if(clips[n])g.manual={action:n,ms:clips[n].ms};}
   else{g.plan=[{...g.plan[g.index],ms:0},target];g.index=0;g.phase='out';g.elapsed=0;g.done=false;if(clips[n])g.manual={action:n,ms:clips[n].ms+FADE*2};}
@@ -153,7 +165,7 @@ export async function mountResidentLife(scene){
   const target=n==='bird-home'?home(900000):n==='fly'?{state:'fly',x:69,y:60,w:10.3,toX:74,toY:37,ms:3100}:pose(n,66,55,6.4,900000);
   overrideB=true;b.plan=[{...b.plan[b.index],ms:0},target];b.index=0;b.phase='out';b.elapsed=0;b.done=false;render();
  }
- girl.el.addEventListener('click',()=>{if(scene.dataset.motion!=='on')return;if(currentState(g)==='home'){g.manual={action:'page',ms:clips.page.ms};g.manualAge=0;}status.textContent=currentState(g)==='home'?'女孩翻了一页书。':'女孩正在房间里休息。';render();});
+ girl.el.addEventListener('click',()=>{if(scene.dataset.motion!=='on')return;if(currentState(g)==='home'){g.manual={action:'page',ms:clips.page.ms};g.manualAge=0;}else if(['stand','watch'].includes(currentState(g)))g.forceBlink=160;status.textContent=currentState(g)==='home'?'女孩翻了一页书。':'女孩正在房间里休息。';render();});
  bird.el.addEventListener('click',()=>{if(scene.dataset.motion==='on'){b.forceBlink=220;render();}});
  reviewPanel(selectGirl,selectBird,()=>{overrideG=overrideB=false;pendingG=pendingB=null;g=makeGirl();b=makeBird();render();});
  new MutationObserver(sync).observe(scene,{attributes:true,attributeFilter:['data-motion']});

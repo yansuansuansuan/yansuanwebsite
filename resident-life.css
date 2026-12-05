@@ -44,3 +44,5 @@ button.pose-actor:focus-visible{outline:1px dashed #ad896d;outline-offset:2px;bo
 @keyframes standing-shift{0%,100%{transform:rotate(0)}38%,64%{transform:rotate(-2.2deg) scaleY(.993)}}
 @keyframes standing-glance{0%,100%{transform:rotate(0) scaleX(1)}25%,70%{transform:rotate(1.5deg) scaleX(.985)}}
 @keyframes standing-nod{0%,100%{transform:rotate(0) scaleY(1)}30%{transform:rotate(1.3deg) scaleY(.977)}55%{transform:rotate(-.5deg) scaleY(1.003)}75%{transform:rotate(.7deg) scaleY(.99)}}
+
+.roaming-girl[data-state="walk"] .pose-art{animation:none}
