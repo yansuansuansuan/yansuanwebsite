@@ -23,7 +23,7 @@ try{
     await page.waitForTimeout(1300);
     await page.locator('#resident-bird').click({position:{x:20,y:9}});
     await page.waitForFunction(()=>document.querySelector('#resident-bird').dataset.action==='flutter');
-    await page.waitForTimeout(380);await page.screenshot({path:out+'/'+name+'-bird.png'});
+    await page.waitForTimeout(380);assert.equal(await page.locator('.bird-art').evaluate(e=>getComputedStyle(e).visibility),'visible');await page.screenshot({path:out+'/'+name+'-bird.png'});
     const lamp=page.locator('.lamp');const before=await lamp.getAttribute('aria-pressed');
     await lamp.click();assert.notEqual(await lamp.getAttribute('aria-pressed'),before);
     await page.locator('.calendar').click();await page.waitForFunction(()=>document.querySelector('#calendar-dialog').open);
@@ -38,7 +38,7 @@ try{
     await page.screenshot({path:out+'/'+name+'-rain.png'});
     await page.locator('.player').click();await page.waitForFunction(()=>document.querySelector('#music-dialog').open);
     await page.locator('#music-dialog .close').click();
-    await page.locator('.journal').click();await page.waitForFunction(()=>document.querySelector('#reader').open,{timeout:15000});
+    await page.locator('.journal').click();await page.waitForFunction(()=>document.querySelector('#reader').open,null,{timeout:15000});
     assert.equal(await page.locator('#journal-access').evaluate(e=>e.open),false);
     await page.waitForTimeout(1000);await page.screenshot({path:out+'/'+name+'-journal.png'});
     await page.locator('#reader-back').click();await page.waitForFunction(()=>!document.querySelector('#reader').open);

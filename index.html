@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f7ecdf">
   <title>个人手帐屋</title>
-  <link rel="stylesheet" href="style.css?v=1.0.0">
+  <link rel="stylesheet" href="style.css?v=1.0.1">
   <link rel="stylesheet" href="journal/reader.css?v=0.9.7">
   <link rel="preload" as="image" href="assets/scene/room.webp">
 </head>
@@ -51,9 +51,11 @@
           <img class="bird" src="assets/scene/bird.webp" width="339" height="223" alt="">
           <svg class="resident-overlay bird-art" viewBox="0 0 339 223" aria-hidden="true">
             <defs>
-              <clipPath id="bird-head-cut" clipPathUnits="userSpaceOnUse"><path d="M0 0H183 L184 81 Q180 104 159 122 Q142 139 138 169 Q128 200 143 213 L58 223 L0 223Z"/></clipPath>
+              <clipPath id="bird-head-cut" clipPathUnits="userSpaceOnUse"><path d="M0 0H183 L184 81 Q180 104 159 122 Q142 139 138 169 Q128 200 143 213 L0 216Z"/></clipPath>
+              <clipPath id="bird-body-cut" clipPathUnits="userSpaceOnUse"><path d="M178 0 H339 V223 H0 V213 L137 210 Q122 200 132 169 Q136 139 153 122 Q174 104 178 81Z"/></clipPath>
               <clipPath id="bird-wing-cut" clipPathUnits="userSpaceOnUse"><path d="M145 132 Q174 116 210 134 Q242 147 280 173 Q266 194 232 205 Q182 209 151 187 Q136 163 145 132Z"/></clipPath>
             </defs>
+            <image href="assets/scene/bird.webp" width="339" height="223" clip-path="url(#bird-body-cut)"/>
             <g class="bird-head" clip-path="url(#bird-head-cut)">
               <image href="assets/scene/bird.webp" width="339" height="223"/>
               <g class="bird-open-eye">

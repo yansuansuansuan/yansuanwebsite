@@ -184,15 +184,11 @@ select { min-height: 44px; border: 1px solid var(--line); background: #fffbf3; b
   padding:.25em .55em; border-radius:1.2em; color:#815744; background:#fff5e9e8; transform:translate(-50%,-20%); box-shadow:0 1px 5px #78523e20; }
 .girl-lids, .girl-page, .bird-open-eye { opacity:0; }
 .girl-page { transform-box:fill-box; transform-origin:right bottom; }
-.bird-head { transform-origin:139px 163px; }
-.bird-wing { transform-origin:157px 153px; }
+.bird-head { transform-box:view-box; transform-origin:139px 163px; }
+.bird-wing { transform-box:view-box; transform-origin:157px 153px; }
 .bird-art { visibility:hidden; }
-.scene[data-motion="on"] .bird-art { visibility:visible; }
-.scene[data-motion="on"] .resident-bird > .bird { clip-path:polygon(0 100%, 0 0, 0 0, 54% 0,54% 36%,47% 55%,41% 76%,43% 96%,100% 96%,100% 0,100% 100%); clip-path:none; }
-.scene[data-motion="on"] .resident-bird > .bird {
-  /* Keep the perch and body fixed; remove the head from the lower copy. */
-  clip-path:polygon(0 0,0 100%,43% 100%,43% 96%,38% 91%,40% 76%,44% 62%,53% 46%,55% 36%,55% 0,100% 0,100% 100%,0 100%);
-}
+.scene[data-motion="on"] .resident-bird[data-action] .bird-art { visibility:visible; }
+.scene[data-motion="on"] .resident-bird[data-action] > .bird { opacity:0; }
 .scene[data-motion="on"] .resident-girl[data-action="blink"] .girl-lids { animation:girl-blink .33s both; }
 .scene[data-motion="on"] .resident-girl[data-action="read"] .girl-page { animation:page-flutter 1.55s ease-in-out both; }
 .scene[data-motion="on"] .resident-girl[data-action="read"] .girl-lids { animation:girl-blink .34s .25s both; }
@@ -206,7 +202,7 @@ select { min-height: 44px; border: 1px solid var(--line); background: #fffbf3; b
 @keyframes page-flutter { 0%,100%{opacity:0;transform:scaleX(.1)} 25%{opacity:.96;transform:scaleX(.58) skewY(-4deg)} 60%{opacity:.9;transform:scaleX(1)} 84%{opacity:.6;transform:scaleX(.28)} }
 @keyframes bird-peek { 0%,100%{transform:rotate(0)} 34%,58%{transform:rotate(-4deg) translateY(-1px)} 77%{transform:rotate(1.2deg)} }
 @keyframes bird-eyes { 0%,14%,94%,100%{opacity:0} 23%,77%{opacity:1} }
-@keyframes wing-flutter { 0%,100%{transform:rotate(0)} 22%,56%{transform:rotate(-7deg) translateY(-2px)} 39%,78%{transform:rotate(1.5deg)} }
+@keyframes wing-flutter { 0%,100%{transform:rotate(0)} 22%,56%{transform:rotate(-4deg) translateY(-1px)} 39%,78%{transform:rotate(1.5deg)} }
 @keyframes resident-reply { 0%,100%{opacity:0;transform:translate(-50%,-10%)} 20%,75%{opacity:1;transform:translate(-50%,-50%)} }
 .ambient-room { position:absolute; inset:0; z-index:1; pointer-events:none; overflow:hidden; }
 .lamp-bloom { position:absolute; left:0%; top:8%; width:32%; height:76%; background:radial-gradient(ellipse,#ffe4a632 0%,#ffd68a11 45%,transparent 73%); opacity:0; }
@@ -226,6 +222,6 @@ select { min-height: 44px; border: 1px solid var(--line); background: #fffbf3; b
 @media (prefers-reduced-motion:reduce) {
   .resident *, .ambient-room *, .window-drift { animation:none!important; transition:none!important; }
   .bird-art { visibility:hidden!important; }
-  .characters .resident-bird > .bird { clip-path:none!important; }
+  .characters .resident-bird > .bird { opacity:1!important; }
   .sun-dust,.window-drift { display:none; }
 }
