@@ -26,11 +26,11 @@ button.pose-actor:focus-visible{outline:1px dashed #ad896d;outline-offset:2px;bo
 @keyframes pose-flight{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2.4%) scale(1.007,1.012)}}
 /* Existing home poses keep their original illustration. The amplitude is tiny
    and the floor contact stays fixed. The original eyelid/peek animation remains. */
-.scene[data-motion="on"] #resident-girl:not([data-away="true"]){transform-origin:50% 100%;animation:home-girl-breathe 3.6s ease-in-out infinite}
-.scene[data-motion="on"] #resident-bird:not([data-away="true"]){transform-origin:50% 100%;animation:home-bird-breathe 2.8s ease-in-out infinite}
+.scene[data-motion="on"] #resident-girl:not([data-away="true"]) > img,.scene[data-motion="on"] #resident-girl:not([data-away="true"]) > .resident-overlay{transform-origin:50% 100%;animation:home-girl-breathe 3.6s ease-in-out infinite}
+.scene[data-motion="on"] #resident-bird:not([data-away="true"]) > img,.scene[data-motion="on"] #resident-bird:not([data-away="true"]) > .resident-overlay{transform-origin:50% 100%;animation:home-bird-breathe 2.8s ease-in-out infinite}
 @keyframes home-girl-breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.004)}}
 @keyframes home-bird-breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.018)}}
 .scene[data-motion="paused"] .pose-art{animation-play-state:paused!important}
 .scene[data-motion="off"] .pose-actor{visibility:hidden!important;pointer-events:none!important}
-.scene[data-motion="off"] .characters .resident{opacity:1!important;animation:none!important}
-@media(prefers-reduced-motion:reduce){.pose-actor{visibility:hidden!important;pointer-events:none!important}.pose-art,.characters .resident{animation:none!important}}
+.scene[data-motion="off"] .characters .resident{opacity:1!important}.scene[data-motion="off"] .characters .resident > img,.scene[data-motion="off"] .characters .resident > .resident-overlay{animation:none!important}
+@media(prefers-reduced-motion:reduce){.pose-actor{visibility:hidden!important;pointer-events:none!important}.pose-art,.characters .resident,.characters .resident > img,.characters .resident > .resident-overlay{animation:none!important}}

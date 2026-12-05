@@ -22,7 +22,7 @@ try{
   if(state.g.alpha>.1&&state.g.alpha<.9)fadeG=true;
   if(state.b.alpha>.1&&state.b.alpha<.9)fadeB=true;
   if(state.g.state!=='home')assert.equal(state.chair,'true');
-  if(state.b.state==='fly'){flyPositions.add(state.b.x);if(state.b.frame?.includes('flex'))wing=true;}
+  if(state.b.state==='fly'){assert(parseFloat(state.b.x)>=69,'flight must stay in right-hand corridor');flyPositions.add(state.b.x);if(state.b.frame?.includes('flex'))wing=true;}
   if(seenG.size===3&&state.g.state==='home'&&state.g.original)returnedG=true;
   if(seenB.size===3&&state.b.state==='home'&&state.b.original)returnedB=true;
   if(returnedG&&returnedB&&blinkG.size===3&&blinkB.size===3)break;

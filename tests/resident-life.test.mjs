@@ -5,7 +5,7 @@ for(const [plan,expected] of [[girlPlan(()=>.2),['stand','watch','stretch']],[bi
   for(let i=0;i<3000&&!a.done;i++){
    stepActor(a,20);const v=viewActor(a);states.add(v.state);phases.add(v.phase);if(v.blink)blinks.add(v.state);frames.add(v.frame);
    assert(v.alpha>=0&&v.alpha<=1);
-   if(v.state!=='home'){assert(CELLS[v.frame]);assert(v.x>=30&&v.x<=75);assert(v.y>=30&&v.y<=90);}
+   if(v.state!=='home'){assert(CELLS[v.frame]);assert(v.x>=30&&v.x<=75);assert(v.y>=30&&v.y<=90);if(v.state==='fly')assert(v.x>=69&&v.x<=74);}
    if(v.state!==prev.state){assert(v.alpha<.04);assert(prev.alpha<.04);fadeChanges++;}
    prev=v;
   }

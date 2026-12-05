@@ -14,11 +14,11 @@ export function girlPlan(random=Math.random,night=false){
  return [home(night?8500:5600),...order,home(6500+random()*2500)];
 }
 export function birdPlan(random=Math.random,night=false){
- const x=random()<.5?62:68;
+ const x=random()<.5?66:68;
  const perch=pose('perch',x,55,6.4,4800+random()*1200);
  const preen=pose('preen',x,55,6.4,3600+random()*1000);
  const fly= (from,to,ms)=>({state:'fly',x:from.x,y:from.y,w:10.3,toX:to.x,toY:to.y,ms});
- return [home(night?8100:4900),fly({x:47,y:60},{x,y:42},3000),perch,preen,fly({x,y:43},{x:47,y:60},2900),home(6000+random()*2200)];
+ return [home(night?8100:4900),fly({x:69,y:60},{x:74,y:37},3000),perch,preen,fly({x:72,y:37},{x:69,y:60},2900),home(6000+random()*2200)];
 }
 export function createActor(plan){return {plan,index:0,phase:'hold',elapsed:0,age:0,done:false,blink:0,forceBlink:0};}
 export function currentState(a){return a.plan[a.index].state;}
