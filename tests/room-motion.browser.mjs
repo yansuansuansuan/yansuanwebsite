@@ -19,8 +19,8 @@ try{
     await page.screenshot({path:out+'/'+name+'-idle.png'});
     await page.locator('#resident-girl').click({position:{x:35,y:45}});
     await page.waitForFunction(()=>document.querySelector('#resident-girl').dataset.action==='read');
-    await page.waitForTimeout(490);await page.screenshot({path:out+'/'+name+'-girl.png'});
-    await page.waitForTimeout(1300);
+    await page.waitForTimeout(360);await page.screenshot({path:out+'/'+name+'-girl.png'});
+    await page.waitForTimeout(1500);
     await page.locator('#resident-bird').click({position:{x:20,y:9}});
     await page.waitForFunction(()=>document.querySelector('#resident-bird').dataset.action==='flutter');
     await page.waitForTimeout(380);assert.equal(await page.locator('.bird-art').evaluate(e=>getComputedStyle(e).visibility),'visible');await page.screenshot({path:out+'/'+name+'-bird.png'});

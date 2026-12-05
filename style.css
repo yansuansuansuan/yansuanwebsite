@@ -198,8 +198,8 @@ select { min-height: 44px; border: 1px solid var(--line); background: #fffbf3; b
 .scene[data-motion="on"] .resident-bird[data-action="flutter"] .bird-wing { animation:wing-flutter .9s ease-in-out both; }
 .scene[data-motion="on"] .resident-bird[data-action="flutter"] .bird-open-eye { animation:bird-eyes 1.7s ease-in-out both; }
 .scene[data-motion="on"] .resident[data-interactive="true"] .resident-note { animation:resident-reply 1.75s ease both; }
-@keyframes girl-blink { 0%,100%{opacity:0} 31%,64%{opacity:1} }
-@keyframes page-flutter { 0%,100%{opacity:0;transform:scaleX(.1)} 25%{opacity:.96;transform:scaleX(.58) skewY(-4deg)} 60%{opacity:.9;transform:scaleX(1)} 84%{opacity:.6;transform:scaleX(.28)} }
+@keyframes girl-blink { 0%,100%{opacity:0;animation-timing-function:steps(1,end)} 24%{opacity:1;animation-timing-function:steps(1,end)} 66%{opacity:0;animation-timing-function:steps(1,end)} }
+@keyframes page-flutter { 0%,100%{opacity:0;transform:scaleX(.1)} 25%{opacity:1;transform:scaleX(.58) skewY(-8deg) translateY(-5px)} 60%{opacity:1;transform:scaleX(1) translateY(-3px)} 84%{opacity:1;transform:scaleX(.28)} }
 @keyframes bird-peek { 0%,100%{transform:rotate(0)} 34%,58%{transform:rotate(-4deg) translateY(-1px)} 77%{transform:rotate(1.2deg)} }
 @keyframes bird-eyes { 0%,14%,94%,100%{opacity:0} 23%,77%{opacity:1} }
 @keyframes wing-flutter { 0%,100%{transform:rotate(0)} 22%,56%{transform:rotate(-4deg) translateY(-1px)} 39%,78%{transform:rotate(1.5deg)} }
