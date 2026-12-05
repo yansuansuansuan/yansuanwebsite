@@ -36,20 +36,7 @@ button.pose-actor:focus-visible{outline:1px dashed #ad896d;outline-offset:2px;bo
 .resident-review{position:fixed;bottom:max(8px,env(safe-area-inset-bottom));left:50%;translate:-50% 0;z-index:20;width:max-content;max-width:calc(100vw - 18px);padding:8px 10px;background:#fff8edee;border:1px solid #c3a88c;border-radius:14px;box-shadow:0 3px 15px #55403225;color:#6c5242;font:13px/1.4 system-ui,sans-serif;text-align:center}
 .resident-review div{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;margin-bottom:4px}.resident-review b{font-weight:600;margin-right:4px}.resident-review button{background:#fffdf7;color:#6c5242;border:1px solid #d7c0aa;border-radius:8px;padding:6px 8px;cursor:pointer;font:inherit}.resident-review button:hover,.resident-review button:focus-visible{background:#f4e2ca}
 
-/* Standing actions move from the planted feet, with an eye-only blink inside the same art layer. */
-.pose-eyelids{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;visibility:hidden;z-index:3}
-.pose-eyelids[data-visible="true"]{visibility:visible}
-.step-leg,.step-torso{display:none;position:absolute;inset:0;pointer-events:none;background-image:url('assets/scene/residents-girl-v3.webp');background-size:500% 500%;background-position:var(--cell-x) var(--cell-y);background-repeat:no-repeat}
-.roaming-girl[data-action="walk"] .pose-art{background-image:none;animation:standing-walk .6s ease-in-out infinite;transform-origin:50% 97%}
-.roaming-girl[data-action="walk"] .step-leg,.roaming-girl[data-action="walk"] .step-torso{display:block}
-.step-torso{clip-path:inset(0 0 30% 0);z-index:2}
-.step-leg-a{clip-path:polygon(0 65%,50% 65%,50% 100%,0 100%);transform-origin:43% 65%;animation:step-leg .6s ease-in-out infinite alternate;z-index:1}
-.step-leg-b{clip-path:polygon(50% 65%,100% 65%,100% 100%,50% 100%);transform-origin:57% 65%;animation:step-leg .6s ease-in-out infinite alternate-reverse;z-index:1}
-@keyframes step-leg{0%{transform:rotate(-3deg) translateY(-.3%)}100%{transform:rotate(3deg) translateY(-1.2%)}}
-@keyframes standing-walk{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-.8%) rotate(.6deg)}}
-.scene[data-motion="paused"] .step-leg{animation-play-state:paused!important}
-.scene[data-motion="off"] .step-leg{animation:none!important}
-@media(prefers-reduced-motion:reduce){.step-leg{animation:none!important}}
+/* Whole, uncut standing sprites. No painted eye overlays or detached leg layers. */
 .roaming-girl[data-state="stand"] .pose-art,.roaming-girl[data-state="watch"] .pose-art{transform-origin:50% 98%}
 .roaming-girl[data-action="shift-weight"] .pose-art{animation:standing-shift 2.8s ease-in-out both}
 .roaming-girl[data-action="glance"] .pose-art{animation:standing-glance 2.8s ease-in-out both}

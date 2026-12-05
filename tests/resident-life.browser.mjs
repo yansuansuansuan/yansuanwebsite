@@ -11,7 +11,7 @@ try{
  const fixed=await chair.boundingBox();assert(fixed);
  const checkChair=async()=>{assert.deepEqual(await chair.boundingBox(),fixed);assert.equal(await chair.evaluate(e=>+getComputedStyle(e).opacity),1);assert.equal(await page.locator('#resident-girl').evaluate(e=>getComputedStyle(e).display),'none');};
  await checkChair();await page.screenshot({path:out+'/'+name+'-v3-reading.png'});
- for(const [action,frame] of [['page','turn'],['scratch','scratch-move'],['yawn','yawn-move'],['doze','doze-move']]){
+ for(const [action,frame] of [['page','turn'],['scratch','scratch'],['yawn','yawn'],['doze','doze-move']]){
   await page.locator('[data-review="'+action+'"]').click();
   await page.waitForFunction(f=>document.querySelector('.roaming-girl .pose-art').dataset.frame===f,frame,{timeout:8000});
   assert.equal(await girl.getAttribute('data-state'),'home');await checkChair();await page.screenshot({path:out+'/'+name+'-v3-'+action+'.png'});
@@ -23,18 +23,14 @@ try{
   if(action!=='stretch'){
    assert.equal(await girl.getAttribute('data-action'),'shift-weight');
    assert.equal(await art.evaluate(e=>getComputedStyle(e).animationName),'standing-shift');
-   const eyes=girl.locator('.pose-eyelids');
-   await page.waitForFunction(()=>document.querySelector('.roaming-girl .pose-eyelids').dataset.visible==='true',null,{timeout:6000});
-   assert.equal(await eyes.evaluate(e=>getComputedStyle(e).visibility),'visible');
-   assert.equal(await page.locator('#scene').getAttribute('data-blink-art'),'clean');
-   assert(await eyes.evaluate(e=>{const d=e.getContext('2d').getImageData(0,0,e.width,e.height).data;return d.some((v,i)=>i%4===3&&v===255);}));
-   await page.locator('[data-review="blink"]').click();
-   await page.screenshot({path:out+'/'+name+'-v32-'+action+'-closed.png'});
+   assert.equal(await girl.locator('.pose-eyelids,.step-leg,.step-torso').count(),0);
    assert(!((await art.getAttribute('data-frame'))||'').endsWith('-blink'));
+   const x=await girl.evaluate(e=>e.style.getPropertyValue('--x'));
    await page.waitForFunction(()=>document.querySelector('.roaming-girl').dataset.action==='glance',null,{timeout:10000});
-   await page.waitForFunction(()=>document.querySelector('.roaming-girl').dataset.action==='walk',null,{timeout:14000});
-   assert.equal(await girl.locator('.step-leg-a').evaluate(e=>getComputedStyle(e).display),'block');
-   await page.screenshot({path:out+'/'+name+'-v32-'+action+'-walk.png'});
+   assert.equal(await girl.evaluate(e=>e.style.getPropertyValue('--x')),x);
+   await page.waitForFunction(()=>document.querySelector('.roaming-girl').dataset.action==='nod',null,{timeout:10000});
+   assert.equal(await girl.evaluate(e=>e.style.getPropertyValue('--x')),x);
+   await page.screenshot({path:out+'/'+name+'-v33-'+action+'.png'});
   }
  }
  await page.locator('[data-review="home"]').click();await page.waitForFunction(()=>document.querySelector('.roaming-girl').dataset.state==='home'&&+getComputedStyle(document.querySelector('.roaming-girl')).opacity>.99);
