@@ -13,8 +13,8 @@ try{
  const until=Date.now()+30000;
  while(Date.now()<until){
   const state=await page.evaluate(()=>{const g=document.querySelector('.roaming-girl'),b=document.querySelector('.roaming-bird');return {g:g.dataset.state,b:b.dataset.state,gx:g.style.getPropertyValue('--x'),bx:b.style.getPropertyValue('--x'),ga:getComputedStyle(g.querySelector('.living-leg-left')).animationName,ba:getComputedStyle(b.querySelector('.living-wing-front')).animationName};});
-  if(!seenG.has(state.g)){seenG.add(state.g);if(state.g!=='home')await page.screenshot({path:out+'/'+name+'-life-girl-'+state.g+'.png'});}
-  if(!seenB.has(state.b)){seenB.add(state.b);if(state.b!=='home')await page.screenshot({path:out+'/'+name+'-life-bird-'+state.b+'.png'});}
+  if(!seenG.has(state.g)){seenG.add(state.g);if(state.g!=='home'){if(state.g==='stretch')await page.waitForTimeout(1050);else if(state.g==='walk')await page.waitForTimeout(290);await page.screenshot({path:out+'/'+name+'-life-girl-'+state.g+'.png'});}}
+  if(!seenB.has(state.b)){seenB.add(state.b);if(state.b!=='home'){if(state.b==='fly')await page.waitForTimeout(420);await page.screenshot({path:out+'/'+name+'-life-bird-'+state.b+'.png'});}}
   if(state.g==='walk'){assert.equal(state.ga,'life-step');if(lastG&&lastG!==state.gx)changeG=true;lastG=state.gx;}
   if(state.b==='fly'){assert.equal(state.ba,'life-flap-front');if(lastB&&lastB!==state.bx)changeB=true;lastB=state.bx;}
   if(seenG.has('sit')&&seenB.has('preen')&&seenB.has('hop'))break;

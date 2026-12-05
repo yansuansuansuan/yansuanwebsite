@@ -33,7 +33,7 @@
 @keyframes life-arm{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
 @keyframes life-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes life-hair{from{transform:rotate(-1.8deg)}to{transform:rotate(1.8deg)}}
-@keyframes life-rise{from{transform:scaleY(.72) scaleX(1.035) translateY(0)}to{transform:scale(1)}}
+@keyframes life-rise{from{transform:scaleY(.89) scaleX(1.025) translateY(0)}to{transform:scale(1)}}
 @keyframes life-look{0%,100%{transform:rotate(0)}45%{transform:rotate(-4deg)}70%{transform:rotate(3deg)}}
 @keyframes life-breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.012)}}
 @keyframes life-stretch-left{0%,100%{transform:rotate(0)}30%,70%{transform:rotate(145deg)}}

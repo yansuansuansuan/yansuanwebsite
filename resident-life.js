@@ -1,19 +1,19 @@
-import {chairArt,girlArt,birdArt} from './resident-art.js?v=1.1';
+import {chairArt,girlArt,birdArt} from './resident-art.js?v=1.2';
 // Foot coordinates use the room's 16:9 logical canvas. Routes stay between the
 // chair and the window ledge; existing foreground buttons keep their own layers.
-export const girlHome={x:31,y:85,w:15.2};
+export const girlHome={x:31,y:87.5,w:19.4};
 export const birdHome={x:47.5,y:68,w:9.2};
 const lerp=(a,b,t)=>a+(b-a)*t;
 const smooth=t=>t*t*(3-2*t);
 const move=(state,ms,to,face,arc=0)=>({state,ms,to,face,arc});
 const hold=(state,ms,face)=>({state,ms,face});
 export function girlPlan(random=Math.random,night=false){
- const target=random()<.5?{x:49,y:68,w:13.2}:{x:55,y:66,w:12.8};
- return [hold('home',night?6200:3600),hold('rise',750,1),move('walk',2100,{x:37,y:77,w:14.3},1),move('walk',2900,target,1),hold('watch',4200+random()*1700,1),hold('stretch',2800,1),hold('watch',2200,-1),move('walk',2900,{x:37,y:77,w:14.3},-1),move('walk',2100,girlHome,-1),hold('sit',750,1),hold('home',8500)];
+ const target=random()<.5?{x:49,y:68,w:16.6}:{x:55,y:66,w:16.2};
+ return [hold('home',night?6200:3600),hold('rise',750,1),move('walk',2100,{x:37,y:78,w:18},1),move('walk',2900,target,1),hold('watch',4200+random()*1700,1),hold('stretch',2800,1),hold('watch',2200,-1),move('walk',2900,{x:37,y:78,w:18},-1),move('walk',2100,girlHome,-1),hold('sit',750,1),hold('home',8500)];
 }
 export function birdPlan(random=Math.random,night=false){
- const ledge=random()<.5?{x:66,y:49,w:8.4}:{x:72,y:49,w:8.2};
- const hop={x:ledge.x-3.4,y:49,w:ledge.w};
+ const ledge=random()<.5?{x:62,y:49.5,w:8.4}:{x:66,y:49.5,w:8.2};
+ const hop={x:ledge.x-3.4,y:49.5,w:ledge.w};
  return [hold('home',night?5000:2300),move('fly',2100,ledge,-1,13),hold('perch',3100,-1),hold('preen',2800,-1),move('hop',1560,hop,1),hold('perch',2100,1),move('fly',2350,birdHome,1,9),hold('home',7500)];
 }
 export function createActor(home,plan){return {home,plan,index:0,elapsed:0,pos:{...home},from:{...home},facing:1,done:false};}
