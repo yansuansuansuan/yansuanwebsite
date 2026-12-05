@@ -5,32 +5,74 @@ const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 function cell(atlas,cells,name){
  const c=canvas(),[x,y]=cells[name];c.getContext('2d').drawImage(atlas,x*W,y*H,W,H,0,0,W,H);return c;
 }
-// Native atlas coordinates of old iris shading above the original closed lashes.
-// Side-facing window eyes sit substantially higher than the V3.2 estimate.
-export const BLINK_HEAL={
- 'stand':[[197,168,17,10],[249,161,12,9]],
- 'stand-move':[[202,166,17,10],[254,160,12,9]],
- 'watch':[[158,141,8,7],[194,149,14,10]],
- 'watch-move':[[156,142,8,7],[190,150,14,10]],
+// Independent face and eye artwork. Coordinates refer to the OPEN 384×576
+// source cells, not the inconsistent old closed-eye illustrations.
+// Each polygon encloses the iris, sclera and lash, with room for a soft seam.
+// eye: [polygon, cheek sample x/y, closed lash control points]
+export const EYE_LAYOUT={
+ stand:[
+  [[[175,163],[185,156],[203,154],[216,159],[222,168],[221,184],[213,192],[193,194],[181,187],[176,177]],201,204,[[181,177],[197,188,216,174]]],
+  [[[234,158],[242,150],[255,150],[264,156],[267,169],[263,181],[255,186],[243,183],[235,174]],252,194,[[239,174],[252,184,263,168]]]
+ ],
+ 'stand-move':[
+  [[[177,160],[187,153],[205,152],[218,157],[224,166],[223,182],[215,190],[195,192],[183,185],[178,175]],203,202,[[183,175],[199,186,218,172]]],
+  [[[235,156],[243,148],[257,148],[266,154],[268,167],[264,179],[256,184],[244,181],[236,172]],254,192,[[240,172],[253,182,264,166]]]
+ ],
+ watch:[
+  [[[148,137],[155,134],[163,138],[166,148],[164,159],[157,163],[151,158],[147,149]],161,175,[[150,150],[155,160,163,151]]],
+  [[[177,143],[187,136],[201,137],[211,144],[214,155],[209,166],[198,172],[184,169],[177,160]],195,179,[[181,155],[194,168,209,156]]]
+ ],
+ 'watch-move':[
+  [[[148,137],[155,134],[163,138],[166,148],[164,159],[157,163],[151,158],[147,149]],161,175,[[150,150],[155,160,163,151]]],
+  [[[174,145],[184,138],[198,139],[208,146],[211,157],[206,168],[195,174],[181,171],[174,162]],192,181,[[178,157],[191,170,206,158]]]
+ ],
+ stretch:[
+  [[[194,154],[204,147],[219,147],[231,154],[234,167],[230,179],[218,185],[205,182],[196,174]],219,194,[[199,168],[214,182,230,165]]],
+  [[[244,145],[253,139],[263,141],[272,149],[274,161],[269,172],[259,176],[249,171],[243,160]],260,186,[[248,160],[259,172,270,156]]]
+ ]
 };
-function heal(c,eyes){
- const g=c.getContext('2d',{willReadFrequently:true}),im=g.getImageData(0,0,W,H),src=new Uint8ClampedArray(im.data);
- for(const [x,y,rx,ry] of eyes){
-  const region=[];
-  for(let py=y-ry;py<=y+ry;py++)for(let px=x-rx;px<=x+rx;px++){
-   const r=Math.hypot((px-x)/rx,(py-y)/ry),i=(py*W+px)*4;
-   if(r>=1||src[i+3]<250)continue;
-   const a=clamp((1-r)/.28,0,1);region.push([i,a*a*(3-2*a)]);
-  }
-  // Interpolate from surrounding real watercolor skin; preserve original lashes.
-  const work=new Float32Array(src);
-  for(let k=0;k<100;k++)for(const [i] of region)for(let ch=0;ch<3;ch++)work[i+ch]=(work[i-4+ch]+work[i+4+ch]+work[i-W*4+ch]+work[i+W*4+ch])*.25;
-  for(const [i,a0] of region){
-   const a=a0*clamp((src[i]-105)/65,0,1);
-   for(let ch=0;ch<3;ch++)im.data[i+ch]=Math.round(src[i+ch]*(1-a)+work[i+ch]*a);
-  }
+function eyeMask(poly){
+ const c=canvas(),g=c.getContext('2d');
+ g.filter='blur(1.2px)';g.beginPath();g.moveTo(...poly[0]);for(const p of poly.slice(1))g.lineTo(...p);g.closePath();g.fill();return g.getImageData(0,0,W,H).data;
+}
+function cheekColor(src,x,y){
+ const samples=[];
+ for(let dy=-5;dy<=7;dy++)for(let dx=-8;dx<=8;dx++){
+  const i=((y+dy)*W+x+dx)*4,r=src[i],g=src[i+1],b=src[i+2];
+  if(src[i+3]>=250&&r>205&&g>155&&b>130&&r>=g&&g>=b&&r-b<110)samples.push([r,g,b]);
  }
- g.putImageData(im,0,0);return c;
+ if(samples.length<8)return [244,213,191];
+ return [0,1,2].map(k=>samples.map(c=>c[k]).sort((a,b)=>a-b)[Math.floor(samples.length*.60)]);
+}
+export function buildEyeLayers(openSource,layout){
+ const base=canvas(),b=base.getContext('2d',{willReadFrequently:true});b.drawImage(openSource,0,0);
+ const im=b.getImageData(0,0,W,H),src=new Uint8ClampedArray(im.data);
+ const opened=canvas(),o=opened.getContext('2d'),openPixels=o.createImageData(W,H);
+ const closed=canvas(),c=closed.getContext('2d');
+ const maskUnion=new Uint8Array(W*H);
+ for(const [poly,sx,sy,lashes] of layout){
+  const mask=eyeMask(poly),skin=cheekColor(src,sx,sy);
+  for(let i=0;i<src.length;i+=4){
+   if(!mask[i+3]||src[i+3]<248)continue;
+   // Fully remove the original eye in the core; blend only the outer skin seam.
+   // No dark source pixels are copied into the regenerated skin.
+   const a=Math.min(1,mask[i+3]/225),px=(i/4)%W,py=Math.floor(i/(4*W));
+   const shade=clamp((py-sy)*.065,-3,3),texture=(((px*17+py*29)%11)-5)*.25;
+   for(let k=0;k<3;k++)im.data[i+k]=Math.round(src[i+k]*(1-a)+(skin[k]+shade+texture)*a);
+   // Open-eye layer is an exact cutout from the original; it restores the base
+   // wherever we changed it, including the feathered edge.
+   for(let k=0;k<4;k++)openPixels.data[i+k]=src[i+k];
+   maskUnion[i/4]=1;
+  }
+  const [p0,p1]=lashes;
+  c.beginPath();c.moveTo(...p0);c.quadraticCurveTo(...p1);c.strokeStyle='#76554a';c.lineWidth=2.4;c.lineCap='round';c.stroke();
+  c.beginPath();c.moveTo(p1[2]-2,p1[3]+1);c.lineTo(p1[2]+1,p1[3]-3);c.strokeStyle='#76554a';c.lineWidth=1.35;c.stroke();
+ }
+ b.putImageData(im,0,0);o.putImageData(openPixels,0,0);
+ return {base,opened,closed,mask:maskUnion};
+}
+function composeEyes(layers,close){
+ const c=canvas(),g=c.getContext('2d');g.drawImage(layers.base,0,0);g.drawImage(close?layers.closed:layers.opened,0,0);return c;
 }
 function stableFace(base,alternate,box){
  const c=canvas(),g=c.getContext('2d');g.drawImage(alternate,0,0);
@@ -89,7 +131,10 @@ function walkFrame(upper,i,dir,fabric,palette,rest=false){
 }
 export function buildResidentFrames(atlas,cells){
  const out={};
- for(const [name,eyes] of Object.entries(BLINK_HEAL))out[name+'-repaired']=heal(cell(atlas,cells,name+'-blink'),eyes);
+ for(const [name,eyes] of Object.entries(EYE_LAYOUT)){
+  const layers=buildEyeLayers(cell(atlas,cells,name),eyes);
+  out[name+'-repaired']=composeEyes(layers,true);
+ }
  out['scratch-stable']=stableFace(cell(atlas,cells,'scratch'),cell(atlas,cells,'scratch-move'),[199,207,85,66]);
  out['yawn-stable']=stableFace(cell(atlas,cells,'yawn'),cell(atlas,cells,'yawn-move'),[190,190,88,48]);
  const upper=cell(atlas,cells,'stand'),closed=out['stand-repaired'],palette=fabricPalette(upper);

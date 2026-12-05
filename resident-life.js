@@ -1,4 +1,4 @@
-import { buildResidentFrames } from './resident-frame-art.js?v=3.6';
+import { buildResidentFrames } from './resident-frame-art.js?v=3.7';
 // Independently painted transparent poses. Furniture is always a separate, fixed layer.
 const GIRL='assets/scene/residents-girl-v3.webp', BIRD='assets/scene/residents-v2.webp';
 export const GIRL_CELLS=Object.fromEntries(['read','turn','settle','scratch','yawn','doze','read-blink','turn-blink','settle-blink','scratch-blink','scratch-move','scratch-move-blink','yawn-move','doze-move','stand','stand-blink','stand-move','stand-move-blink','watch','watch-blink','watch-move','watch-move-blink','stretch','stretch-blink','stretch-wide'].map((n,i)=>[n,[i%5,Math.floor(i/5)]]));
@@ -84,7 +84,7 @@ export function girlFrame(a,blink){
   action='stretch';frame=at([[0,'stretch'],[1900,'stretch-wide'],[5000,'stretch'],[7600,'stretch-wide']],age);
  }
  const standing=state==='stand'||state==='watch';
- if(standing&&blink&&GIRL_CELLS[frame+'-blink'])frame+='-repaired';
+ if((standing||frame==='stretch')&&blink&&GIRL_CELLS[frame+'-blink'])frame+='-repaired';
  else if(!standing&&state!=='walk'&&action!=='scratch'&&action!=='yawn'&&blink&&GIRL_CELLS[frame+'-blink'])frame+='-blink';
  return {frame,action,eyeFrame:null};
 }
@@ -126,7 +126,7 @@ function paintSprite(sprite,v,kind){
   el.style.setProperty('--x',v.x.toFixed(3)+'%');el.style.setProperty('--y',v.y.toFixed(3)+'%');el.style.setProperty('--w',v.w+'%');if(kind==='girl'&&sprite.frames?.[v.frame]){
    if(art.dataset.frame!==v.frame){art.dataset.frame=v.frame;art.style.backgroundImage='url("'+sprite.frames[v.frame]+'")';art.style.backgroundSize='100% 100%';art.style.backgroundPosition='center';}
   }else{
-   const fallback=v.frame.endsWith('-repaired')?v.frame.replace('-repaired','-blink'):v.frame==='scratch-stable'?'scratch':v.frame==='yawn-stable'?'yawn':v.frame.startsWith('walk-')?'stand':v.frame;
+   const fallback=v.frame.endsWith('-repaired')?v.frame.replace('-repaired',''):v.frame==='scratch-stable'?'scratch':v.frame==='yawn-stable'?'yawn':v.frame.startsWith('walk-')?'stand':v.frame;
    if(art.style.backgroundImage){art.style.removeProperty('background-image');art.style.removeProperty('background-size');art.style.removeProperty('background-position');delete art.dataset.frame;}
    setFrame(art,fallback,kind);
   }
@@ -178,7 +178,7 @@ export async function mountResidentLife(scene){
  }
  function selectGirl(n){
   if(scene.dataset.motion!=='on')return;
-  if(n==='blink'){if(['stand','watch','walk','walk-rest'].includes(currentState(g))){g.forceBlink=1800;render();}return;}
+  if(n==='blink'){if(['stand','watch','walk','walk-rest','stretch'].includes(currentState(g))){g.forceBlink=1800;render();}return;}
   const seated=n==='home'||!!clips[n],target=seated?home(900000):n==='stand'?pose('stand',43,84,24.7,900000):n==='watch'?pose('watch',55,74,23.2,900000):n==='walk'?walkPose(900000):n==='walk-rest'?walkRest(900000):pose('stretch',46,83,24.8,900000);
   if(isLane(target)&&!girl.frames)return;
   overrideG=true;pendingG=null;

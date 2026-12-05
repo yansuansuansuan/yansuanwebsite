@@ -67,6 +67,31 @@ try{
  assert.equal(await girl.getAttribute('data-visible'),'true');await checkChair();assert.equal(await art.evaluate(e=>getComputedStyle(e).animationName),'none');assert.deepEqual(errors,[]);
  console.log(name+': 4 seated gestures, 3 standing poses, 3 bird poses, fixed chair, no duplicate, pause and reduced motion passed');await page.close();
  }));
+ const proof=await browser.newPage({viewport:{width:1550,height:920},reducedMotion:'reduce'});
+ await proof.goto('http://127.0.0.1:8766/?resident-review=1',{waitUntil:'networkidle'});
+ const metrics=await proof.evaluate(async()=>{
+  const {EYE_LAYOUT,buildEyeLayers}=await import('./resident-frame-art.js?v=3.7'),{GIRL_CELLS}=await import('./resident-life.js?v=3.7');
+  const atlas=new Image();atlas.src='assets/scene/residents-girl-v3.webp';await atlas.decode();
+  const board=document.createElement('div');board.style.cssText='position:fixed;inset:0;z-index:1000;background:#faf0e4;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:10px;overflow:auto;color:#573e32;font:16px sans-serif';
+  const result=[];
+  for(const [name,layout] of Object.entries(EYE_LAYOUT)){
+   const orig=document.createElement('canvas');orig.width=384;orig.height=576;const g=orig.getContext('2d');
+   const [x,y]=GIRL_CELLS[name];g.drawImage(atlas,x*384,y*576,384,576,0,0,384,576);
+   const l=buildEyeLayers(orig,layout);
+   const compose=(close)=>{const n=document.createElement('canvas');n.width=384;n.height=576;const c=n.getContext('2d');c.drawImage(l.base,0,0);c.drawImage(close?l.closed:l.opened,0,0);return n};
+   const opened=compose(false),closed=compose(true);
+   const a=g.getImageData(0,0,384,576).data,b=opened.getContext('2d').getImageData(0,0,384,576).data,d=closed.getContext('2d').getImageData(0,0,384,576).data;
+   let changed=0,openError=0,bodyError=0;
+   for(let i=0;i<a.length;i+=4){if(a[i+3]<248)continue;let e=0;for(let k=0;k<4;k++){e=Math.max(e,Math.abs(a[i+k]-d[i+k]));openError=Math.max(openError,Math.abs(a[i+k]-b[i+k]));if(!l.mask[i/4])bodyError=Math.max(bodyError,Math.abs(a[i+k]-d[i+k]));}if(e>5)changed++;}
+   result.push({name,changed,openError,bodyError});
+   const column=document.createElement('div');column.textContent=name+' · original / clean face / closed';
+   for(const src of [orig,l.base,closed]){const crop=document.createElement('canvas');crop.width=280;crop.height=220;crop.getContext('2d').drawImage(src,85,75,210,165,0,0,280,220);crop.style.cssText='display:block;width:100%;max-width:280px;border-bottom:1px solid #cfbda9';column.append(crop);}board.append(column);
+  }
+  document.body.append(board);return result;
+ });
+ for(const m of metrics){assert(m.changed>100);assert(m.openError<=2);assert(m.bodyError<=2);}
+ console.log('eye layer pixel checks',JSON.stringify(metrics));
+ await proof.screenshot({path:out+'/v37-eye-layer-proof.png'});await proof.close();
  const auto=await browser.newPage({viewport:{width:1280,height:800},reducedMotion:'no-preference'});
  await auto.addInitScript(()=>{const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=cb=>raf(t=>cb(t*10));});
  await auto.goto('http://127.0.0.1:8766/?date=2026-12-04',{waitUntil:'networkidle'});
