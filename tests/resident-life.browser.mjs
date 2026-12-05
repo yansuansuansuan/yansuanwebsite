@@ -29,7 +29,7 @@ try{
    assert((await art.evaluate(e=>e.style.backgroundImage)).startsWith('url("data:image/png'));
    assert.equal(await art.getAttribute('data-eye-layers'),'separate');
    assert.equal(await art.evaluate(e=>e.style.backgroundImage.split('"),').length),2);
-   await page.screenshot({path:out+'/'+name+'-v40-'+action+'-blink.png'});
+   await page.screenshot({path:out+'/'+name+'-v41-'+action+'-blink.png'});
    const x=await girl.evaluate(e=>e.style.getPropertyValue('--x'));
    await page.waitForFunction(()=>document.querySelector('.roaming-girl').dataset.action==='glance',null,{timeout:10000});
    assert.equal(await girl.evaluate(e=>e.style.getPropertyValue('--x')),x);
@@ -69,10 +69,10 @@ try{
  assert.equal(await girl.getAttribute('data-visible'),'true');await checkChair();assert.equal(await art.evaluate(e=>getComputedStyle(e).animationName),'none');assert.deepEqual(errors,[]);
  console.log(name+': 4 seated gestures, 3 standing poses, 3 bird poses, fixed chair, no duplicate, pause and reduced motion passed');await page.close();
  }));
- const proof=await browser.newPage({viewport:{width:1550,height:1120},reducedMotion:'reduce'});
+ const proof=await browser.newPage({viewport:{width:1550,height:1370},reducedMotion:'reduce'});
  await proof.goto('http://127.0.0.1:8766/?resident-review=1',{waitUntil:'networkidle'});
  const metrics=await proof.evaluate(async()=>{
-  const {EYE_LAYOUT,buildEyeLayers,buildResidentFrames}=await import('./resident-frame-art.js?v=4.0'),{GIRL_CELLS}=await import('./resident-life.js?v=4.0');
+  const {EYE_LAYOUT,buildEyeLayers,buildResidentFrames}=await import('./resident-frame-art.js?v=4.1'),{GIRL_CELLS}=await import('./resident-life.js?v=4.1');
   const atlas=new Image();atlas.src='assets/scene/residents-girl-v3.webp';await atlas.decode();
   const board=document.createElement('div');board.style.cssText='position:fixed;inset:0;z-index:1000;background:#faf0e4;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:10px;overflow:auto;color:#573e32;font:16px sans-serif';
   const result=[];
@@ -83,14 +83,21 @@ try{
    const compose=(close)=>{const n=document.createElement('canvas');n.width=384;n.height=576;const c=n.getContext('2d');c.drawImage(l.base,0,0);c.drawImage(close?l.closed:l.opened,0,0);return n};
    const opened=compose(false),closed=compose(true);
    const a=g.getImageData(0,0,384,576).data,b=opened.getContext('2d').getImageData(0,0,384,576).data,d=closed.getContext('2d').getImageData(0,0,384,576).data;
-   let changed=0,openError=0,bodyError=0;
+   let changed=0,openError=0,bodyError=0,skinSwitch=0,openInk=0;
+   const eyeOpen=l.opened.getContext('2d').getImageData(0,0,384,576).data;
+   const face=l.base.getContext('2d').getImageData(0,0,384,576).data;
+   const eyeClosed=l.closed.getContext('2d').getImageData(0,0,384,576).data;
+   for(let i=0;i<a.length;i+=4){
+    if(eyeOpen[i+3]>12)openInk++;
+    if(eyeOpen[i+3]===0&&eyeClosed[i+3]===0)for(let k=0;k<4;k++)skinSwitch=Math.max(skinSwitch,Math.abs(b[i+k]-d[i+k]));
+   }
    for(let i=0;i<a.length;i+=4){if(a[i+3]<248)continue;let e=0;for(let k=0;k<4;k++){e=Math.max(e,Math.abs(a[i+k]-d[i+k]));openError=Math.max(openError,Math.abs(a[i+k]-b[i+k]));if(!l.mask[i/4])bodyError=Math.max(bodyError,Math.abs(a[i+k]-d[i+k]));}if(e>5)changed++;}
    const ink=l.closed.getContext('2d').getImageData(0,0,384,576).data;
    let inkPixels=0,skinPixels=0;
    for(let i=0;i<ink.length;i+=4){if(ink[i+3]<12)continue;inkPixels++;if(ink[i]>170&&ink[i+1]>125&&ink[i+2]>100)skinPixels++;}
-   result.push({name,changed,openError,bodyError,inkPixels,skinPixels});
-   const column=document.createElement('div');column.dataset.pose=name;column.textContent=name+' · 原画 / 无眼脸底 / 闭眼 / 纯眼线';
-   for(const src of [orig,l.base,closed,l.closed]){const crop=document.createElement('canvas');crop.width=280;crop.height=220;crop.getContext('2d').drawImage(src,85,['read','turn','settle','scratch','scratch-move'].includes(name)?110:75,210,165,0,0,280,220);crop.style.cssText='display:block;width:100%;max-width:280px;border-bottom:1px solid #cfbda9';column.append(crop);}board.append(column);
+   result.push({name,changed,openError,bodyError,inkPixels,skinPixels,skinSwitch,openInk});
+   const column=document.createElement('div');column.dataset.pose=name;column.textContent=name+' · 睁眼 / 固定脸底 / 闭眼 / 纯闭眼线 / 睁眼层';
+   for(const src of [opened,l.base,closed,l.closed,l.opened]){const crop=document.createElement('canvas');crop.width=280;crop.height=220;crop.getContext('2d').drawImage(src,85,['read','turn','settle','scratch','scratch-move'].includes(name)?110:75,210,165,0,0,280,220);crop.style.cssText='display:block;width:100%;max-width:280px;border-bottom:1px solid #cfbda9';column.append(crop);}board.append(column);
   }
   const frames=buildResidentFrames(atlas,GIRL_CELLS);
   for(const key of [...Object.keys(EYE_LAYOUT),'walk-rest',...Array.from({length:8},(_,i)=>'walk-right-'+i),...Array.from({length:8},(_,i)=>'walk-left-'+i)]){
@@ -101,9 +108,9 @@ try{
   board.id='eye-layer-proof-board';for(const col of board.children)if(['read','turn','settle','scratch','scratch-move'].includes(col.dataset.pose))col.hidden=true;document.body.append(board);return result;
  });
  console.log('eye layer pixel checks',JSON.stringify(metrics));
- await proof.screenshot({path:out+'/v40-eye-layer-proof.png'});await proof.evaluate(()=>{for(const col of document.querySelector('#eye-layer-proof-board').children)col.hidden=!col.hidden;});
- await proof.screenshot({path:out+'/v40-seated-eye-proof.png'});await proof.close();
- for(const m of metrics){assert(m.changed>100);assert(m.openError<=2);assert(m.bodyError<=2);assert(m.inkPixels>20&&m.inkPixels<450);assert.equal(m.skinPixels,0);}
+ await proof.screenshot({path:out+'/v41-eye-layer-proof.png'});await proof.evaluate(()=>{for(const col of document.querySelector('#eye-layer-proof-board').children)col.hidden=!col.hidden;});
+ await proof.screenshot({path:out+'/v41-seated-eye-proof.png'});await proof.close();
+ for(const m of metrics){assert(m.changed>100);assert.equal(m.skinSwitch,0);assert(m.openInk>100&&m.openInk<2600);assert(m.bodyError<=2);assert(m.inkPixels>20&&m.inkPixels<450);assert.equal(m.skinPixels,0);}
  const auto=await browser.newPage({viewport:{width:1280,height:800},reducedMotion:'no-preference'});
  await auto.addInitScript(()=>{const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=cb=>raf(t=>cb(t*10));});
  await auto.goto('http://127.0.0.1:8766/?date=2026-12-04',{waitUntil:'networkidle'});

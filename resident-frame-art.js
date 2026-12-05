@@ -103,13 +103,13 @@ function lashStroke(c,lashes){
   top.push([x-dy/len*w,y+dx/len*w]);bottom.push([x+dy/len*w,y-dx/len*w]);
  }
  c.beginPath();c.moveTo(...top[0]);for(const p of top.slice(1))c.lineTo(...p);for(const p of bottom.reverse())c.lineTo(...p);c.closePath();c.fillStyle='#76554a';c.fill();
- // Thin outer lash with a natural tapered end; no skin or opaque eye patch.
- c.beginPath();c.moveTo(x1-2,y1+1);c.quadraticCurveTo(x1+.2,y1-1,x1+1.5,y1-3.2);c.strokeStyle='#76554a';c.lineWidth=.85;c.lineCap='round';c.stroke();
+ // Exactly one continuous tapered line per eye; no shadow, fill patch,
+ // fold line, separate lash or other marks.
 }
 // Seam smoothing is applied to the actual clean face, never to the eye
 // artwork. Use skin-weighted convolution so hair, nose and mouth stay sharp.
 // The broader smooth falloff carries cheek blush across the old eye boundary.
-function blendSkinSeams(im,src,maskUnion,openPixels){
+function blendSkinSeams(im,src,maskUnion){
  const pad=34,reach=16,sigma=5.5,radius=17;
  let x0=W,y0=H,x1=0,y1=0;
  for(let j=0;j<W*H;j++)if(maskUnion[j]){
@@ -155,8 +155,7 @@ function blendSkinSeams(im,src,maskUnion,openPixels){
   if(blend<.003)continue;
   const grain=(((x*17+y*29)%13)-6)*.12;
   for(let c=0;c<3;c++)im.data[i+c]=Math.round(im.data[i+c]*(1-blend)+(out[k+c]/out[k+3]+grain)*blend);
-  // The original open texture restores every touched pixel exactly.
-  for(let c=0;c<4;c++)openPixels.data[i+c]=src[i+c];
+  // Skin is permanent: never copy the restored cheek into the eye layer.
   maskUnion[i/4]=1;
  }
 }
@@ -184,12 +183,43 @@ export function buildEyeLayers(openSource,layout){
    const a=matchingSkin?opacity*clamp(delta/15,.12,1):opacity;
    const grain=(((px*17+py*29)%13)-6)*.16;
    for(let k=0;k<3;k++)im.data[i+k]=Math.round(src[i+k]*(1-a)+(skin[k]+grain)*a);
-   for(let k=0;k<4;k++)openPixels.data[i+k]=src[i+k];
    maskUnion[i/4]=1;
   }
   lashStroke(c,lashes);
  }
- blendSkinSeams(im,src,maskUnion,openPixels);
+ blendSkinSeams(im,src,maskUnion);
+ // Extract only the dark eye artwork, its white highlights and sclera from
+ // the original. The open layer NEVER contains restored skin or blush.
+ // Foreground is unmatted against the permanent face, preserving antialiasing.
+ const eyeSupport=new Uint8Array(W*H),dark=new Uint8Array(W*H);
+ for(const [poly] of layout){
+  const mask=eyeMask(poly);
+  for(let j=0;j<W*H;j++){
+   const i=j*4;if(mask[i+3]<30||src[i+3]<248)continue;
+   eyeSupport[j]=Math.max(eyeSupport[j],mask[i+3]);
+   const delta=.299*(im.data[i]-src[i])+.587*(im.data[i+1]-src[i+1])+.114*(im.data[i+2]-src[i+2]);
+   if(delta>23&&(!isSkin(src,i)||delta>39))dark[j]=1;
+  }
+ }
+ for(let j=0;j<W*H;j++){
+  if(!eyeSupport[j])continue;
+  const i=j*4,x=j%W,y=Math.floor(j/W);
+  let near=0;
+  for(let dy=-3;dy<=3&&!near;dy++)for(let dx=-3;dx<=3;dx++){
+   if(x+dx>=0&&x+dx<W&&y+dy>=0&&y+dy<H&&dark[j+dy*W+dx]){near=1;break;}
+  }
+  if(!near)continue;
+  const delta=.299*(im.data[i]-src[i])+.587*(im.data[i+1]-src[i+1])+.114*(im.data[i+2]-src[i+2]);
+  const neutral=Math.max(src[i],src[i+1],src[i+2])-Math.min(src[i],src[i+1],src[i+2]);
+  const white=src[i]>225&&src[i+1]>220&&src[i+2]>211&&neutral<35;
+  if(isSkin(src,i)&&delta<28&&!white)continue;
+  if(delta<8&&!white&&!dark[j])continue;
+  const a=white||dark[j]?1:clamp((delta-8)/25,0,1);
+  const alpha=a*clamp(eyeSupport[j]/160,0,1);
+  if(alpha<.04)continue;
+  for(let k=0;k<3;k++)openPixels.data[i+k]=Math.round(clamp((src[i+k]-im.data[i+k]*(1-alpha))/alpha,0,255));
+  openPixels.data[i+3]=Math.round(alpha*255);
+ }
  b.putImageData(im,0,0);o.putImageData(openPixels,0,0);
  return {base,opened,closed,mask:maskUnion};
 }

@@ -1,7 +1,7 @@
 name: Room animation checks
 on:
   push:
-    branches: [codex/journal-v0.1, codex/resident-life-review, codex/resident-eye-v40-review]
+    branches: [codex/journal-v0.1, codex/resident-life-review, codex/resident-eye-v40-review, codex/resident-eye-v41-review]
     paths:
       - 'room-motion.js'
       - 'resident-life.js'
@@ -42,7 +42,7 @@ jobs:
         if: always()
         with:
           name: eye-layer-proof
-          path: /tmp/room-animation-screens/v40-*.png
+          path: /tmp/room-animation-screens/v41-*.png
           if-no-files-found: ignore
       - name: Test actual room in Chromium
         if: always()
