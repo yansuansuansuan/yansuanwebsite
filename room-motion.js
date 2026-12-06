@@ -1,5 +1,10 @@
 // Optional room-only motion. No journal, music or calendar data is modified.
 const KEY='journal-room-motion-v1';
+// Lighting follows the viewer's clock, not a saved journal date.
+export function resolveRoomLighting(hour,time='auto',lamp='auto'){
+ const period=time==='day'||time==='night'?time:hour>=6&&hour<19?'day':'night';
+ return {time:period,lamp:lamp==='on'||lamp==='off'?lamp:period==='night'?'on':'off'};
+}
 export function readMotionPreference(storage) {
   try { return storage.getItem(KEY)==='off'?'off':'auto'; } catch { return 'auto'; }
 }

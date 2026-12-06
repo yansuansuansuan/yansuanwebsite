@@ -1,7 +1,7 @@
 name: Room animation checks
 on:
   push:
-    branches: [codex/journal-v0.1, codex/resident-life-review, codex/resident-eye-v40-review, codex/resident-eye-v41-review, codex/resident-eye-v42-review]
+    branches: [codex/journal-v0.1, codex/resident-life-review, codex/resident-eye-v40-review, codex/resident-eye-v41-review, codex/resident-eye-v42-review, codex/room-lighting-review]
     paths:
       - 'room-motion.js'
       - 'resident-life.js'
@@ -35,6 +35,15 @@ jobs:
         run: |
           npm install --no-save --no-package-lock playwright
           npx playwright install chromium --with-deps
+      - name: Verify room lighting and capture day/night comparison
+        if: always()
+        run: node tests/room-motion.lighting.browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: room-lighting-proof
+          path: /tmp/room-animation-screens/lighting-*.png
+          if-no-files-found: ignore
       - name: Eye layer visual proof
         if: always()
         run: |

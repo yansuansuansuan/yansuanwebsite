@@ -83,10 +83,38 @@ button:disabled { cursor: default; opacity: .45; }
 .decor { z-index: 6; }
 .decor img { position: absolute; height: auto; }
 .light { z-index: 7; background: #1d234b; mix-blend-mode: multiply; opacity: 0; transition: opacity .6s, background .6s; }
-.scene[data-time="night"] .landscape { filter: brightness(.55) saturate(.68) hue-rotate(12deg); }
-.scene[data-time="night"] .light { background: #293054; opacity: .59; }
-.scene[data-time="night"][data-lamp="on"] .light { opacity: .63; background: radial-gradient(ellipse 47% 82% at 11% 34%, #fff3c7 4%, #a094aa 48%, #293054 100%); }
-.scene[data-lamp="off"][data-time="day"] .light { background: linear-gradient(90deg, #655c78, transparent 48%); opacity: .16; }
+
+/* Daytime is the original bright watercolor, not a dimmed night filter.
+   Night shading and lamp illumination are separate, non-interactive layers. */
+.scene[data-time="day"] .landscape { filter: brightness(1.12) saturate(1.04); }
+.scene[data-time="day"] .room { filter: brightness(1.035); }
+.scene[data-time="day"] .light { opacity:0; }
+.scene[data-time="night"] .landscape { filter: brightness(.33) saturate(.57) hue-rotate(15deg); }
+.scene[data-time="night"] .light { background: #303859; opacity:.76; }
+.scene[data-time="night"][data-lamp="on"] .light {
+  opacity:.76;
+  background:radial-gradient(ellipse 51% 96% at 11.05% 27%, #fff9e5 0%, #fff1cc 18%, #bca3a0 40%, #62627c 67%, #303859 100%);
+}
+.scene[data-time="night"][data-lamp="off"] .lamp img { filter:brightness(.44) saturate(.65); }
+.scene[data-time="night"][data-lamp="on"] .lamp img { filter:brightness(1.14) saturate(1.08) drop-shadow(0 0 10px #ffd28b55); }
+.lamp-glow {
+  position:absolute; inset:0; z-index:9; pointer-events:none;
+  opacity:0; mix-blend-mode:screen;
+  background:
+    radial-gradient(ellipse 10% 21% at 11.05% 24.5%, #fff5cda6 0%,#ffd68b50 45%,transparent 100%),
+    radial-gradient(ellipse 35% 76% at 12% 32%, #ffcc713b 0%,#ffce7524 42%,transparent 100%),
+    radial-gradient(ellipse 35% 24% at 19% 83%, #ffc16b26 0%,transparent 100%);
+  transition:opacity .6s ease;
+}
+.scene[data-time="night"][data-lamp="on"] .lamp-glow { opacity:1; }
+.scene[data-time="day"][data-lamp="on"] .lamp-glow { opacity:.22; }
+.scene[data-time="night"][data-lamp="on"] .lamp::before {
+  content:"";position:absolute;inset:7% 5% 64%;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 46%,#fff8d9a0,transparent 68%);
+  mix-blend-mode:screen;z-index:1;
+}
+@media(prefers-reduced-motion:reduce){.lamp-glow,.lamp img{transition:none!important}}
+
 .weather { position: absolute; inset: 0; }
 .weather i { position: absolute; top: -12%; left: var(--x); animation: fall var(--duration) linear var(--delay) infinite; }
 .weather[data-weather="snow"] i { border-radius: 50%; width: var(--size); aspect-ratio: 1; background: #fff8e9cc; }
@@ -206,7 +234,7 @@ select { min-height: 44px; border: 1px solid var(--line); background: #fffbf3; b
 @keyframes resident-reply { 0%,100%{opacity:0;transform:translate(-50%,-10%)} 20%,75%{opacity:1;transform:translate(-50%,-50%)} }
 .ambient-room { position:absolute; inset:0; z-index:1; pointer-events:none; overflow:hidden; }
 .lamp-bloom { position:absolute; left:0%; top:8%; width:32%; height:76%; background:radial-gradient(ellipse,#ffe4a632 0%,#ffd68a11 45%,transparent 73%); opacity:0; }
-.scene[data-time="night"][data-lamp="on"] .lamp-bloom { opacity:.9; }
+.scene[data-time="night"][data-lamp="on"] .lamp-bloom { opacity:.35; }
 .scene[data-time="night"][data-lamp="on"][data-motion="on"] .lamp-bloom { animation:warm-bloom 12s ease-in-out infinite alternate; }
 @keyframes warm-bloom { from{opacity:.45;transform:scale(.97)} to{opacity:.9;transform:scale(1.045)} }
 .sun-dust { position:absolute; inset:0; opacity:0; }
