@@ -1,7 +1,7 @@
 name: Room animation checks
 on:
   push:
-    branches: [codex/journal-v0.1, codex/resident-life-review, codex/resident-eye-v40-review, codex/resident-eye-v41-review]
+    branches: [codex/journal-v0.1, codex/resident-life-review, codex/resident-eye-v40-review, codex/resident-eye-v41-review, codex/resident-eye-v42-review]
     paths:
       - 'room-motion.js'
       - 'resident-life.js'
@@ -37,12 +37,15 @@ jobs:
           npx playwright install chromium --with-deps
       - name: Eye layer visual proof
         if: always()
-        run: node tests/resident-life.eye-proof.mjs
+        run: |
+          mkdir -p /tmp/room-animation-screens
+          cp assets/scene/residents-girl-v3.webp /tmp/room-animation-screens/v42-source-atlas.webp
+          node tests/resident-life.eye-proof.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: eye-layer-proof
-          path: /tmp/room-animation-screens/v41-*.png
+          path: /tmp/room-animation-screens/v42-*
           if-no-files-found: ignore
       - name: Test actual room in Chromium
         if: always()
