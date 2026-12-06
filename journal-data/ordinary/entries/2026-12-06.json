@@ -44,6 +44,11 @@
         "body": "到了老菜浓才确认今天来月经了，还偏偏没带卫生巾。这段时间上班时断断续续吃肌醇，周末放在公司没吃。我还在想，这回来月经会不会跟它有点关系。"
       },
       {
+        "title": "饭前人还没定下来",
+        "topic": "家庭",
+        "body": "牌没打成，我爸对小姑妈意见挺大，才一直给大姑妈他们打电话吐槽。本来他连晚饭都不想请他们了，我们还是说一起吃吧。\n大姑妈原本说能过来。后来听说大姑伯也出去打牌了，没赶得及回来，等到快开饭了才说不吃了。大伯本来也说要来，最后也没来。\n最后来吃饭的是小姨妈、大姨妈、我爹地家、小姑妈和中智哥哥，还有我和周睿泽。"
+      },
+      {
         "title": "老菜浓的生日饭",
         "topic": "家庭",
         "body": "上次周睿泽家聚餐就在老菜浓，我觉得还不错，妈妈生日就也订了这家。这次味道也还行，一大桌才 599，挺划算。\n本来想着妈妈过生日，这顿我来请，结果周睿泽先把钱付了。感谢他抢先买单这一下🙏\n最后大家一人薅了一罐美团 0.1 元的加多宝，哈哈，把人家冰柜里的加多宝都清空了！",
@@ -664,6 +669,123 @@
       ]
     },
     {
+      "id": "before-dinner",
+      "title": "开饭前还在变",
+      "templateId": "free",
+      "paper": "grid",
+      "pageNumber": false,
+      "palette": {
+        "sheet": "#f7e8d8",
+        "ink": "#723d35",
+        "accent": "#723d35"
+      },
+      "elements": [
+        {
+          "id": "head-back",
+          "type": "decoration",
+          "x": 25,
+          "y": 27,
+          "width": 550,
+          "height": 115,
+          "background": "#ebc3a7",
+          "shape": "deckle",
+          "z": 1,
+          "rotation": -2
+        },
+        {
+          "id": "head",
+          "type": "text",
+          "x": 46,
+          "y": 49,
+          "width": 515,
+          "height": 73,
+          "content": "开饭前还在变",
+          "font": "hand-xiaolai",
+          "fontSize": 43,
+          "lineHeight": 1.35,
+          "z": 10,
+          "color": "#723d35"
+        },
+        {
+          "id": "scene",
+          "type": "decoration",
+          "x": 36,
+          "y": 160,
+          "width": 529,
+          "height": 285,
+          "background": "#fff4e8",
+          "shape": "deckle",
+          "z": 1,
+          "rotation": 1
+        },
+        {
+          "id": "argument",
+          "type": "text",
+          "x": 59,
+          "y": 183,
+          "width": 484,
+          "height": 102,
+          "content": "牌没打成，我爸对小姑妈意见挺大，才一直给大姑妈他们打电话吐槽。本来他连晚饭都不想请他们了，我们还是说一起吃吧。",
+          "font": "hand-xiaolai",
+          "fontSize": 22,
+          "lineHeight": 1.35,
+          "z": 10
+        },
+        {
+          "id": "change",
+          "type": "text",
+          "x": 59,
+          "y": 295,
+          "width": 484,
+          "height": 122,
+          "content": "大姑妈原本说能过来。后来听说大姑伯也出去打牌了，没赶得及回来，等到快开饭了才说不吃了。大伯本来也说要来，最后也没来。",
+          "font": "hand-xiaolai",
+          "fontSize": 22,
+          "lineHeight": 1.35,
+          "z": 10
+        },
+        {
+          "id": "panorama",
+          "type": "decoration",
+          "x": 33,
+          "y": 479,
+          "width": 533,
+          "height": 166,
+          "background": "#e7c1a4",
+          "shape": "deckle",
+          "z": 1,
+          "rotation": 1
+        },
+        {
+          "id": "family",
+          "type": "photo",
+          "src": "@family",
+          "alt": "一家人围坐在老菜浓的圆桌前",
+          "x": 40,
+          "y": 496,
+          "width": 520,
+          "height": 123,
+          "z": 4,
+          "objectFit": "contain",
+          "frame": "plain",
+          "rotation": 0
+        },
+        {
+          "id": "people",
+          "type": "text",
+          "x": 53,
+          "y": 680,
+          "width": 495,
+          "height": 103,
+          "content": "最后来吃饭的是小姨妈、大姨妈、我爹地家、小姑妈和中智哥哥，还有我和周睿泽。",
+          "font": "hand-xiaolai",
+          "fontSize": 22,
+          "lineHeight": 1.35,
+          "z": 10
+        }
+      ]
+    },
+    {
       "id": "dinner-album",
       "title": "老菜浓的圆桌",
       "templateId": "free",
@@ -690,40 +812,14 @@
           "color": "#723d35"
         },
         {
-          "id": "panorama",
-          "type": "decoration",
-          "x": 28,
-          "y": 110,
-          "width": 546,
-          "height": 160,
-          "background": "#e7c1a4",
-          "shape": "deckle",
-          "z": 1,
-          "rotation": 1
-        },
-        {
-          "id": "family",
-          "type": "photo",
-          "src": "@family",
-          "alt": "一家人围坐在老菜浓的圆桌前",
-          "x": 38,
-          "y": 125,
-          "width": 524,
-          "height": 123,
-          "z": 4,
-          "objectFit": "contain",
-          "frame": "plain",
-          "rotation": 0
-        },
-        {
           "id": "table",
           "type": "photo",
           "src": "@table",
           "alt": "生日晚饭的满桌菜和红盘里的生日面",
-          "x": 57,
-          "y": 277,
-          "width": 485,
-          "height": 296,
+          "x": 47,
+          "y": 126,
+          "width": 506,
+          "height": 412,
           "z": 4,
           "objectFit": "contain",
           "frame": "plain",
