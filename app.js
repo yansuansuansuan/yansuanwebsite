@@ -1,6 +1,6 @@
 import { defaultScene, roomSourceDate, scenery, validateRoomIndex, validateRoomSnapshot } from './data.js?v=0.9';
 import { mountResidentLife } from './resident-life.js?v=4.2';
-import { mountRoomMotion } from './room-motion.js?v=3.0';
+import { mountRoomMotion, resolveRoomLighting } from './room-motion.js?v=3.1';
 import { mountMusic } from './music.js?v=0.9.5';
 import { mountJournal } from './journal/reader.js?v=0.9.9';
 
@@ -72,18 +72,23 @@ function renderScene() {
   const date = selectedDate ?? today;
   const source = roomSourceDate(date, today, publishedDates);
   const snapshot = source === loadedRoom?.date ? loadedRoom : undefined;
-  const settings = { ...defaultScene, ...snapshot, ...(selectedDate ? dateSettings : liveSettings) };
+  const overrides = selectedDate ? dateSettings : liveSettings;
+  const settings = { ...defaultScene, ...snapshot, ...overrides };
+  // A dated snapshot can set scenery and objects, but cannot lock the live room
+  // into night. Explicit user selections still override the automatic clock.
+  settings.time = overrides.time ?? 'auto';
   const month = Number(date.slice(5, 7));
   const season = settings.season === 'auto' ? localSeason(month) : settings.season;
   const snowy = settings.weather === 'snow';
   const landscape = find('#landscape');
   const path = settings.landscape ?? art(snowy ? 'winter-snow' : scenery[season]);
   if (landscape.getAttribute('src') !== path) landscape.src = path;
-  const daylight = date !== today || (now.getHours() >= 6 && now.getHours() < 19);
+  const autoLighting = resolveRoomLighting(now.getHours(), settings.time);
+  const lighting = resolveRoomLighting(now.getHours(), settings.time, overrides.lampTime === autoLighting.time ? overrides.lamp : 'auto');
   scene.dataset.date = date;
-  scene.dataset.time = settings.time === 'auto' ? (daylight ? 'day' : 'night') : settings.time;
-  scene.dataset.lamp = settings.lamp;
-  lamp.setAttribute('aria-pressed', String(settings.lamp === 'on'));
+  scene.dataset.time = lighting.time;
+  scene.dataset.lamp = lighting.lamp;
+  lamp.setAttribute('aria-pressed', String(lighting.lamp === 'on'));
   scene.dataset.weather = settings.weather;
   renderWeather(settings.weather);
   renderDecor(find('#life'), settings.life);
@@ -118,6 +123,7 @@ find('#settings-button').addEventListener('click', () => {
 find('#settings').addEventListener('close', () => find('.calendar').focus());
 lamp.addEventListener('click', () => {
   const settings = selectedDate ? dateSettings : liveSettings;
+  settings.lampTime = scene.dataset.time;
   settings.lamp = scene.dataset.lamp === 'on' ? 'off' : 'on';
   renderScene();
 });

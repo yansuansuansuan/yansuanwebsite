@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {effectiveMotion,readMotionPreference} from '../room-motion.js';
+import {effectiveMotion,readMotionPreference,resolveRoomLighting} from '../room-motion.js';
 test('motion honors user choice, reduced motion, hidden page and modal dialogs',()=>{
   assert.equal(effectiveMotion('auto',false,false,false),'on');
   assert.equal(effectiveMotion('off',false,false,false),'off');
@@ -17,4 +17,11 @@ test('original character assets remain, settings and existing four room buttons 
   for(const kind of ['lamp','calendar','player','journal'])assert(html.includes('class="object '+kind+'"'));
   assert.equal((html.match(/class="girl" src="assets\/scene\/girl.webp"/g)||[]).length,1);
   assert.equal((html.match(/class="bird" src="assets\/scene\/bird.webp"/g)||[]).length,1);
+});
+test('automatic lighting follows clock with default lamp off by day and on at night',()=>{
+ for(const h of [6,8,12,18])assert.deepEqual(resolveRoomLighting(h),{time:'day',lamp:'off'});
+ for(const h of [0,5,19,23])assert.deepEqual(resolveRoomLighting(h),{time:'night',lamp:'on'});
+ assert.deepEqual(resolveRoomLighting(22,'day'),{time:'day',lamp:'off'});
+ assert.deepEqual(resolveRoomLighting(12,'night','off'),{time:'night',lamp:'off'});
+ assert.deepEqual(resolveRoomLighting(12,'auto','on'),{time:'day',lamp:'on'});
 });
