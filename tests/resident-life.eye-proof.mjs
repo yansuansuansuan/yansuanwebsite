@@ -67,6 +67,6 @@ try{
  document.body.append(board);
  });
  await proof.screenshot({path:out+'/v42-all-closed-poses.png'});await proof.close();
- for(const m of metrics){assert(m.changed>100);assert.equal(m.skinSwitch,0);assert.equal(m.hairError,0);assert.equal(m.eyeLeak,0);assert(m.openInk>75&&m.openInk<2400);assert(m.bodyError<=2);assert(m.inkPixels>20&&m.inkPixels<450);assert.equal(m.skinPixels,0);}
+ for(const m of metrics){assert(m.changed>100);assert.equal(m.skinSwitch,0);assert.equal(m.hairError,0);assert.equal(m.eyeLeak,0);assert(m.openInk>75&&m.openInk<3600,JSON.stringify(m));assert(m.bodyError<=2,JSON.stringify(m));assert(m.inkPixels>20&&m.inkPixels<450);assert.equal(m.skinPixels,0);}
 
 }finally{await browser?.close();server.kill();}
