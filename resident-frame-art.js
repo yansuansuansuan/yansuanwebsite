@@ -51,9 +51,1067 @@ export const EYE_LAYOUT={
   [[[208,179],[214,167],[226,163],[240,164],[251,172],[255,183],[251,195],[241,203],[228,205],[216,198],[209,188]],231,214,[[214,187],[232,205,251,175]]]
  ],
 };
+// Pixel-traced visible eye contours. No bangs, brows, cheek or face edge.
+export const EYE_CONTOURS={
+ "stand": [
+  [
+   [
+    177,
+    171
+   ],
+   [
+    181,
+    166
+   ],
+   [
+    188,
+    162
+   ],
+   [
+    196,
+    159
+   ],
+   [
+    205,
+    159
+   ],
+   [
+    212,
+    163
+   ],
+   [
+    215,
+    168
+   ],
+   [
+    215,
+    178
+   ],
+   [
+    211,
+    185
+   ],
+   [
+    204,
+    189
+   ],
+   [
+    197,
+    188
+   ],
+   [
+    191,
+    183
+   ],
+   [
+    187,
+    176
+   ],
+   [
+    182,
+    174
+   ]
+  ],
+  [
+   [
+    235,
+    165
+   ],
+   [
+    238,
+    159
+   ],
+   [
+    244,
+    155
+   ],
+   [
+    252,
+    154
+   ],
+   [
+    259,
+    157
+   ],
+   [
+    263,
+    162
+   ],
+   [
+    263,
+    173
+   ],
+   [
+    259,
+    181
+   ],
+   [
+    253,
+    184
+   ],
+   [
+    246,
+    182
+   ],
+   [
+    241,
+    177
+   ],
+   [
+    239,
+    169
+   ]
+  ]
+ ],
+ "stand-move": [
+  [
+   [
+    177,
+    169
+   ],
+   [
+    183,
+    164
+   ],
+   [
+    191,
+    160
+   ],
+   [
+    200,
+    157
+   ],
+   [
+    209,
+    158
+   ],
+   [
+    215,
+    162
+   ],
+   [
+    217,
+    167
+   ],
+   [
+    217,
+    177
+   ],
+   [
+    213,
+    183
+   ],
+   [
+    206,
+    187
+   ],
+   [
+    199,
+    186
+   ],
+   [
+    193,
+    181
+   ],
+   [
+    189,
+    174
+   ],
+   [
+    183,
+    172
+   ]
+  ],
+  [
+   [
+    236,
+    163
+   ],
+   [
+    240,
+    157
+   ],
+   [
+    246,
+    153
+   ],
+   [
+    254,
+    152
+   ],
+   [
+    260,
+    155
+   ],
+   [
+    264,
+    160
+   ],
+   [
+    264,
+    171
+   ],
+   [
+    260,
+    179
+   ],
+   [
+    254,
+    182
+   ],
+   [
+    248,
+    180
+   ],
+   [
+    243,
+    175
+   ],
+   [
+    240,
+    167
+   ]
+  ]
+ ],
+ "watch": [
+  [
+   [
+    148,
+    140
+   ],
+   [
+    151,
+    137
+   ],
+   [
+    155,
+    137
+   ],
+   [
+    159,
+    141
+   ],
+   [
+    161,
+    147
+   ],
+   [
+    160,
+    155
+   ],
+   [
+    157,
+    160
+   ],
+   [
+    153,
+    159
+   ],
+   [
+    150,
+    155
+   ],
+   [
+    148,
+    148
+   ]
+  ],
+  [
+   [
+    179,
+    145
+   ],
+   [
+    184,
+    141
+   ],
+   [
+    190,
+    140
+   ],
+   [
+    198,
+    142
+   ],
+   [
+    206,
+    146
+   ],
+   [
+    210,
+    151
+   ],
+   [
+    210,
+    156
+   ],
+   [
+    205,
+    161
+   ],
+   [
+    199,
+    166
+   ],
+   [
+    192,
+    166
+   ],
+   [
+    186,
+    162
+   ],
+   [
+    182,
+    155
+   ]
+  ]
+ ],
+ "watch-move": [
+  [
+   [
+    148,
+    142
+   ],
+   [
+    151,
+    139
+   ],
+   [
+    155,
+    139
+   ],
+   [
+    159,
+    143
+   ],
+   [
+    161,
+    149
+   ],
+   [
+    160,
+    157
+   ],
+   [
+    157,
+    162
+   ],
+   [
+    153,
+    161
+   ],
+   [
+    150,
+    157
+   ],
+   [
+    148,
+    150
+   ]
+  ],
+  [
+   [
+    176,
+    146
+   ],
+   [
+    182,
+    142
+   ],
+   [
+    188,
+    142
+   ],
+   [
+    195,
+    144
+   ],
+   [
+    203,
+    148
+   ],
+   [
+    208,
+    153
+   ],
+   [
+    208,
+    158
+   ],
+   [
+    203,
+    164
+   ],
+   [
+    197,
+    168
+   ],
+   [
+    190,
+    168
+   ],
+   [
+    183,
+    164
+   ],
+   [
+    179,
+    157
+   ]
+  ]
+ ],
+ "stretch": [
+  [
+   [
+    196,
+    168
+   ],
+   [
+    201,
+    161
+   ],
+   [
+    209,
+    156
+   ],
+   [
+    217,
+    154
+   ],
+   [
+    225,
+    155
+   ],
+   [
+    230,
+    160
+   ],
+   [
+    233,
+    167
+   ],
+   [
+    231,
+    175
+   ],
+   [
+    226,
+    181
+   ],
+   [
+    218,
+    183
+   ],
+   [
+    210,
+    180
+   ],
+   [
+    204,
+    174
+   ]
+  ],
+  [
+   [
+    244,
+    154
+   ],
+   [
+    247,
+    148
+   ],
+   [
+    252,
+    145
+   ],
+   [
+    260,
+    145
+   ],
+   [
+    266,
+    149
+   ],
+   [
+    269,
+    155
+   ],
+   [
+    269,
+    164
+   ],
+   [
+    265,
+    171
+   ],
+   [
+    259,
+    174
+   ],
+   [
+    253,
+    171
+   ],
+   [
+    249,
+    164
+   ]
+  ]
+ ],
+ "read": [
+  [
+   [
+    132,
+    229
+   ],
+   [
+    138,
+    224
+   ],
+   [
+    145,
+    221
+   ],
+   [
+    154,
+    221
+   ],
+   [
+    163,
+    224
+   ],
+   [
+    170,
+    230
+   ],
+   [
+    173,
+    237
+   ],
+   [
+    170,
+    244
+   ],
+   [
+    164,
+    249
+   ],
+   [
+    156,
+    251
+   ],
+   [
+    148,
+    249
+   ],
+   [
+    141,
+    244
+   ],
+   [
+    137,
+    238
+   ]
+  ],
+  [
+   [
+    194,
+    220
+   ],
+   [
+    201,
+    215
+   ],
+   [
+    209,
+    212
+   ],
+   [
+    218,
+    211
+   ],
+   [
+    227,
+    214
+   ],
+   [
+    235,
+    218
+   ],
+   [
+    239,
+    224
+   ],
+   [
+    236,
+    231
+   ],
+   [
+    230,
+    239
+   ],
+   [
+    222,
+    244
+   ],
+   [
+    214,
+    243
+   ],
+   [
+    206,
+    239
+   ],
+   [
+    201,
+    232
+   ]
+  ]
+ ],
+ "turn": [
+  [
+   [
+    130,
+    229
+   ],
+   [
+    136,
+    224
+   ],
+   [
+    144,
+    221
+   ],
+   [
+    153,
+    221
+   ],
+   [
+    162,
+    224
+   ],
+   [
+    169,
+    230
+   ],
+   [
+    171,
+    237
+   ],
+   [
+    168,
+    244
+   ],
+   [
+    161,
+    249
+   ],
+   [
+    153,
+    250
+   ],
+   [
+    145,
+    248
+   ],
+   [
+    138,
+    243
+   ],
+   [
+    135,
+    237
+   ]
+  ],
+  [
+   [
+    191,
+    220
+   ],
+   [
+    198,
+    215
+   ],
+   [
+    207,
+    212
+   ],
+   [
+    216,
+    211
+   ],
+   [
+    225,
+    214
+   ],
+   [
+    233,
+    218
+   ],
+   [
+    237,
+    224
+   ],
+   [
+    234,
+    232
+   ],
+   [
+    227,
+    239
+   ],
+   [
+    219,
+    243
+   ],
+   [
+    211,
+    242
+   ],
+   [
+    204,
+    238
+   ],
+   [
+    198,
+    231
+   ]
+  ]
+ ],
+ "settle": [
+  [
+   [
+    130,
+    229
+   ],
+   [
+    136,
+    224
+   ],
+   [
+    144,
+    221
+   ],
+   [
+    153,
+    221
+   ],
+   [
+    162,
+    224
+   ],
+   [
+    169,
+    230
+   ],
+   [
+    171,
+    237
+   ],
+   [
+    168,
+    244
+   ],
+   [
+    161,
+    249
+   ],
+   [
+    153,
+    250
+   ],
+   [
+    145,
+    248
+   ],
+   [
+    138,
+    243
+   ],
+   [
+    135,
+    237
+   ]
+  ],
+  [
+   [
+    191,
+    220
+   ],
+   [
+    198,
+    215
+   ],
+   [
+    207,
+    212
+   ],
+   [
+    216,
+    211
+   ],
+   [
+    225,
+    214
+   ],
+   [
+    233,
+    218
+   ],
+   [
+    237,
+    224
+   ],
+   [
+    234,
+    232
+   ],
+   [
+    227,
+    239
+   ],
+   [
+    219,
+    243
+   ],
+   [
+    211,
+    242
+   ],
+   [
+    204,
+    238
+   ],
+   [
+    198,
+    231
+   ]
+  ]
+ ],
+ "scratch": [
+  [
+   [
+    146,
+    202
+   ],
+   [
+    151,
+    195
+   ],
+   [
+    159,
+    189
+   ],
+   [
+    168,
+    187
+   ],
+   [
+    177,
+    189
+   ],
+   [
+    184,
+    194
+   ],
+   [
+    188,
+    201
+   ],
+   [
+    188,
+    209
+   ],
+   [
+    182,
+    216
+   ],
+   [
+    174,
+    220
+   ],
+   [
+    166,
+    220
+   ],
+   [
+    158,
+    216
+   ],
+   [
+    152,
+    210
+   ]
+  ],
+  [
+   [
+    211,
+    179
+   ],
+   [
+    215,
+    172
+   ],
+   [
+    222,
+    168
+   ],
+   [
+    230,
+    168
+   ],
+   [
+    239,
+    170
+   ],
+   [
+    246,
+    176
+   ],
+   [
+    250,
+    183
+   ],
+   [
+    248,
+    191
+   ],
+   [
+    243,
+    197
+   ],
+   [
+    235,
+    201
+   ],
+   [
+    227,
+    200
+   ],
+   [
+    220,
+    195
+   ],
+   [
+    215,
+    189
+   ]
+  ]
+ ],
+ "scratch-move": [
+  [
+   [
+    145,
+    203
+   ],
+   [
+    150,
+    196
+   ],
+   [
+    158,
+    190
+   ],
+   [
+    167,
+    188
+   ],
+   [
+    176,
+    190
+   ],
+   [
+    183,
+    195
+   ],
+   [
+    188,
+    202
+   ],
+   [
+    187,
+    210
+   ],
+   [
+    181,
+    217
+   ],
+   [
+    173,
+    221
+   ],
+   [
+    165,
+    221
+   ],
+   [
+    157,
+    217
+   ],
+   [
+    151,
+    211
+   ]
+  ],
+  [
+   [
+    210,
+    180
+   ],
+   [
+    214,
+    173
+   ],
+   [
+    221,
+    169
+   ],
+   [
+    229,
+    169
+   ],
+   [
+    238,
+    171
+   ],
+   [
+    245,
+    177
+   ],
+   [
+    249,
+    184
+   ],
+   [
+    247,
+    192
+   ],
+   [
+    242,
+    198
+   ],
+   [
+    234,
+    202
+   ],
+   [
+    226,
+    201
+   ],
+   [
+    219,
+    196
+   ],
+   [
+    214,
+    190
+   ]
+  ]
+ ]
+};
 function eyeMask(poly){
- const c=canvas(),g=c.getContext('2d');
- g.filter='blur(1.2px)';g.beginPath();g.moveTo(...poly[0]);for(const p of poly.slice(1))g.lineTo(...p);g.closePath();g.fill();return g.getImageData(0,0,W,H).data;
+ const c=canvas(),g=c.getContext('2d');g.beginPath();g.moveTo(...poly[0]);for(const p of poly.slice(1))g.lineTo(...p);g.closePath();g.fill();return g.getImageData(0,0,W,H).data;
 }
 // Reconstruct missing skin from the immediately surrounding watercolor, rather
 // than painting a single cheek-coloured disk. Dark hair/lashes are not samples.
@@ -106,119 +1164,37 @@ function lashStroke(c,lashes){
  // Exactly one continuous tapered line per eye; no shadow, fill patch,
  // fold line, separate lash or other marks.
 }
-// Seam smoothing is applied to the actual clean face, never to the eye
-// artwork. Use skin-weighted convolution so hair, nose and mouth stay sharp.
-// The broader smooth falloff carries cheek blush across the old eye boundary.
-function blendSkinSeams(im,src,maskUnion){
- const pad=34,reach=16,sigma=5.5,radius=17;
- let x0=W,y0=H,x1=0,y1=0;
- for(let j=0;j<W*H;j++)if(maskUnion[j]){
-  const x=j%W,y=Math.floor(j/W);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
- }
- x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(W-1,x1+pad);y1=Math.min(H-1,y1+pad);
- const w=x1-x0+1,h=y1-y0+1,n=w*h;
- const dist=new Float32Array(n),a=new Float32Array(n*4),tmp=new Float32Array(n*4),out=new Float32Array(n*4);
- const weights=new Float32Array(n);
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-  const j=y*w+x,i=((y+y0)*W+x+x0)*4,k=j*4;
-  dist[j]=maskUnion[i/4]?0:1e4;
-  const [r,g,b,alpha]=im.data.subarray(i,i+4);
-  const skin=alpha===255?clamp((r-200)/30,0,1)*clamp((g-142)/35,0,1)*clamp((b-113)/32,0,1)*clamp((105-(r-b))/25,0,1):0;
-  weights[j]=skin;
-  a[k]=r*skin;a[k+1]=g*skin;a[k+2]=b*skin;a[k+3]=skin;
- }
- // Chamfer transform gives a continuous feather distance from the union of
- // the original eye masks. Never smooth any distant face/body feature.
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-  const j=y*w+x;
-  if(x)dist[j]=Math.min(dist[j],dist[j-1]+1);
-  if(y){dist[j]=Math.min(dist[j],dist[j-w]+1);if(x)dist[j]=Math.min(dist[j],dist[j-w-1]+1.414);if(x<w-1)dist[j]=Math.min(dist[j],dist[j-w+1]+1.414);}
- }
- for(let y=h-1;y>=0;y--)for(let x=w-1;x>=0;x--){
-  const j=y*w+x;
-  if(x<w-1)dist[j]=Math.min(dist[j],dist[j+1]+1);
-  if(y<h-1){dist[j]=Math.min(dist[j],dist[j+w]+1);if(x)dist[j]=Math.min(dist[j],dist[j+w-1]+1.414);if(x<w-1)dist[j]=Math.min(dist[j],dist[j+w+1]+1.414);}
- }
- const kernel=Array.from({length:radius*2+1},(_,i)=>Math.exp(-((i-radius)**2)/(2*sigma*sigma)));
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-  const j=(y*w+x)*4;
-  for(let d=-radius;d<=radius;d++){const k=(y*w+clamp(x+d,0,w-1))*4,s=kernel[d+radius];for(let c=0;c<4;c++)tmp[j+c]+=a[k+c]*s;}
- }
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-  const j=(y*w+x)*4;
-  for(let d=-radius;d<=radius;d++){const k=(clamp(y+d,0,h-1)*w+x)*4,s=kernel[d+radius];for(let c=0;c<4;c++)out[j+c]+=tmp[k+c]*s;}
- }
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-  const j=y*w+x,i=((y+y0)*W+x+x0)*4,k=j*4;
-  if(dist[j]>=reach||weights[j]===0||out[k+3]<.001)continue;
-  const t=clamp(1-dist[j]/reach,0,1),blend=t*t*(3-2*t)*weights[j];
-  if(blend<.003)continue;
-  const grain=(((x*17+y*29)%13)-6)*.12;
-  for(let c=0;c<3;c++)im.data[i+c]=Math.round(im.data[i+c]*(1-blend)+(out[k+c]/out[k+3]+grain)*blend);
-  // Skin is permanent: never copy the restored cheek into the eye layer.
-  maskUnion[i/4]=1;
- }
-}
-
-export function buildEyeLayers(openSource,layout){
+// Only the exact traced eyes are removed from the source. All other pixels
+// including the hair fringe are untouched. The same hard support is used for
+// restoration and eye extraction; no expansion, dilation or broad blur.
+export function buildEyeLayers(openSource,layout,name){
  const base=canvas(),b=base.getContext('2d',{willReadFrequently:true});b.drawImage(openSource,0,0);
  const im=b.getImageData(0,0,W,H),src=new Uint8ClampedArray(im.data);
  const opened=canvas(),o=opened.getContext('2d'),openPixels=o.createImageData(W,H);
- const closed=canvas(),c=closed.getContext('2d');
- const maskUnion=new Uint8Array(W*H);
- for(const [poly,sx,sy,lashes] of layout){
-  const mask=eyeMask(poly),samples=boundarySamples(src,mask,poly,sx,sy);
-  if(samples.length<8)throw Error('Insufficient real skin samples for eye layer');
-  // Build a continuous skin field and then blend only the subpixel seam.
-  for(let i=0;i<src.length;i+=4){
-   if(!mask[i+3]||src[i+3]<248)continue;
-   const px=(i/4)%W,py=Math.floor(i/(4*W)),skin=interpolateSkin(samples,px,py);
-   // Ensure old iris pixels cannot leak through the interior. Feather only
-   // a narrow perimeter; preserve naturally textured skin at the transition.
-   const opacity=clamp(mask[i+3]/205,0,1);
-   // Keep matching original skin/blush in the transition, but remove the
-   // eye's entire dark core. This avoids a visible skin-coloured sticker edge.
-   const delta=Math.max(...skin.map((v,k)=>Math.abs(v-src[i+k])));
-   const matchingSkin=isSkin(src,i)&&delta<15;
-   const a=matchingSkin?opacity*clamp(delta/15,.12,1):opacity;
-   const grain=(((px*17+py*29)%13)-6)*.16;
-   for(let k=0;k<3;k++)im.data[i+k]=Math.round(src[i+k]*(1-a)+(skin[k]+grain)*a);
-   maskUnion[i/4]=1;
+ const closed=canvas(),c=closed.getContext('2d'),maskUnion=new Uint8Array(W*H);
+ const tight=EYE_CONTOURS[name];if(!tight||tight.length!==layout.length)throw Error('Missing traced contour '+name);
+ for(let n=0;n<layout.length;n++){
+  const [,sx,sy,lashes]=layout[n],poly=tight[n],mask=eyeMask(poly);
+  const samples=boundarySamples(src,mask,poly,sx,sy);
+  if(samples.length<8)throw Error('Insufficient real skin samples '+name);
+  for(let j=0;j<W*H;j++){
+   const i=j*4;if(!mask[i+3]||src[i+3]!==255)continue;
+   const x=j%W,y=Math.floor(j/W),skin=interpolateSkin(samples,x,y);
+   const delta=.299*(skin[0]-src[i])+.587*(skin[1]-src[i+1])+.114*(skin[2]-src[i+2]);
+   // Only actual eye ink/sclera within the hand-traced outline. Keep skin,
+   // translucent boundary and neighbouring hair beyond the exact outline.
+   const white=src[i]>225&&src[i+1]>220&&src[i+2]>211;
+   if(isSkin(src,i)&&delta<17&&!white)continue;
+   const coverage=mask[i+3]/255;
+   const alpha=white?coverage:coverage*clamp((delta+3)/19,0,1);
+   if(alpha<.03)continue;
+   for(let k=0;k<3;k++)im.data[i+k]=Math.round(src[i+k]*(1-alpha)+skin[k]*alpha);
+   // Exact original eye pixels, only in the traced contour. Transparent
+   // everywhere else; never transfer peripheral hair or an entire face patch.
+   for(let k=0;k<3;k++)openPixels.data[i+k]=src[i+k];
+   openPixels.data[i+3]=255;maskUnion[j]=1;
   }
   lashStroke(c,lashes);
- }
- blendSkinSeams(im,src,maskUnion);
- // Extract only the dark eye artwork, its white highlights and sclera from
- // the original. The open layer NEVER contains restored skin or blush.
- // Foreground is unmatted against the permanent face, preserving antialiasing.
- const eyeSupport=new Uint8Array(W*H),dark=new Uint8Array(W*H);
- for(const [poly] of layout){
-  const mask=eyeMask(poly);
-  for(let j=0;j<W*H;j++){
-   const i=j*4;if(mask[i+3]<30||src[i+3]<248)continue;
-   eyeSupport[j]=Math.max(eyeSupport[j],mask[i+3]);
-   const delta=.299*(im.data[i]-src[i])+.587*(im.data[i+1]-src[i+1])+.114*(im.data[i+2]-src[i+2]);
-   if(delta>23&&(!isSkin(src,i)||delta>39))dark[j]=1;
-  }
- }
- for(let j=0;j<W*H;j++){
-  if(!eyeSupport[j])continue;
-  const i=j*4,x=j%W,y=Math.floor(j/W);
-  let near=0;
-  for(let dy=-3;dy<=3&&!near;dy++)for(let dx=-3;dx<=3;dx++){
-   if(x+dx>=0&&x+dx<W&&y+dy>=0&&y+dy<H&&dark[j+dy*W+dx]){near=1;break;}
-  }
-  if(!near)continue;
-  const delta=.299*(im.data[i]-src[i])+.587*(im.data[i+1]-src[i+1])+.114*(im.data[i+2]-src[i+2]);
-  const neutral=Math.max(src[i],src[i+1],src[i+2])-Math.min(src[i],src[i+1],src[i+2]);
-  const white=src[i]>225&&src[i+1]>220&&src[i+2]>211&&neutral<35;
-  if(isSkin(src,i)&&delta<28&&!white)continue;
-  if(delta<8&&!white&&!dark[j])continue;
-  const a=white||dark[j]?1:clamp((delta-8)/25,0,1);
-  const alpha=a*clamp(eyeSupport[j]/160,0,1);
-  if(alpha<.04)continue;
-  for(let k=0;k<3;k++)openPixels.data[i+k]=Math.round(clamp((src[i+k]-im.data[i+k]*(1-alpha))/alpha,0,255));
-  openPixels.data[i+3]=Math.round(alpha*255);
  }
  b.putImageData(im,0,0);o.putImageData(openPixels,0,0);
  return {base,opened,closed,mask:maskUnion};
@@ -290,7 +1266,7 @@ function mirror(src){
 export function buildResidentFrames(atlas,cells){
  const out={},eyes={};
  for(const [name,layout] of Object.entries(EYE_LAYOUT)){
-  const layers=buildEyeLayers(cell(atlas,cells,name),layout);
+  const layers=buildEyeLayers(cell(atlas,cells,name),layout,name);
   eyes[name]=layers;
   const body=png(layers.base),opened=png(layers.opened),closed=png(layers.closed);
   out[name]={base:body,eyes:opened};
