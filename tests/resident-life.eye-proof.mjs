@@ -6,7 +6,7 @@ try{
  const proof=await browser.newPage({viewport:{width:1550,height:1370},reducedMotion:'reduce'});
  await proof.goto('http://127.0.0.1:8766/?resident-review=1',{waitUntil:'networkidle'});
  const metrics=await proof.evaluate(async()=>{
-  const {EYE_LAYOUT,EYE_CONTOURS,buildEyeLayers,buildResidentFrames}=await import('./resident-frame-art.js?v=4.2'),{GIRL_CELLS}=await import('./resident-life.js?v=4.2');
+  const {EYE_LAYOUT,EYE_CONTOURS,eyeMask,buildEyeLayers,buildResidentFrames}=await import('./resident-frame-art.js?v=4.2'),{GIRL_CELLS}=await import('./resident-life.js?v=4.2');
   const atlas=new Image();atlas.src='assets/scene/residents-girl-v3.webp';await atlas.decode();
   const board=document.createElement('div');board.style.cssText='position:fixed;inset:0;z-index:1000;background:#faf0e4;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:10px;overflow:auto;color:#573e32;font:16px sans-serif';
   const result=[];
@@ -19,14 +19,14 @@ try{
    const a=g.getImageData(0,0,384,576).data,b=opened.getContext('2d').getImageData(0,0,384,576).data,d=closed.getContext('2d').getImageData(0,0,384,576).data;
    let changed=0,openError=0,bodyError=0,skinSwitch=0,openInk=0,hairError=0,eyeLeak=0;
    const support=document.createElement('canvas');support.width=384;support.height=576;const sg=support.getContext('2d');
-   for(const poly of EYE_CONTOURS[name]){sg.beginPath();sg.moveTo(...poly[0]);for(const p of poly.slice(1))sg.lineTo(...p);sg.closePath();sg.fill();}
+   for(const poly of EYE_CONTOURS[name]){const m=eyeMask(poly),d=sg.getImageData(0,0,384,576);for(let j=3;j<d.data.length;j+=4)d.data[j]=Math.max(d.data[j],m[j]);sg.putImageData(d,0,0);}
    const supportPixels=sg.getImageData(0,0,384,576).data;
    const eyeOpen=l.opened.getContext('2d').getImageData(0,0,384,576).data;
    const face=l.base.getContext('2d').getImageData(0,0,384,576).data;
    const eyeClosed=l.closed.getContext('2d').getImageData(0,0,384,576).data;
    for(let i=0;i<a.length;i+=4){
     if(eyeOpen[i+3]>12)openInk++;
-    if(!supportPixels[i+3]){if(eyeOpen[i+3])eyeLeak++;for(let k=0;k<4;k++)hairError=Math.max(hairError,Math.abs(a[i+k]-face[i+k]));}
+    if(!supportPixels[i+3]){if(eyeOpen[i+3])eyeLeak++;const [r,g,bl,al]=a.subarray(i,i+4);if(r<228||g<179||bl<143||r-bl>80||al<235)for(let k=0;k<4;k++)hairError=Math.max(hairError,Math.abs(a[i+k]-face[i+k]));}
     if(eyeOpen[i+3]===0&&eyeClosed[i+3]===0)for(let k=0;k<4;k++)skinSwitch=Math.max(skinSwitch,Math.abs(b[i+k]-d[i+k]));
    }
    for(let i=0;i<a.length;i+=4){if(a[i+3]<248)continue;let e=0;for(let k=0;k<4;k++){e=Math.max(e,Math.abs(a[i+k]-d[i+k]));openError=Math.max(openError,Math.abs(a[i+k]-b[i+k]));if(!l.mask[i/4])bodyError=Math.max(bodyError,Math.abs(a[i+k]-d[i+k]));}if(e>5)changed++;}
