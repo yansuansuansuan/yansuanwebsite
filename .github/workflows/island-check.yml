@@ -1,7 +1,7 @@
 name: 3D island browser proof
 on:
   push:
-    branches: [codex/journal-v0.1]
+    branches: [codex/journal-v0.1, codex/island-v4-review]
     paths: ['island/**', 'tests/island.browser.mjs', '.github/workflows/island-check.yml']
   workflow_dispatch:
 permissions:
