@@ -123,10 +123,12 @@ for(let side of [-1,1])hydrangea(sign,side*.62,.05,.09,.58,side===1);
 mark(sign,worldObjects,'sign','小岛路牌','✦','欢迎来到小岛。','查看',[0,1.98,0]);
 const fountain=group(island,0,0,1.1);cylinder(fountain,1.23,1.37,.24,0xe3c3a1,0,.15,0,32);cylinder(fountain,1.08,1.08,.09,0x98c9d0,0,.29,0,32);cylinder(fountain,.45,.65,.55,C.cream,0,.52,0);cylinder(fountain,.7,.45,.15,0xe9cda6,0,.86,0,24);cylinder(fountain,.12,.18,.38,0xc4a57e,0,1.12,0);const starShape=new T.Shape();for(let i=0;i<10;i++){let a=Math.PI/2+i*Math.PI/5,r=i%2?.18:.38;let xx=Math.cos(a)*r,yy=Math.sin(a)*r;if(i===0)starShape.moveTo(xx,yy);else starShape.lineTo(xx,yy)}starShape.closePath();const fountainStar=mesh(fountain,new T.ExtrudeGeometry(starShape,{depth:.13,bevelEnabled:true,bevelThickness:.04,bevelSize:.04,bevelSegments:2}),0xf6d18b,0,1.60,-.05);for(let k=0;k<12;k++){let a=k*Math.PI/6;ball(fountain,.12,0xe4c9a6,Math.cos(a)*1.22,.24,Math.sin(a)*1.22,1,.5,1)}
 const drops=[];for(let i=0;i<15;i++){let d=ball(fountain,.047,0xd9f1ef,0,1.3,0);drops.push(d)}block(worldBlocks,0,1.1,2.4,2.4);mark(fountain,worldObjects,'fountain','星星喷泉','✧','许一个小愿望，让水面带走今天的烦恼。','许个愿',[0,1.75,0]);
-const garden=group(island,7.8,0,5.4);slab(garden,5.4,3.7,.70,.17,0xd7b697,0,.19,0);slab(garden,5.08,3.38,.58,.08,0xb99c81,0,.21,0);
-for(let x=-2;x<=2.05;x+=.70)for(let z=-1.16;z<=1.20;z+=.77)hydrangea(garden,x,.18,z,.86,(Math.round(x*4)+Math.round(z*4))%3!==0);
-for(let side of [-1,1]){for(let z=-1.65;z<1.8;z+=.67){let xx=side*2.70;box(garden,.10,.50,.12,0xffead1,xx,.29,z);ball(garden,.073,0xffead1,xx,.56,z)}for(let y of [.21,.42])box(garden,.10,.075,3.65,0xffead1,side*2.7,y,0)}
-mark(garden,worldObjects,'garden','记忆花园','🌷','种下生活里的小事。','种花',[0,1.34,0],3.6);
+// The former planting area becomes a real archive destination.
+const archiveHouse=cottage(7.8,5.4,4.25,2.8,0xe4ead9,0x84a9ad,false);
+const archiveSign=group(archiveHouse,0,2.37,1.72);
+box(archiveSign,1.52,.36,.10,0x667f73,0,0,.05);
+for(let i=0;i<3;i++){let spine=box(archiveSign,.16,.25,.075,[0xe6c9a5,0xe3b7c1,0xc8d5a9][i],(i-1)*.22,0,.12);spine.rotation.z=i===0?.12:0}
+mark(archiveHouse,worldObjects,'archive','生活档案馆','📚','真实生活的收藏，不是打卡任务。','进入档案馆',[0,4.9,0],4);
 const notice=signBoard(island,3.9,-3.7,2.20,1.03,0xe8d3b7);const awning=roof(notice,2.53,.84,1.86,.47,0xc994a0);for(let i=0;i<4;i++){let q=box(notice,.34,.42,.033,[0xf7eccd,0xe0e9ce,0xf4d0d5,0xe8d9ef][i],-.72+i*.47,1.23+(i%2)*.07,.24);q.rotation.z=(i-1.5)*.10;ball(notice,.035,0xc9937b,-.72+i*.47,1.44+(i%2)*.07,.274)}
 mark(notice,worldObjects,'notice','岛上公告板','📮','小岛消息。','查看',[0,2.55,0]);
 const pier=group(island,-.1,0,11.1);slab(pier,2.54,3.02,.15,.18,0xbb9879,0,.08,1.35);for(let i=0;i<10;i++)slab(pier,2.45,.26,.07,.11,i%2?0xd6b08b:0xe2c09d,0,.15,i*.29);
@@ -204,15 +206,15 @@ function activate(item){
  case 'journal':goToItem(item,()=>{location.href='../'},new T.Vector3(0,-1.18,1.0));break;
  case 'radio':goToItem(item,()=>{location.href='../'},new T.Vector3(0,-1.19,1.05));break;
  case 'lamp':lampOn=!lampOn;setLight();shade.material=mat(lampOn?0xffe4be:0xd1bdab);break;
- case 'garden':goToItem(item,()=>{plantMemory();playGesture('plant',1.9)},new T.Vector3(0,0,-2.4));break;
+ case 'archive':goToItem(item,()=>{location.href='../town/'},new T.Vector3(0,0,archiveHouse.userData.dim[1]/2+1.25));break;
  case 'bird':petPause=3.0;birdReaction=2.2;earn('bird',3);game.dataset.petAction='greet';break;
  case 'fountain':goToItem(item,()=>{earn('fountain',3);playGesture('wish',2.0)},new T.Vector3(0,0,1.80));break;
  case 'cafe':goToItem(item,()=>{earn('cafe',2);playGesture('drink',4.0)},new T.Vector3(0,0,cafe.userData.dim[1]/2+1.2));break;
  case 'shelf':goToItem(item,()=>playGesture('read',4),new T.Vector3(0,0,.92));break;
  case 'pier':goToItem(item,()=>playGesture('look',3),new T.Vector3(0,0,-.4));break;
- case 'memory':toast('已记录 '+(game.dataset.memoryCount||0)+' 天生活');break;
+ 
  case 'sign':toast('点击设施直接互动 · 拖动旋转 · 滚轮缩放');break;
- case 'notice':toast('童话小岛 · V0.4');break;
+ case 'notice':goToItem(item,()=>{location.href='../town/?section=plans'},new T.Vector3(0,0,.9));break;
  default:if(editable.get(item.id)?.state.type==='bunny'){item.g.rotation.y+=.5;earn('bunny',2);playGesture('greet',1.6)}
  }
 }
@@ -256,8 +258,7 @@ function daily(){if(save.rewards.day!==today()){save.rewards.day=today();save.he
 $('heart-bank').onclick=()=>{if(buildMode)endBuild();closePanel();$('growth').hidden=!$('growth').hidden;updateGrowth()};$('growth-close').onclick=()=>$('growth').hidden=true;
 $('collect-hearts').onclick=()=>{let n=collectAmount();if(n){save.hearts+=n;save.lastCollect=Date.now();persist();toast('收集到 '+n+' 颗心愿')}};
 $('upgrade-island').onclick=()=>{let n=save.level*12;if(save.level<8&&save.hearts>=n){save.hearts-=n;save.level++;persist();toast('小岛升级到 Lv.'+save.level+' ✦')}};
-function plantMemory(){if(save.flowers.length>=60){toast('花园已经开满了花');return}let p={x:(rnd()-.5)*4,z:(rnd()-.5)*2,color:[0xf6b0c4,0xf6cf82,0xf9f2c9][save.flowers.length%3]};save.flowers.push(p);hydrangea(garden,p.x,.21,p.z,1.12,p.color===0xf6b0c4);earn('garden',2);persist();toast('种下第 '+save.flowers.length+' 朵小花')}
-for(const p of save.flowers)if(Number.isFinite(p.x)&&Number.isFinite(p.z))hydrangea(garden,p.x,.21,p.z,1.12,p.color===0xf6b0c4);
+
 function buildingStyle(e){let g=e.g,s=e.state;g.userData.wall.material.color.setHex(s.wall);g.userData.roofSurface.material.color.setHex(s.roof);g.userData.roofTile.color.setHex(s.roof).multiplyScalar(.92);g.userData.roof.scale.y=s.style===1?.65:s.style===2?1.36:1;g.userData.roof.scale.x=s.style===2?1.10:1}
 function transform(e){let s=e.state; e.g.position.set(s.x,0,s.z);e.g.rotation.y=s.rot*Math.PI/2;let b=e.block;if(b){b.x=s.x;b.z=s.z;b.w=(s.rot%2?e.d:e.w);b.d=(s.rot%2?e.w:e.d)}if(e.building)buildingStyle(e)}
 for(const [id,g,name] of [['house',house,'手帐小屋'],['cafe',cafe,'云朵咖啡馆']]){
@@ -330,13 +331,7 @@ const outfitColors=[0xeab6b5,0x9db9a1,0xe8c887,0xa6bed9,0xc9b4dc,0xf2e6d5],hairC
 function dress(){for(const m of shirtParts)m.material.color.setHex(save.outfit.shirt);for(const m of hairParts)m.material.color.setHex(save.outfit.hair);bun.visible=save.outfit.style!==1;bow.visible=save.outfit.style!==1&&save.outfit.accessory===0;cap.visible=save.outfit.accessory===1;game.dataset.outfit=String(save.outfit.shirt)}
 function wardrobe(){for(const [id,colors,k] of [['outfit-colors',outfitColors,'shirt'],['hair-colors',hairColors,'hair']]){const el=$(id);el.replaceChildren();colors.forEach((color,i)=>{let b=document.createElement('button');b.className='swatch'+(save.outfit[k]===color?' chosen':'');b.style.background='#'+color.toString(16).padStart(6,'0');b.setAttribute('aria-label',(k==='shirt'?'衣服':'头发')+'颜色 '+(i+1));b.onclick=()=>{save.outfit[k]=color;dress();persist();wardrobe()};el.append(b)})}}
 $('wardrobe-toggle').onclick=()=>{if(buildMode)endBuild();closePanel();$('growth').hidden=true;$('wardrobe').hidden=!$('wardrobe').hidden;if(!$('wardrobe').hidden)wardrobe()};$('wardrobe-close').onclick=()=>$('wardrobe').hidden=true;$('hair-style').onclick=()=>{save.outfit.style=save.outfit.style===1?0:1;dress();persist()};$('accessory').onclick=()=>{save.outfit.accessory=(save.outfit.accessory+1)%3;dress();persist()};dress();
-// Read only date index, not any private diary content. One marker per actual
-// recorded date and one reward per date, even after refresh.
-const memories=group(island,-7.1,0,5.5);slab(memories,3.3,2.7,.55,.10,0xd6c0a0,0,.1,0);const memoryItem=mark(memories,worldObjects,'memory','生活记忆花圃','✿','记录同步中。','看看记忆',[0,1.4,0]);save.memoryDates=Array.isArray(save.memoryDates)?save.memoryDates:[];
-function syncMemories(){fetch('../room-data/index.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('index');return r.json()}).then(data=>{const dates=[...new Set((data.dates||[]).filter(s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)))].sort();let newDates=dates.filter(d=>!save.memoryDates.includes(d));save.hearts+=newDates.length*2;save.memoryDates=[...new Set([...save.memoryDates,...dates])];for(let i=0;i<Math.min(36,dates.length);i++)flower(memories,-1.25+(i%6)*.5,-.95+Math.floor(i/6)*.36,[0xeaa7ac,0xf4ce86,0xf7f0cd][i%3],1.25);memoryItem.desc='已同步 '+dates.length+' 天真实房间记录，每个日期长出一朵花（最多展示36朵）。最近记录：'+(dates.at(-1)||'暂无')+'。不读取日记正文。';game.dataset.memoryCount=String(dates.length);persist()}).catch(()=>{memoryItem.desc='暂时无法读取记录日期，原手帐不受影响。'})}
-syncMemories();
-
-
+// Legacy flower records remain untouched in local saves, but are no longer rendered or rewarded.
 const cup=group(arms[1],0,-.34,.11);cylinder(cup,.088,.070,.15,0xf7e5bd,0,.02,0,12);cylinder(cup,.082,.082,.018,0xc59873,0,.098,0,12);ball(cup,.065,0xe6c7a8,.086,.025,0,.35,1,.85);cup.visible=false;
 const readingBook=group(arms[1],-.025,-.32,.12);for(let side of [-1,1]){let p=box(readingBook,.12,.025,.18,0xffecd4,side*.06,0,0);p.rotation.z=side*.22}readingBook.visible=false;
 let gesture=null;function stopGesture(){if(!gesture)return;gesture=null;cup.visible=false;readingBook.visible=false;body.rotation.set(0,0,0);arms[1].rotation.z=.15;game.dataset.gesture='idle'}

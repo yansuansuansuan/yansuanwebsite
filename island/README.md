@@ -13,3 +13,6 @@
 
 ## V0.4 review
 Unified storybook art kit, shared sphere geometries, instanced roof tile strips, redesigned cottage, cafe, avatar, pet, tree, bench, lamp and room furnishings. Direct action routing (no routine confirmation panels); pathfinding to door/seats, held cup/read gestures, single autonomous cockatiel transferred across areas. Existing local save key retained. Not approved for release until browser proof is checked.
+
+## V0.4.2
+取消种花与日记换花奖励，原区域改为生活档案馆入口；旧存档保留。通过档案馆读取日期索引与独立加密生活记录，详见 docs/town-dot-protocol.md。
