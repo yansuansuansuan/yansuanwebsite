@@ -11,7 +11,7 @@ function render(){
  for(const b of $('nav').querySelectorAll('button'))b.classList.toggle('active',b.dataset.category===selected);
  const content=$('content');content.replaceChildren(dom('h2',selected==='journal'?'原手帐':categories[selected]));
  if(selected==='journal'){
-  if(journalMode==='plain'){let p=dom('p',journalDates.length?'以下来自原手帐的现有日记日期。打开原手帐查看正文与照片。':'暂无可读取的日记日期。','meta');content.append(p);let list=dom('div',undefined,'records');for(const date of journalDates){let e=dom('div',undefined,'entry');e.append(dom('h3',date));let a=dom('a','打开原手帐','date-link');a.href='../';e.append(a);list.append(e)}content.append(list)}
+  if(journalMode==='plain'){let p=dom('p',journalDates.length?'以下来自原手帐的现有日记日期。打开原手帐查看正文与照片。':'暂无可读取的日记日期。','meta');content.append(p);let list=dom('div',undefined,'records');for(const date of journalDates){let e=dom('div',undefined,'entry');e.append(dom('h3',date));let a=dom('a','打开原手帐','date-link');a.href='../?date='+encodeURIComponent(date);e.append(a);list.append(e)}content.append(list)}
   else content.append(dom('p',journalMode==='vault'?'原手帐已使用独立加密模式，请在原手帐中解锁。':journalMode==='error'?'原手帐索引暂时无法读取。':'正在读取原手帐。','meta'));
   let a=dom('a','进入原手帐屋 ↗','date-link');a.href='../';content.append(a);
   if(unlocked&&records.length===0)content.append(dom('p','新档案尚无记录。Dot 写入真实内容后会在这里出现，不生成样例假数据。','meta'));

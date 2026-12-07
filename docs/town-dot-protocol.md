@@ -9,15 +9,15 @@
 一条有独立意义的事件一条记录。id 仅在加密正文内，用稳定的 ASCII ID；日期为实际发生/计划日期（不要把聊天日误作事件日）；category 从 life、finance、learning、health、travel、shopping、ideas、plans 中选一。source 为 dot-chat、user-note、journal-import。status 为 confirmed、planned、uncertain，明确区分已完成与计划。金额仅在 finance 记录中，必须是用户确认的实际数值或明确计划值，kind 为 expense/income/saving，currency 为 CNY/HKD/JPY/USD/EUR/GBP/OTHER；未知金额省略，禁止猜测。tags 可选。不要保存身份证、账号密码、支付卡号等秘密。敏感或不确定事项遵循用户明确授权。不要把聊天中的所有内容都视为获准发布。
 
 示例（虚构结构演示，绝不上传）：
-\`\`\`json
+```json
 {"version":1,"id":"example-001","date":"2026-01-01","category":"learning","title":"示例：阅读笔记","body":"这里只演示格式，不是用户真实记录。","source":"dot-chat","status":"confirmed","tags":["阅读"]}
-\`\`\`
+```
 
 ## 写入
 在可执行 Node.js 22+ 的受控环境内，checkout 最新 codex/journal-v0.1；确保现有公钥指纹符合站点配置。把明文 JSON 放在仓库外临时路径（不进入 git、日志、命令参数正文），然后运行：
-\`\`\`
+```
 node scripts/town.mjs publish /path/outside/repo/record.json -
-\`\`\`
+```
 程序校验内容并使用公钥加密，打印仅包含随机 slot、revision、keyId、文件路径的回执。将 index 和新密文文件一次提交，不能提交任何临时明文。保存 slot 和稳定 id 的对应关系于 Dot 自己的私密工作空间；修改已有记录使用旧 slot 参数，勿重复新增。每次基于最新分支、只提交明确目标路径、禁止强推；冲突重读 index 合并并重试。成功后核对索引与密文存在，删除临时明文。若环境只能调用 GitHub 文件工具而无法执行加密，停止写入，不降级为明文；报告能力限制。不要以用户没有要求的频率自行上传，首次用经用户确认的实际记录验证回执与页面解锁，随后按用户授权的日常整理节奏执行。
 
 ## 读取和边界
