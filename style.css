@@ -90,6 +90,14 @@ button:disabled { cursor: default; opacity: .45; }
 .scene[data-time="day"] .room { filter: brightness(1.035); }
 .scene[data-time="day"] .light { opacity:0; }
 .scene[data-time="night"] .landscape { filter: brightness(.33) saturate(.57) hue-rotate(15deg); }
+/* Rain changes the view beyond the glass; it does not turn the room into nighttime. */
+.scene[data-time="day"][data-weather="rain"] .landscape { filter: brightness(.83) saturate(.54) contrast(.87) hue-rotate(8deg); }
+.scene[data-time="night"][data-weather="rain"] .landscape { filter: brightness(.28) saturate(.42) hue-rotate(20deg); }
+.scene[data-weather="rain"] .outdoors::after {
+  content: ""; position: absolute; inset: 0 auto auto 17%; width: 61%; height: 51%; pointer-events: none;
+  background: linear-gradient(170deg, #697c99a1 0%, #a0aeb866 36%, #c5cbd444 58%, transparent 90%);
+}
+
 .scene[data-time="night"] .light { background: #303859; opacity:.76; }
 .scene[data-time="night"][data-lamp="on"] .light {
   opacity:.76;
