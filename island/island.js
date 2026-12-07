@@ -1,11 +1,12 @@
 import * as T from './vendor/three.module.min.js';
+import { openCollection, closeCollection, collectionOpen } from './collections.js?v=1';
 const $=id=>document.getElementById(id), canvas=$('world'), game=$('game');
 const scene=new T.Scene();let renderer;try{renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false})}catch(error){$('loading').innerHTML='<h2>这个设备暂时无法开启 3D 小岛</h2><p>请尝试开启浏览器硬件加速，或使用原来的水彩手帐屋。</p><a class="pill" href="../">返回水彩手帐屋 ↗</a>';throw error}
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.4));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
 const camera=new T.OrthographicCamera(-18,18,18,-18,.1,150);
 const hemi=new T.HemisphereLight(0xfff3de,0x92aeb2,2.1);scene.add(hemi);
 const sun=new T.DirectionalLight(0xfff2d7,2.5);sun.position.set(-14,28,11);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-32,right:32,top:32,bottom:-32,near:.5,far:85});sun.shadow.bias=-.0005;sun.shadow.normalBias=.035;scene.add(sun);
-const island=new T.Group(),inside=new T.Group();scene.add(island,inside);inside.visible=false;
+const island=new T.Group(),inside=new T.Group(),bankRoom=new T.Group(),libraryRoom=new T.Group();scene.add(island,inside,bankRoom,libraryRoom);inside.visible=bankRoom.visible=libraryRoom.visible=false;
 const C={grass:0x9abe85,grass2:0x89b681,path:0xf1d8af,cream:0xffefd9,roof:0xc98e97,wood:0xb58e70,deep:0x557c62,white:0xfff5e8,pink:0xe7b2c2,leaf:0x75a778,leaf2:0xa1c38c,blue:0x9ac7ce,stone:0xe7ceb0};
 const mats=new Map();function mat(color){if(!mats.has(color))mats.set(color,new T.MeshStandardMaterial({color,roughness:.86}));return mats.get(color)}
 function mesh(g,geo,col,x=0,y=0,z=0,shadow=true){let m=new T.Mesh(geo,mat(col));m.position.set(x,y,z);m.castShadow=shadow;m.receiveShadow=true;g.add(m);return m}
@@ -16,7 +17,7 @@ function group(g,x=0,y=0,z=0){let m=new T.Group();m.position.set(x,y,z);g.add(m)
 function roundedShape(w,d,r){const s=new T.Shape(),x=-w/2,z=-d/2;s.moveTo(x+r,z);s.lineTo(x+w-r,z);s.quadraticCurveTo(x+w,z,x+w,z+r);s.lineTo(x+w,z+d-r);s.quadraticCurveTo(x+w,z+d,x+w-r,z+d);s.lineTo(x+r,z+d);s.quadraticCurveTo(x,z+d,x,z+d-r);s.lineTo(x,z+r);s.quadraticCurveTo(x,z,x+r,z);return s}
 function slab(g,w,d,r,h,col,x,y,z){const geo=new T.ExtrudeGeometry(roundedShape(w,d,r),{depth:h,bevelEnabled:true,bevelThickness:.06,bevelSize:.06,bevelSegments:1,curveSegments:7});geo.rotateX(-Math.PI/2);return mesh(g,geo,col,x,y-h,z)}
 let seed=472;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
-const worldObjects=[],roomObjects=[],worldBlocks=[],roomBlocks=[];
+const worldObjects=[],roomObjects=[],bankObjects=[],libraryObjects=[],worldBlocks=[],roomBlocks=[],bankBlocks=[],libraryBlocks=[];
 function block(a,x,z,w,d){const b={x,z,w,d};a.push(b);return b}
 function mark(g,list,id,title,icon,desc,action,anchor,range=2.8){const item={id,title,icon,desc,action,g,anchor:new T.Vector3(...anchor),range};g.userData.item=item;list.push(item);return item}
 const sea=mesh(island,new T.PlaneGeometry(180,180),0x87c6ce,0,-1.72,0,false);sea.rotation.x=-Math.PI/2;
@@ -221,6 +222,96 @@ for(let i=0;i<3;i++){let t=ball(birdBody,.19,0xfff2ce,(i-1)*.07,.24,-.37-i*.045,
 const birdFeet=[];for(let sign of [-1,1]){let foot=group(birdBody,sign*.10,.11,.09);cylinder(foot,.023,.026,.13,0xd3a181,0,-.03,0,6);for(let i=-1;i<=1;i++)ball(foot,.033,0xd9ab88,i*.029,-.085,.056, .40,.40,1.75);birdFeet.push(foot)}
 const petItem=mark(bird,worldObjects,'bird','玄凤鹦鹉','🐦','小鸟正在自己的世界里散步。','摸摸小鸟',[0,1.16,0]);
 const exit=group(inside,0,0,4.55);slab(exit,2.15,1.0,.22,.08,0xa9bd93,0,.13,0);for(let i=0;i<5;i++)box(exit,1.7,.016,.04,0xe6e9ce,0,.19,-.3+i*.14);mark(exit,roomObjects,'exit','返回小岛','↗','屋外的树木和广场在等你。','出门',[0,.55,0],2.9);
+
+// 2.5D cutaway shop interiors. Independent room registries keep movement,
+// collisions and pet transfer separate from the original home furniture.
+function shopShell(g,kind){
+ const bankStyle=kind==='bank',wall=bankStyle?0xf3dfc4:0xe9e5d0,trim=bankStyle?0xc8a17b:0xa9b598;
+ slab(g,13.6,10.4,.35,.42,0xc4a186,0,.025,0);
+ const geo=new T.BoxGeometry(.96,.035,.46),nx=13,nz=20,tiles=new T.InstancedMesh(geo,mat(0xffffff),nx*nz),obj=new T.Object3D(),colors=bankStyle?[0xe4c39f,0xe9cbaa,0xf2d7b6,0xdcb896]:[0xdcc0a0,0xe6c9a8,0xf0d4b5];let index=0;
+ for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){obj.position.set(-5.76+i*.96,.064,-4.56+j*.48);obj.updateMatrix();tiles.setMatrixAt(index,obj.matrix);tiles.setColorAt(index++,new T.Color(colors[(i*7+j*3)%colors.length]))}tiles.receiveShadow=true;g.add(tiles);
+ box(g,13.65,4.35,.32,wall,0,2.20,-5.08);box(g,.32,4.35,10.4,wall,-6.65,2.20,0);
+ for(let y of [.17,1.13,4.35]){box(g,13.63,.15,.37,trim,0,y,-5.06);box(g,.37,.15,10.36,trim,-6.64,y,0)}
+ box(g,13.25,.96,.06,0xd6b894,0,.59,-4.88);box(g,.06,.96,10.0,0xd6b894,-6.45,.59,0);
+ for(let x=-6.1;x<=6.2;x+=.78)box(g,.038,.84,.04,0xbfa07d,x,.61,-4.82);
+ for(let z=-4.6;z<4.9;z+=.78)box(g,.04,.84,.038,0xbfa07d,-6.40,.61,z);
+ const window=group(g,-6.42,0,-.8);window.rotation.y=Math.PI/2;
+ archPanel(window,2.64,2.65,.09,0xc29a74,0,1.32,0);archPanel(window,2.38,2.40,.05,0x9bc5d2,0,1.44,.10);
+ box(window,.072,2.36,.09,0xffebce,0,2.62,.20);for(let yy of [2.05,2.82])box(window,2.36,.075,.09,0xffebce,0,yy,.20);
+ slab(window,2.85,.42,.11,.16,0xd9b894,0,1.40,.20);
+ for(let side of [-1,1]){for(let j=0;j<4;j++)ball(window,.15,0xd5b29e,side*(1.35+j*.11),2.45,.13,.59,6.2,.72);box(window,.44,.12,.16,0xf3d9ac,side*1.48,2.05,.28)}
+ const rug=slab(g,6.0,4.2,1.6,.075,bankStyle?0xb9adce:0xa7b99c,0,.15,1.95);
+ slab(g,5.72,3.95,1.48,.035,bankStyle?0xd7c8e0:0xd0ddbc,0,.18,1.95);
+ for(let k=0;k<16;k++){let a=k*Math.PI/8;ball(g,.09,0xf7e8c2,Math.cos(a)*2.35,.205,1.95+Math.sin(a)*1.62,1.45,.12,.7)}
+ const markRug=group(g,0,.205,1.95);for(let side of [-1,0,1])box(markRug,.16,.015,.66,0xf6e6c0,side*.36,0,0);box(markRug,1.15,.016,.15,0xf6e6c0,0,0,.43);box(markRug,1.23,.016,.15,0xf6e6c0,0,0,-.43);
+ for(let xx of [-3.2,3.1]){let lamp=group(g,xx,0,-3.0);cylinder(lamp,.035,.035,.49,0xa98057,0,4.0,0,8);cylinder(lamp,.17,.53,.34,0xc8a66d,0,3.65,0,16);let glow=ball(lamp,.23,0xffe4a2,0,3.50,0,1,.5,1);glow.material=mat(0xffe4a2).clone();glow.material.emissive.setHex(0xffc369);glow.material.emissiveIntensity=.55}
+ const warm=new T.PointLight(0xffd6a1,10,15,1.8);warm.position.set(0,3.7,1);g.add(warm);
+ const out=group(g,0,0,4.53);slab(out,2.1,.94,.22,.075,0xb4c19e,0,.16,0);for(let i=0;i<4;i++)box(out,1.65,.015,.038,0xf2e9cc,0,.20,-.27+i*.17);return out
+}
+function bookProp(g,x,y,z,cover=0xb78283){let b=group(g,x,y,z);slab(b,1.38,.94,.10,.10,cover,0,.12,0);
+ for(let sign of [-1,1]){let page=slab(b,.64,.83,.065,.073,0xfff0d5,sign*.33,.19,0);page.rotation.z=sign*.095;for(let j=0;j<6;j++){let line=box(b,.42-(j%3)*.035,.012,.024,0xc7aa83,sign*.33,.215,-.30+j*.115);line.rotation.z=sign*.095}}
+ box(b,.065,.018,.55,0xc7837c,.06,.21,.24);return b
+}
+function archiveShelf(g,x,z,w=2.6){let p=group(g,x,0,z);slab(p,w+.15,.91,.13,.19,0xba936f,0,3.23,0);box(p,w-.24,2.97,.13,0xe2c3a0,0,1.60,-.34);
+ for(let side of [-1,1])box(p,.15,3.1,.82,0xbf9876,side*(w/2-.07),1.62,0);
+ for(let yy of [.25,1.06,1.83,2.60,3.08])slab(p,w,.81,.06,.11,0xd1ae89,0,yy,0);
+ for(let row=0;row<3;row++){let y=[1.06,1.83,2.60][row];for(let i=0;i<Math.floor((w-.3)/.25);i++){let ht=.36+(i%3)*.10,xx=-w/2+.24+i*.25,col=[0xc18c8f,0x92a991,0xd6b278,0xa5a1c0,0x83b0b4][(row*2+i)%5];box(p,.185,ht,.49,col,xx,y+ht/2,.03);box(p,.145,.035,.02,0xf1ddac,xx,y+.12,.287)}}
+ for(let side of [-1,1]){slab(p,w*.43,.70,.07,.54,0xc7a17d,side*w*.245,.78,.02);ball(p,.054,0xb28a57,side*w*.245,.52,.425)}
+ let vine=group(p,w*.32,3.18,.17);cylinder(vine,.20,.15,.29,0xd8ac91,0,.15,0,10);for(let i=0;i<9;i++){let a=i*2.4;ball(vine,.14,i%2?0x8aa77a:0xa5bd8b,Math.cos(a)*.23,.36-i*.065,Math.sin(a)*.15,.9,.50,1.2)}
+ return p
+}
+function roomPlant(g,x,z){let p=group(g,x,0,z);cylinder(p,.30,.21,.42,0xc6a7ca,0,.22,0,12);cylinder(p,.285,.285,.045,0x8e795f,0,.43,0,12);for(let i=0;i<8;i++){let a=i*2.4;const stem=ball(p,.23,i%2?0x80a67a:0x9ebd83,Math.cos(a)*.22,.62+(i%3)*.20,Math.sin(a)*.19,.64,1.55,.40);stem.rotation.z=Math.sin(a)*.60;stem.rotation.x=Math.cos(a)*.54}return p}
+function comfyChair(g,x,z,rotation,col=0xd8a9ab){let p=group(g,x,0,z);p.rotation.y=rotation;for(let xx of [-.48,.48])for(let zz of [-.43,.43])cylinder(p,.07,.06,.21,0xb38d6b,xx,.12,zz,8);
+ slab(p,1.47,1.43,.35,.43,col,0,.57,0);slab(p,1.28,1.10,.24,.20,0xf0c8c2,0,.77,.09);slab(p,1.44,.47,.21,1.12,col,0,1.55,-.44);
+ for(let sign of [-1,1])slab(p,.30,1.26,.14,.53,col,sign*.64,1.02,.03);
+ let pillow=ball(p,.31,0xf5d79b,0,1.12,-.23,1.05,1.04,.37);pillow.rotation.z=.12;return p
+}
+function clerkModel(g,x,z){const p=group(g,x,0,z),a=group(p,0,0,0);
+ const skirt=mesh(a,new T.LatheGeometry([new T.Vector2(.29,.45),new T.Vector2(.32,.62),new T.Vector2(.23,.94),new T.Vector2(.18,1.04)],16),0x819a92);ball(a,.22,0xffead6,0,1.06,0,1,.45,.8);
+ for(let side of [-1,1]){ball(a,.10,0xffdbc4,side*.135,.30,0,.8,1.35,.8);ball(a,.145,0x796d65,side*.135,.14,.04,.82,.54,1.13)}
+ ball(a,.42,0x6e5043,0,1.47,-.04,1.04,1.05,1.02);ball(a,.38,0xffdec5,0,1.45,.11,.96,.93,.91);
+ for(let i=0;i<5;i++){let q=ball(a,.16,0x725244,-.25+i*.12,1.70+.045*Math.cos(i),.23,.84,.72,.87);q.rotation.z=.43-i*.17}
+ ball(a,.20,0x6e5043,0,1.84,-.14,1,.83,1);for(let side of [-1,1]){ball(a,.14,0x6e5043,side*.32,1.28,-.04,.66,1.47,.8);let bow=ball(a,.11,0xf1ce7f,side*.09,1.85,.02,1.1,.57,.6);bow.rotation.z=side*.38;let eye=ball(a,.049,0x58443b,side*.132,1.49,.447,.85,1.35,.42);eye.name='blink';ball(a,.045,0xe8a69c,side*.21,1.37,.41,1,.48,.26)}
+ ball(a,.044,0xeac47d,0,1.85,.055);ball(a,.024,0xae7569,0,1.34,.456,1.3,.45,.42);
+ const hands=[];for(let side of [-1,1]){let arm=group(a,side*.25,.99,0);ball(arm,.09,0xffe8d1,0,-.12,.03,.86,1.55,.86);ball(arm,.078,0xffd8bf,0,-.27,.07);arm.rotation.z=side*.17;hands.push(arm)}
+ slab(a,.24,.10,.035,.08,0xf2d08f,0,.92,.255);return {g:p,body:a,hands,eyes:a.children.filter(m=>m.name==='blink'),wave:0}
+}
+const bankExit=shopShell(bankRoom,'bank');
+mark(bankExit,bankObjects,'bank-exit','出门','↗','','返回街道',[0,.55,0]);
+const bankShelf=archiveShelf(bankRoom,-4.55,-4.25,2.7);block(bankBlocks,-4.55,-4.25,2.9,1.0);mark(bankShelf,bankObjects,'bank-shelf','月份账册','📚','','翻阅账册',[0,3.36,0]);
+const counter=group(bankRoom,.50,0,-1.3);
+slab(counter,6.7,1.52,.42,1.16,0xc49a74,0,1.21,0);slab(counter,6.94,1.78,.49,.19,0xe6bc90,0,1.40,0);
+for(let i=0;i<7;i++){let xx=-2.77+i*.92;slab(counter,.76,.10,.07,.82,0xd4ab84,xx,1.13,.77);box(counter,.62,.035,.035,0xb99270,xx,.39,.84)}
+facadeText(counter,'✦  小镇银行  ✦',0,.73,.91,1.70,.54,'#fff2d1','#8d819e');
+block(bankBlocks,.50,-1.3,7.05,1.86);
+const ledger=bookProp(counter,-1.72,1.41,.10);mark(ledger,bankObjects,'bank-ledger','账本','📖','','翻开账本',[0,.44,0]);
+const bell=group(counter,.12,1.42,.27);cylinder(bell,.18,.20,.055,0xd0a35d,0,.03,0,16);ball(bell,.16,0xe5c471,0,.13,0,1,.73,1);ball(bell,.047,0xe4c47e,0,.26,0);mark(bell,bankObjects,'bank-bell','小铃铛','♪','','按铃',[0,.35,0]);
+const pig=group(counter,2.26,1.43,.04);ball(pig,.37,0xe9a5ad,0,.38,0,1.20,.92,1.03);ball(pig,.205,0xf5bfc4,0,.34,.30,1.05,.65,.57);
+for(let side of [-1,1]){ball(pig,.12,0xe9a5ad,side*.24,.66,.08,.62,1.20,.57);ball(pig,.07,0xf4c8cc,side*.24,.67,.137,.65,1.02,.32);ball(pig,.032,0x875a60,side*.14,.47,.32,.8,1,1);ball(pig,.024,0xc3838b,side*.07,.34,.411);for(let z of [-.20,.20])ball(pig,.10,0xe9a5ad,side*.21,.095,z,.8,1.0,.8)}
+box(pig,.25,.025,.054,0x955b63,0,.729,-.05);mark(pig,bankObjects,'bank-pig','储蓄罐','♡','','查看储蓄',[0,.89,0]);
+const terminal=group(counter,.88,1.43,-.18);slab(terminal,.72,.52,.10,.10,0xb5a79b,0,.10,0);box(terminal,.11,.36,.11,0x988b82,0,.29,0);let monitor=box(terminal,.83,.60,.12,0x8f9c95,0,.58,0);monitor.rotation.x=-.11;
+const clerk=clerkModel(bankRoom,.10,-2.64);mark(clerk.g,bankObjects,'bank-clerk','栗栗 · 店员','✦','','打招呼',[0,2.12,0],5);
+const targetBoard=group(bankRoom,3.55,0,-4.84);
+box(targetBoard,3.4,1.92,.17,0xbd9572,0,2.81,0);facadeText(targetBoard,'储蓄心愿',0,3.38,.12,3.12,.51,'#f3e5bb','#6a8273');facadeText(targetBoard,'♡  慢慢积攒',0,2.75,.12,3.12,.62,'#f5ead0','#6a8273');facadeText(targetBoard,'点击查看真实记录',0,2.14,.12,3.12,.46,'#f5ead0','#6a8273');
+mark(targetBoard,bankObjects,'bank-goal','储蓄心愿','♡','','查看目标',[0,3.87,0]);
+facadeText(bankRoom,'栗栗的银行',.05,3.55,-4.85,2.36,.58,'#fff0c9','#ab8563');
+const chair=comfyChair(bankRoom,4.75,2.65,-.35);block(bankBlocks,4.75,2.65,1.55,1.52);mark(chair,bankObjects,'bank-chair','软软的椅子','☕','','坐下',[0,1.76,0]);
+const coffeeTable=group(bankRoom,3.17,0,2.40);cylinder(coffeeTable,.60,.60,.14,0xe0b68e,0,.66,0,22);for(let i=0;i<3;i++){let a=i*2.094;cylinder(coffeeTable,.065,.085,.57,0xb4906c,Math.cos(a)*.34,.30,Math.sin(a)*.34,8)}
+const vase=group(coffeeTable,0,.72,0);cylinder(vase,.16,.12,.27,0xd2b4cb,0,.14,0,12);hydrangea(vase,0,.19,0,.65,true);
+block(bankBlocks,3.17,2.4,1.15,1.15);
+roomPlant(bankRoom,-5.52,3.25);roomPlant(bankRoom,5.68,-3.62);
+const sideCabinet=group(bankRoom,-5.25,0,1.45);slab(sideCabinet,1.24,.78,.12,.80,0xd1ae88,0,.85,0);hydrangea(sideCabinet,0,.88,0,1.0,true);
+block(bankBlocks,-5.25,1.45,1.3,.85);
+// A smaller reading room, with an actual archive shelf and open book.
+const libraryExit=shopShell(libraryRoom,'library');mark(libraryExit,libraryObjects,'library-exit','出门','↗','','返回街道',[0,.55,0]);
+for(let i=0;i<3;i++){let x=-4.2+i*3.4,p=archiveShelf(libraryRoom,x,-4.12,2.75);block(libraryBlocks,x,-4.12,2.9,1.0);mark(p,libraryObjects,'library-shelf-'+i,['日记书架','生活档案','待办信件'][i],'📚','','翻阅',[0,3.4,0])}
+const libraryDesk=group(libraryRoom,0,0,-.75);slab(libraryDesk,3.1,1.4,.20,.18,0xd8b38d,0,1.02,0);for(let x of [-1.20,1.20])for(let z of [-.48,.48])cylinder(libraryDesk,.075,.095,.87,0xbd9571,x,.46,z,8);block(libraryBlocks,0,-.75,3.2,1.5);
+const libraryBook=bookProp(libraryDesk,0,1.03,0,0xa0ad92);mark(libraryBook,libraryObjects,'library-book','打开日记','📖','','翻开日记',[0,.5,0]);
+const libraryClerk=clerkModel(libraryRoom,3.70,-.80);mark(libraryClerk.g,libraryObjects,'library-clerk','米粒 · 管理员','✦','','打招呼',[0,2.15,0]);
+const libChair=comfyChair(libraryRoom,-4.5,1.95,.25,0xb9b1ce);block(libraryBlocks,-4.5,1.95,1.55,1.52);mark(libChair,libraryObjects,'library-chair','阅读椅','☕','','坐下',[0,1.76,0]);
+roomPlant(libraryRoom,5.5,3.0);roomPlant(libraryRoom,-5.5,-2.5);
+function animateClerks(dt){for(const c of [clerk,libraryClerk]){c.body.position.y=.018*Math.sin(elapsed*2.3);const scale=elapsed%4.8>4.62?.12:1;for(const e of c.eyes)e.scale.y=1.35*scale;if(c.wave>0){c.wave=Math.max(0,c.wave-dt);c.hands[1].rotation.x=-1.45;c.hands[1].rotation.z=-.35+.26*Math.sin(elapsed*9)}else{c.hands[1].rotation.x=0;c.hands[1].rotation.z=.17}}}
+
 const avatar=group(scene,0,0,0),body=group(avatar,0,0,0);const skin=0xffddc4,hair=0x745443;
 const shadow=mesh(avatar,new T.CircleGeometry(.43,24),0x72905e,0,.025,0,false);shadow.rotation.x=-Math.PI/2;shadow.scale.set(1,.75,1);
 const torso=mesh(body,new T.LatheGeometry([new T.Vector2(.27,.52),new T.Vector2(.36,.57),new T.Vector2(.34,.78),new T.Vector2(.29,.97),new T.Vector2(.22,1.09)],16),0xeab6b5);ball(body,.16,skin,0,1.12,0,1,.6,1);
@@ -237,33 +328,48 @@ let legs=[],shins=[],arms=[];for(let i of [-1,1]){let l=group(body,i*.155,.53,0)
 avatar.scale.setScalar(1.13);
 let mode='island',night=false,lampOn=true,angle=.36,zoom=1,center=new T.Vector3(0,0,0),goal=null,active=null,walking=false,blinkTimer=0,elapsed=0,toastTimer,flowers=0;avatar.position.set(-1.7,0,3.8);
 const keys=new Set(),held=new Set(),ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),-.08);
-const objects=()=>mode==='island'?worldObjects:roomObjects,blocks=()=>mode==='island'?worldBlocks:roomBlocks;
+const objectSets={island:worldObjects,room:roomObjects,bank:bankObjects,library:libraryObjects},blockSets={island:worldBlocks,room:roomBlocks,bank:bankBlocks,library:libraryBlocks},sceneSets={island,room:inside,bank:bankRoom,library:libraryRoom};const objects=()=>objectSets[mode],blocks=()=>blockSets[mode];
 function valid(x,z){if(mode==='island'&&save.expanded&&x>=18.9&&x<=25.5&&Math.abs(z)<=4.35)return !worldBlocks.some(b=>Math.abs(x-b.x)<b.w/2+.25&&Math.abs(z-b.z)<b.d/2+.25);const limit=mode==='island'?[19.15,15.9]:[6.0,4.55];if(Math.abs(x)>limit[0]||Math.abs(z)>limit[1])return false;if(mode==='island'&&Math.abs(x)>15.5&&Math.abs(z)>12.2&&Math.hypot(Math.abs(x)-15.5,Math.abs(z)-12.2)>3.6)return false;return !blocks().some(b=>Math.abs(x-b.x)<b.w/2+.25&&Math.abs(z-b.z)<b.d/2+.25)}
 function move(dx,dz){let p=avatar.position;if(valid(p.x+dx,p.z))p.x+=dx;if(valid(p.x,p.z+dz))p.z+=dz}
 function setLight(){scene.background=new T.Color(night?0x384c67:0xcce2de);scene.fog=new T.Fog(night?0x384c67:0xcce2de,52,105);hemi.intensity=night?.68:1.78;hemi.color.set(night?0xb5c7f9:0xfff3de);sun.intensity=night?.48:2.18;sun.color.set(night?0xb6c4ee:0xfff2d7);bulb.intensity=lampOn?(night?16:4):0;for(const m of [...streetLights,...windowGlows]){m.material.emissiveIntensity=night?1.15:.13;if(windowGlows.includes(m)&&m.material.color.getHex()===0x9fc9d1)m.material.emissiveIntensity=night?.9:.08}$('light').textContent=night?'☾ 夜晚':'☀ 白天'}
 night=new Date().getHours()<6||new Date().getHours()>=19;setLight();
 function labels(){const el=$('labels');el.replaceChildren();for(let item of objects()){let d=document.createElement('button');d.type='button';d.className='label';d.textContent=item.icon+' '+item.title;d.dataset.object=item.id;d.onclick=()=>show(item);el.append(d);item.label=d}}
-function resize(){renderer.setSize(game.clientWidth,game.clientHeight,false);let asp=game.clientWidth/game.clientHeight,half=(mode==='island'?(asp<.85?24:20.5):8.7)/zoom;camera.left=-half*asp;camera.right=half*asp;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix()}
+function resize(){renderer.setSize(game.clientWidth,game.clientHeight,false);let asp=game.clientWidth/game.clientHeight,half=(mode==='island'?(asp<.85?24:20.5):mode==='room'?8.7:asp<.85?13.4:7.2)/zoom;camera.left=-half*asp;camera.right=half*asp;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix()}
 function cameraUpdate(){let radius=35;camera.position.set(center.x+Math.sin(angle)*radius,center.y+29,center.z+Math.cos(angle)*radius);camera.lookAt(center);camera.updateMatrixWorld()}
-function switchMode(next){stopGesture();standUp();pendingAction=null;route=[];if(buildMode)endBuild();$('growth').hidden=true;$('wardrobe').hidden=true;mode=next;$('build-toggle').hidden=false;island.visible=next==='island';inside.visible=!island.visible;if(next==='island'){const p=new T.Vector3(0,0,house.userData.dim[1]/2+1.15).applyAxisAngle(new T.Vector3(0,1,0),house.rotation.y).add(house.position);avatar.position.copy(p);if(!valid(p.x,p.z))avatar.position.set(-1.7,0,3.8)}else avatar.position.set(0,0,3.1);goal=null;active=null;center.set(next==='island'?0:0,0,0);angle=next==='island'?.36:.43;zoom=1;$('place').textContent=next==='island'?'小岛广场':'手帐小屋';game.dataset.mode=mode;transferBird(next);closePanel();labels();resize();cameraUpdate();toast(next==='island'?'回到小岛':'欢迎回家')}
+function switchMode(next){const previous=mode;stopGesture();standUp();closeCollection();pendingAction=null;route=[];if(buildMode)endBuild();$('growth').hidden=true;$('wardrobe').hidden=true;mode=next;$('build-toggle').hidden=next==='bank'||next==='library';for(const [id,g] of Object.entries(sceneSets))g.visible=id===next;
+ if(next==='island'){const origin=previous==='bank'?bank:previous==='library'?archiveHouse:house;const p=new T.Vector3(0,0,origin.userData.dim[1]/2+1.65).applyAxisAngle(new T.Vector3(0,1,0),origin.rotation.y).add(origin.position);avatar.position.copy(p);if(!valid(p.x,p.z))avatar.position.set(-1.7,0,3.8)}else avatar.position.set(0,0,3.45);
+ goal=null;active=null;center.set(0,0,0);angle=next==='island'?.36:next==='room'?.43:.20;zoom=1;
+ $('place').textContent={island:'中央广场',room:'手帐小屋',bank:'栗栗的银行',library:'米粒的档案馆'}[next];game.dataset.mode=mode;transferBird(next);closePanel();labels();resize();cameraUpdate()
+}
 function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2400)}
 function closePanel(){ $('panel').hidden=true;active=null;}
 function show(item){
+ if(collectionOpen())closeCollection();
  if(buildMode){const id=mode==='room'?({journal:'desk',radio:'desk'}[item.id]||item.id):item.id;if(editable.has(id))selectBuild(id);else toast('这个物品不能移动');return}
  closePanel();game.dataset.interaction=item.id;activate(item)
 }
 function act(){if(active)activate(active)}
 function activate(item){
- if(['bench','bench2','sofa','park-bench','cafe-seat'].includes(item.id)||editable.get(item.id)?.state.type==='bench'){startSit(item);return}
+ if(['bench','bench2','sofa','park-bench','cafe-seat','bank-chair','library-chair'].includes(item.id)||editable.get(item.id)?.state.type==='bench'){startSit(item);return}
  stopGesture();standUp();pendingAction=null;route=[];goal=null;
  switch(item.id){
  case 'house':goToItem(item,()=>switchMode('room'),new T.Vector3(0,0,house.userData.dim[1]/2+1.30));break;
- case 'exit':goToItem(item,()=>switchMode('island'),new T.Vector3(0,0,-.45));break;
+ case 'bank-exit':case 'library-exit':case 'exit':goToItem(item,()=>switchMode('island'),new T.Vector3(0,0,-.45));break;
  case 'journal':goToItem(item,()=>{location.href='../'},new T.Vector3(0,-1.18,1.0));break;
  case 'radio':goToItem(item,()=>{location.href='../'},new T.Vector3(0,-1.19,1.05));break;
  case 'lamp':lampOn=!lampOn;setLight();shade.material=mat(lampOn?0xffe4be:0xd1bdab);break;
- case 'bank':goToItem(item,()=>{location.href='../town/?section=finance'},new T.Vector3(0,0,bank.userData.dim[1]/2+1.55));break;
- case 'archive':goToItem(item,()=>{location.href='../town/'},new T.Vector3(0,0,archiveHouse.userData.dim[1]/2+1.25));break;
+ case 'bank':goToItem(item,()=>switchMode('bank'),new T.Vector3(0,0,bank.userData.dim[1]/2+1.55));break;
+ case 'archive':goToItem(item,()=>switchMode('library'),new T.Vector3(0,0,archiveHouse.userData.dim[1]/2+1.25));break;
+ case 'bank-clerk':clerk.wave=2.6;openCollection('clerk');break;
+ case 'bank-bell':clerk.wave=2.6;toast('叮铃♪ 栗栗抬起头。');break;
+ case 'bank-ledger':goToItem(item,()=>openCollection('ledger'),new T.Vector3(0,0,1.22));break;
+ case 'bank-pig':goToItem(item,()=>openCollection('savings'),new T.Vector3(0,0,1.32));break;
+ case 'bank-goal':openCollection('savings');break;
+ case 'bank-shelf':openCollection('history');break;
+ case 'library-clerk':libraryClerk.wave=2.6;openCollection('librarian');break;
+ case 'library-book':case 'library-shelf-0':openCollection('journal');break;
+ case 'library-shelf-1':openCollection('archive');break;
+ case 'library-shelf-2':openCollection('plans');break;
  case 'bird':petPause=3.0;birdReaction=2.2;earn('bird',3);game.dataset.petAction='greet';break;
  case 'fountain':goToItem(item,()=>{earn('fountain',3);playGesture('wish',2.0)},new T.Vector3(0,0,1.80));break;
  case 'cafe':goToItem(item,()=>{earn('cafe',2);playGesture('drink',4.0)},new T.Vector3(0,0,cafe.userData.dim[1]/2+1.2));break;
@@ -288,11 +394,11 @@ $('close-panel').onclick=closePanel;$('panel-action').onclick=act;$('hint-close'
 $('interact').onclick=()=>{if(seated){standUp();return}let n=nearest();if(n)show(n);else toast('靠近物品，或直接点击它')};
 $('light').onclick=()=>{night=!night;setLight()};$('rotate-left').onclick=()=>angle-=Math.PI/4;$('rotate-right').onclick=()=>angle+=Math.PI/4;
 function changeZoom(delta){zoom=T.MathUtils.clamp(zoom*delta,.65,2.2);resize()}
-$('zoom-in').onclick=()=>changeZoom(1.2);$('zoom-out').onclick=()=>changeZoom(1/1.2);$('reset-camera').onclick=()=>{angle=mode==='island'?.36:.43;zoom=1;center.set(0,0,0);resize()};
-window.addEventListener('resize',resize);window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD','KeyE','Escape'].includes(e.code)){e.preventDefault();keys.add(e.code);if(e.code==='KeyE'&&!e.repeat)$('interact').click();if(e.code==='Escape'){if(buildMode)endBuild();else{$('growth').hidden=true;closePanel()}}}});window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>{keys.clear();held.clear();document.querySelectorAll('.pad .active').forEach(e=>e.classList.remove('active'))});
+$('zoom-in').onclick=()=>changeZoom(1.2);$('zoom-out').onclick=()=>changeZoom(1/1.2);$('reset-camera').onclick=()=>{angle=mode==='island'?.36:mode==='room'?.43:.20;zoom=1;center.set(0,0,0);resize()};
+window.addEventListener('resize',resize);window.addEventListener('keydown',e=>{if(collectionOpen()||['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName)){if(e.code==='Escape')closeCollection();return}if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD','KeyE','Escape'].includes(e.code)){e.preventDefault();keys.add(e.code);if(e.code==='KeyE'&&!e.repeat)$('interact').click();if(e.code==='Escape'){if(buildMode)endBuild();else{$('growth').hidden=true;closePanel()}}}});window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>{keys.clear();held.clear();document.querySelectorAll('.pad .active').forEach(e=>e.classList.remove('active'))});
 for(let b of document.querySelectorAll('[data-move]')){const stop=()=>{held.delete(b.dataset.move);b.classList.remove('active')};b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);held.add(b.dataset.move);b.classList.add('active')});for(let n of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,stop)}
 let drag=null;canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,prev:e.clientX,moved:false}});canvas.addEventListener('pointermove',e=>{if(!drag)return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6)drag.moved=true;if(drag.moved){angle-=(e.clientX-drag.prev)*.008;drag.prev=e.clientX}});canvas.addEventListener('pointercancel',()=>drag=null);canvas.addEventListener('pointerup',e=>{if(!drag)return;let click=!drag.moved;drag=null;if(!click)return;let rect=canvas.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-rect.left)/rect.width*2-1,1-(e.clientY-rect.top)/rect.height*2),camera);if(buildMode&&placing){const p=new T.Vector3();if(ray.ray.intersectPlane(plane,p))placeAt(p.x,p.z);return}const hits=ray.intersectObjects(objects().map(i=>i.g),true);if(hits.length){let g=hits[0].object;while(g&&!g.userData.item)g=g.parent;if(g?.userData.item){show(g.userData.item);return}}let point=new T.Vector3();if(ray.ray.intersectPlane(plane,point)){if(buildMode){placeAt(point.x,point.z);return}if(valid(point.x,point.z)){stopGesture();standUp();pendingAction=null;route=[];const path=routeTo(point);if(path){route=path;goal=route.shift()}else goal=null;closePanel()}}});canvas.addEventListener('wheel',e=>{e.preventDefault();changeZoom(Math.exp(-e.deltaY*.0012))},{passive:false});
-const clock=new T.Clock();function frame(){const dt=Math.min(clock.getDelta(),.075);elapsed+=dt;let dx=0,dz=0;let u=(keys.has('KeyW')||keys.has('ArrowUp')||held.has('up')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')||held.has('down')?1:0),r=(keys.has('KeyD')||keys.has('ArrowRight')||held.has('right')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')||held.has('left')?1:0);if(buildMode){dx=dz=0;goal=null;}else if(u||r){stopGesture();standUp();pendingAction=null;route=[];goal=null;closePanel();dx=-Math.sin(angle)*u+Math.cos(angle)*r;dz=-Math.cos(angle)*u-Math.sin(angle)*r}else if(goal){dx=goal.x-avatar.position.x;dz=goal.z-avatar.position.z;if(Math.hypot(dx,dz)<.14){goal=route.shift()||null;dx=dz=0;if(!goal&&pendingAction){const p=pendingAction;pendingAction=null;if(p.done)p.done();else finishSit(p)}}}const len=Math.hypot(dx,dz),old=avatar.position.clone();if(len>.001){const s=Math.min(4*dt,len);move(dx/len*s,dz/len*s);avatar.rotation.y=Math.atan2(dx,dz);if(goal&&avatar.position.distanceTo(old)<.001){goal=null;route=[];pendingAction=null;toast('前方有障碍，请换条路')}}walking=avatar.position.distanceTo(old)>.0001;if(seated){seated.progress=Math.min(1,seated.progress+dt/.34);const t=seated.progress*seated.progress*(3-2*seated.progress);avatar.position.lerpVectors(seated.from,seated.to,t)}const seatBlend=seated?seated.progress:0;for(let i=0;i<2;i++){legs[i].rotation.x=seated?-Math.PI/2*seatBlend:walking?Math.sin(elapsed*12+i*Math.PI)*.64:0;shins[i].rotation.x=seated?Math.PI/2*seatBlend:0;arms[i].rotation.x=seated?-.30*seatBlend:walking?-Math.sin(elapsed*12+i*Math.PI)*.38:0}body.position.y=seated?Math.sin(elapsed*2)*.006:walking?Math.abs(Math.sin(elapsed*12))*.045:Math.sin(elapsed*2)*.012;updateBird(dt);updateGesture(dt);blinkTimer+=dt;let eyeScale=blinkTimer%4.2>4.04?.12:1;for(let e of eyes)e.scale.y=1.32*eyeScale;
+const clock=new T.Clock();function frame(){const dt=Math.min(clock.getDelta(),.075);elapsed+=dt;let dx=0,dz=0;let u=(keys.has('KeyW')||keys.has('ArrowUp')||held.has('up')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')||held.has('down')?1:0),r=(keys.has('KeyD')||keys.has('ArrowRight')||held.has('right')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')||held.has('left')?1:0);if(buildMode){dx=dz=0;goal=null;}else if(u||r){stopGesture();standUp();pendingAction=null;route=[];goal=null;closePanel();dx=-Math.sin(angle)*u+Math.cos(angle)*r;dz=-Math.cos(angle)*u-Math.sin(angle)*r}else if(goal){dx=goal.x-avatar.position.x;dz=goal.z-avatar.position.z;if(Math.hypot(dx,dz)<.14){goal=route.shift()||null;dx=dz=0;if(!goal&&pendingAction){const p=pendingAction;pendingAction=null;if(p.done)p.done();else finishSit(p)}}}const len=Math.hypot(dx,dz),old=avatar.position.clone();if(len>.001){const s=Math.min(4*dt,len);move(dx/len*s,dz/len*s);avatar.rotation.y=Math.atan2(dx,dz);if(goal&&avatar.position.distanceTo(old)<.001){goal=null;route=[];pendingAction=null;toast('前方有障碍，请换条路')}}walking=avatar.position.distanceTo(old)>.0001;if(seated){seated.progress=Math.min(1,seated.progress+dt/.34);const t=seated.progress*seated.progress*(3-2*seated.progress);avatar.position.lerpVectors(seated.from,seated.to,t)}const seatBlend=seated?seated.progress:0;for(let i=0;i<2;i++){legs[i].rotation.x=seated?-Math.PI/2*seatBlend:walking?Math.sin(elapsed*12+i*Math.PI)*.64:0;shins[i].rotation.x=seated?Math.PI/2*seatBlend:0;arms[i].rotation.x=seated?-.30*seatBlend:walking?-Math.sin(elapsed*12+i*Math.PI)*.38:0}body.position.y=seated?Math.sin(elapsed*2)*.006:walking?Math.abs(Math.sin(elapsed*12))*.045:Math.sin(elapsed*2)*.012;updateBird(dt);updateGesture(dt);animateClerks(dt);blinkTimer+=dt;let eyeScale=blinkTimer%4.2>4.04?.12:1;for(let e of eyes)e.scale.y=1.32*eyeScale;
 for(let i=0;i<ripples.length;i++){ripples[i].material.opacity=.19+.13*Math.sin(elapsed*.7+i);ripples[i].scale.x=1+.20*Math.sin(elapsed*.55+i)}
 for(let i=0;i<drops.length;i++){let t=(elapsed*.67+i*.11)%1,a=i*2.399;drops[i].position.set(Math.cos(a)*t*.91,1.23+Math.sin(t*Math.PI)*.48-t*.87,Math.sin(a)*t*.91)}
 if(!buildMode&&mode==='island'&&game.clientWidth/game.clientHeight<.85){center.x+=(avatar.position.x*.78-center.x)*dt*2;center.z+=(avatar.position.z*.65-center.z)*dt*2}
@@ -336,7 +442,7 @@ function renderBuilder(){let list=$('build-items');list.replaceChildren();for(co
  $('room-finish').hidden=mode!=='room';$('land-tools').hidden=mode!=='island';$('expand-land').disabled=save.expanded||save.hearts<20;$('expand-land').textContent=save.expanded?'东岸已扩建':'扩建东岸 · 20 ♡';$('edit-tools').hidden=!selected;$('appearance').hidden=!selected?.building;$('remove-object').hidden=!!selected?.building||selected?.area==='room';$('selected-name').textContent=selected?selected.name:'';$('build-help').textContent=placing?.terrain?'点击地面连续铺设或擦除道路。':placing?'点击空地确认位置；有碰撞的位置不可放置。':'选择已有房屋，或用心愿兑换新的装饰。点击已放置的装饰也可编辑。';
  if(selected?.building){for(const [id,colors,key] of [['wall-colors',palette,'wall'],['roof-colors',roofs,'roof']]){let el=$(id);el.replaceChildren();colors.forEach((col,i)=>{let b=document.createElement('button');b.className='swatch'+(selected.state[key]===col?' chosen':'');b.style.background='#'+col.toString(16).padStart(6,'0');b.title=(key==='wall'?'墙面':'屋顶')+'配色 '+(i+1);b.setAttribute('aria-label',b.title);b.onclick=()=>{selected.state[key]=col;buildingStyle(selected);persist();renderBuilder()};el.append(b)})}}
 }
-function beginBuild(){stopGesture();standUp();pendingAction=null;route=[];closePanel();$('wardrobe').hidden=true;$('growth').hidden=true;goal=null;keys.clear();held.clear();buildMode=true;selected=null;placing=null;game.dataset.build='true';$('builder').hidden=false;$('build-toggle').textContent='✓ 建筑模式';$('hint').hidden=true;renderBuilder()}
+function beginBuild(){if(mode==='bank'||mode==='library')return;stopGesture();standUp();pendingAction=null;route=[];closePanel();$('wardrobe').hidden=true;$('growth').hidden=true;goal=null;keys.clear();held.clear();buildMode=true;selected=null;placing=null;game.dataset.build='true';$('builder').hidden=false;$('build-toggle').textContent='✓ 建筑模式';$('hint').hidden=true;renderBuilder()}
 function endBuild(){buildMode=false;selected=null;placing=null;syncSelection();game.dataset.build='false';$('builder').hidden=true;$('build-toggle').textContent='▧ 建筑模式';persist()}
 $('build-toggle').onclick=()=>buildMode?endBuild():beginBuild();$('build-done').onclick=endBuild;
 $('move-object').onclick=()=>{if(selected){placing={move:selected.id};renderBuilder();toast('点击新的位置')}};
@@ -355,8 +461,8 @@ function routeTo(target){
  for(let i=0;i<q.length&&i<6000;i++){let p=q[i],k=key(p.x,p.z);if(k===end){let path=[];while(k!==start){let [x,z]=k.split(',').map(Number);path.unshift(new T.Vector3(x*step,0,z*step));k=prev.get(k)}path.push(target.clone());return path}
   for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){let x=p.x+dx,z=p.z+dz,k2=key(x,z);if(prev.has(k2)||!valid(x*step,z*step))continue;prev.set(k2,k);q.push({x,z})}}
  return null}
-function startSit(item){stopGesture();standUp();const g=item.g,isSofa=item.id==='sofa',offset=isSofa?1.45:.93;g.updateWorldMatrix(true,false);
- let approach=g.localToWorld(new T.Vector3(0,0,offset)),target=g.localToWorld(new T.Vector3(isSofa?.55:0,isSofa?.80:.55,isSofa?.15:0));
+function startSit(item){stopGesture();standUp();const g=item.g,isSofa=item.id==='sofa',isChair=['bank-chair','library-chair'].includes(item.id),offset=isSofa?1.45:isChair?1.28:.93;g.updateWorldMatrix(true,false);
+ let approach=g.localToWorld(new T.Vector3(0,0,offset)),target=g.localToWorld(new T.Vector3(isSofa?.55:0,isSofa?.80:isChair?.77:.55,isSofa?.15:isChair?.09:0));
  if(!valid(approach.x,approach.z)){for(let d of [1.25,1.6,2]){let p=g.localToWorld(new T.Vector3(0,0,d));if(valid(p.x,p.z)){approach=p;break}}}
  if(!valid(approach.x,approach.z)){toast('座位前面被挡住了');return}
  const action={item,approach,target,angle:g.rotation.y+(editable.get(item.id)?.state.type==='bench'?g.children[0].rotation.y:0)};
@@ -395,14 +501,14 @@ let gesture=null;function stopGesture(){if(!gesture)return;gesture=null;cup.visi
 function playGesture(kind,duration){stopGesture();gesture={kind,remaining:duration,total:duration};cup.visible=kind==='drink';readingBook.visible=kind==='read';game.dataset.gesture=kind}
 function updateGesture(dt){if(!gesture)return;gesture.remaining-=dt;if(gesture.remaining<=0){stopGesture();return}let a=gesture.total-gesture.remaining;const k=gesture.kind;if(k==='drink'){arms[1].rotation.x=-1.05-.25*Math.sin(a*3);arms[1].rotation.z=-.35}else if(k==='read'){arms[1].rotation.x=-.92;arms[0].rotation.x=-.75}else if(k==='plant'){body.rotation.x=.16*Math.sin(a*3);arms[1].rotation.x=-.75}else if(k==='wish'||k==='greet'){arms[1].rotation.x=-1.8-.16*Math.sin(a*9)}else if(k==='look'){body.rotation.y=.12*Math.sin(a*1.5)}}
 let petPause=0,petGoal=null,petTimer=.5,petFly=false,petFlight=0,petState='idle',petAge=0;
-function petValid(x,z){const limits=mode==='room'?[5.65,4.20]:[18.5,15.0];if(Math.abs(x)>limits[0]||Math.abs(z)>limits[1])return false;if(mode==='island'&&Math.abs(x)>15.5&&Math.abs(z)>12.2&&Math.hypot(Math.abs(x)-15.5,Math.abs(z)-12.2)>3.0)return false;return !blocks().some(b=>Math.abs(x-b.x)<b.w/2+.12&&Math.abs(z-b.z)<b.d/2+.12)}
-function transferBird(next){const a=next==='room'?worldObjects:roomObjects,b=next==='room'?roomObjects:worldObjects,i=a.indexOf(petItem);if(i>=0)a.splice(i,1);if(!b.includes(petItem))b.push(petItem);(next==='room'?inside:island).add(bird);let p=avatar.position;bird.position.set(p.x+.70,.06,p.z-.52);if(!petValid(bird.position.x,bird.position.z))bird.position.set(next==='room'?3.8:1.5,.06,next==='room'?1.5:3.6);petGoal=null;petTimer=.35;petFly=false;petPause=0;petFlight=0;game.dataset.petArea=next}
+function petValid(x,z){const limits=mode!=='island'?[5.65,4.20]:[18.5,15.0];if(Math.abs(x)>limits[0]||Math.abs(z)>limits[1])return false;if(mode==='island'&&Math.abs(x)>15.5&&Math.abs(z)>12.2&&Math.hypot(Math.abs(x)-15.5,Math.abs(z)-12.2)>3.0)return false;return !blocks().some(b=>Math.abs(x-b.x)<b.w/2+.12&&Math.abs(z-b.z)<b.d/2+.12)}
+function transferBird(next){for(const list of Object.values(objectSets)){let i=list.indexOf(petItem);if(i>=0)list.splice(i,1)}objectSets[next].push(petItem);sceneSets[next].add(bird);let p=avatar.position;bird.position.set(p.x+.70,.06,p.z-.52);if(!petValid(bird.position.x,bird.position.z))bird.position.set(next==='island'?1.5:2.2,.06,next==='island'?3.6:3.7);petGoal=null;petTimer=.35;petFly=false;petPause=0;petFlight=0;game.dataset.petArea=next}
 function choosePetGoal(){let p=bird.position;for(let i=0;i<24;i++){let a=rnd()*Math.PI*2,d=.9+rnd()*2.6,x=p.x+Math.cos(a)*d,z=p.z+Math.sin(a)*d;if(petValid(x,z)){let clear=true;for(let t=.1;t<1;t+=.1)if(!petValid(p.x+(x-p.x)*t,p.z+(z-p.z)*t)){clear=false;break}if(!clear)continue;petGoal=new T.Vector3(x,0,z);petFly=rnd()<.48;petFlight=0;return}}petTimer=1.0}
 function updateBird(dt){petAge+=dt;birdReaction=Math.max(0,birdReaction-dt);petPause=Math.max(0,petPause-dt);
  if(petPause>0){petState='greet';bird.position.y=.07+Math.abs(Math.sin(petAge*9))*.09;birdHead.rotation.z=.17*Math.sin(petAge*7);birdWings.forEach((w,i)=>w.rotation.z=(i?1:-1)*.18*Math.sin(petAge*9))}
  else{birdHead.rotation.z=.045*Math.sin(petAge*1.7);petTimer-=dt;if(!petGoal&&petTimer<=0)choosePetGoal();
   if(petGoal){let dx=petGoal.x-bird.position.x,dz=petGoal.z-bird.position.z,d=Math.hypot(dx,dz);if(d<.09){petGoal=null;petTimer=.7+rnd()*2.2;petFly=false;petState='idle'}else{let speed=petFly?2.3:1.04,step=Math.min(speed*dt,d),nx=bird.position.x+dx/d*step,nz=bird.position.z+dz/d*step;petFlight+=dt;bird.rotation.y=Math.atan2(dx,dz);if(petValid(nx,nz)){bird.position.x=nx;bird.position.z=nz}else{petGoal=null;petTimer=.25;petFly=false}petState=petFly?'flying':'walking';}}
-  let targetY=petFly&&petGoal?Math.min(mode==='room'?1.65:2.35,.15+petFlight*2.5,Math.max(.10,bird.position.distanceTo(petGoal)*.85)):.065;
+  let targetY=petFly&&petGoal?Math.min(mode!=='island'?1.65:2.35,.15+petFlight*2.5,Math.max(.10,bird.position.distanceTo(petGoal)*.85)):.065;
   bird.position.y+=(targetY-bird.position.y)*Math.min(1,dt*7);for(let i=0;i<2;i++){birdWings[i].rotation.z=petFly?(i?1:-1)*(.70+.52*Math.sin(petAge*19)):0;birdFeet[i].rotation.x=petState==='walking'?Math.sin(petAge*14+i*Math.PI)*.47:0}
  }
  if(!petGoal&&petPause<=0){petState='idle';birdBody.position.y=.008*Math.sin(petAge*3)}else birdBody.position.y=petState==='walking'?Math.abs(Math.sin(petAge*14))*.045:0;
@@ -411,7 +517,7 @@ function updateBird(dt){petAge+=dt;birdReaction=Math.max(0,birdReaction-dt);petP
 
 daily();persist();setInterval(updateGrowth,15000);
 
-game.dataset.mode='island';game.dataset.townVersion='5';game.dataset.build='false';labels();resize();cameraUpdate();$('loading').hidden=true;game.dataset.ready='true';requestAnimationFrame(frame);
+game.dataset.mode='island';game.dataset.townVersion='5';game.dataset.build='false';labels();resize();cameraUpdate();$('loading').hidden=true;game.dataset.ready='true';const initialRoom=new URLSearchParams(location.search).get('room');if(initialRoom==='bank'||initialRoom==='library')switchMode(initialRoom);requestAnimationFrame(frame);
 // The review mode exposes projected object locations for automated browser clicks.
 if(new URLSearchParams(location.search).has('test'))window.islandTest={point(id){let item=objects().find(i=>i.id===id);let p=item.g.getWorldPosition(new T.Vector3());p.y+=id==='house'?1.6:id==='journal'?.14:id==='exit'?.12:.65;p.project(camera);return {x:(p.x*.5+.5)*game.clientWidth,y:(-.5*p.y+.5)*game.clientHeight}},worldPoint(x,z){let p=new T.Vector3(x,.1,z).project(camera);return {x:(p.x*.5+.5)*game.clientWidth,y:(-.5*p.y+.5)*game.clientHeight}}};
 // The main site remains accessible if WebGL is unavailable.
