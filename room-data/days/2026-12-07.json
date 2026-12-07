@@ -3,5 +3,14 @@
   "date": "2026-12-07",
   "time": "auto",
   "weather": "rain",
-  "title": "武汉小雨（当日预报）"
+  "title": "小雨，晚饭有萝卜牛肉汤",
+  "life": [
+    {
+      "image": "room-media/2026-12-07/bowl.webp",
+      "x": 81.6,
+      "y": 65.5,
+      "width": 10.5,
+      "rotation": -2
+    }
+  ]
 }
