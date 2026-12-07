@@ -16,6 +16,10 @@ await page.locator('[data-object="bird"]').click();await page.waitForSelector('#
 await page.locator('[data-object="journal"]').click();await page.waitForSelector('#game[data-interaction="journal"]');assert.equal(await page.locator('#panel-link').getAttribute('href'),'../');await page.locator('#close-panel').click();
 await page.locator('#light').click();await page.waitForTimeout(300);await page.screenshot({path:out+'/'+name+'-room-night.png'});
 await page.locator('[data-object="exit"]').click();await page.waitForSelector('#game[data-interaction="exit"]');await page.locator('#panel-action').click();await page.waitForSelector('#game[data-mode="island"]');
-assert.deepEqual(errors,[]);await page.close();}
+await page.locator('#build-toggle').click();await page.waitForSelector('#game[data-build="true"]');await page.locator('[data-build-id="house"]').click();await page.locator('#roof-colors button').nth(2).click();await page.locator('#roof-style').click();await page.locator('#build-done').click();
+let saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('yansuan-island-v2')));assert.equal(saved.buildings.house.roof,0xb3a0c5);assert.equal(saved.buildings.house.style,1);
+await page.locator('#heart-bank').click();await page.locator('#upgrade-island').click();await page.waitForFunction(()=>document.querySelector('#game').dataset.level==='2');await page.locator('#growth-close').click();
+await page.reload({waitUntil:'networkidle'});await page.waitForSelector('#game[data-ready="true"]');assert.equal(await game.getAttribute('data-level'),'2');assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('yansuan-island-v2')).buildings.house.style),1);
+await page.locator('#build-toggle').click();await page.screenshot({path:out+'/'+name+'-builder.png'});await page.locator('#build-done').click();assert.deepEqual(errors,[]);await page.close();}
 console.log('WebGL, movement, rotation, zoom, direct house click, room transition, light controls verified on desktop/mobile');
 }finally{await browser?.close();server.kill()}
