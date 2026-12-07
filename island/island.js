@@ -28,7 +28,12 @@ slab(island,25,2.1,.65,.04,C.path,0,.09,1.1);
 slab(island,2.35,22,.85,.04,C.path,0,.09,0);
 for(let x=-3;x<=3;x+=.74)for(let z=-2.45;z<5.1;z+=.72){const p=slab(island,.64,.60,.13,.025,[0xffebc5,0xf7dfb6,0xf1d8af][Math.floor(rnd()*3)],x,.15,z);p.rotation.y=(rnd()-.5)*.025}
 for(let i=0;i<33;i++){let x=(rnd()-.5)*25,z=(rnd()-.5)*20;if(Math.abs(x)<4||Math.abs(z-1)<2)continue;slab(island,.36+rnd()*.3,.23,.1,.02,0x9bc484,x,.07,z)}
-function tree(x,z,size=1){const g=group(island,x,0,z);g.scale.setScalar(size);cylinder(g,.15,.25,1.35,0x977854,0,.69,0);ball(g,.91,C.leaf,0,1.68,0,1,1.13,1);ball(g,.68,C.leaf2,-.39,1.82,.12);ball(g,.64,0x73aa75,.39,1.73,-.12);ball(g,.48,0x9bc583,-.11,2.21,.06);block(worldBlocks,x,z,.72*size,.72*size);return g}
+function tree(x,z,size=1){const g=group(island,x,0,z);g.scale.setScalar(size);cylinder(g,.19,.29,1.48,0x9f7d58,0,.74,0,10);
+ for(const [xx,zz,ang] of [[-.21,.06,.35],[.24,-.10,-.38]]){let limb=cylinder(g,.09,.14,.78,0x9f7d58,xx,1.12,zz,8);limb.rotation.z=ang}
+ const shades=[0x78ae77,0x8fbd80,0x9bc78b,0x70a76e];
+ ball(g,.94,shades[0],0,1.91,0,1.08,.92,1.05);
+ for(let i=0;i<6;i++){let a=i*Math.PI/3;ball(g,.57,shades[i%4],Math.cos(a)*.52,1.91+.17*Math.sin(i*2),Math.sin(a)*.49,1.05,.90,1)}
+ ball(g,.64,shades[2],-.10,2.45,.04,1.15,.77,1.08);block(worldBlocks,x,z,.72*size,.72*size);return g}
 [[-11,-8,1.5],[-8,-10,1.05],[-3.8,-10.5,1.25],[5.3,-10,1.5],[11,-8.8,1.3],[12,4,1.18],[-12,5,1.4],[-8,9.2,1.12],[4.7,10,1.1],[10,9,1.4],[-5.4,-2.5,1]].forEach(a=>tree(...a));
 function bush(x,z,s=1){const g=group(island,x,0,z);g.scale.setScalar(s);ball(g,.42,0x83b17b,0,.35,0,1.3,.8,1);ball(g,.31,0x9bc88c,.3,.31,.1);ball(g,.06,0xeec28a,-.2,.59,.16);return g}
 for(const a of [[-12,-4],[11,-3],[6,-5.5],[-6,5.8],[3.6,8.8],[-3.9,-8],[9,6.6],[12,-6],[-11,9]])bush(...a);
@@ -36,16 +41,76 @@ function flower(g,x,z,col,s=1){const f=group(g,x,.05,z);f.scale.setScalar(s);cyl
 for(let i=0;i<45;i++){const x=(rnd()-.5)*25,z=(rnd()-.5)*21;if(Math.abs(x)<3.9||Math.abs(z-1)<2||((x<-3&&x>-10)&&(z<-3&&z>-9)))continue;flower(island,x,z,[0xf6c866,0xf2a7ac,0xfff3d1,0xb5b1d9][Math.floor(rnd()*4)],.8+rnd()*.55)}
 function lamp(g,x,z){const p=group(g,x,0,z);cylinder(p,.20,.26,.15,0x998769,0,.08,0);cylinder(p,.065,.085,1.67,0x7a755b,0,.92,0);ball(p,.24,0xffefbe,0,1.86,0,1,.94,1);cylinder(p,.18,.28,.13,0x7b795d,0,2.06,0);return p}
 [[-4.4,-2.1],[4.4,-2.1],[-4.6,5],[4.6,5],[-10,1],[10,1]].forEach(a=>lamp(island,...a));
-function bench(g,x,z,rot=0){const p=group(g,x,0,z);p.rotation.y=rot;for(let a of [-.75,.75]){box(p,.14,.45,.65,0x917c62,a,.23,0);box(p,.13,.7,.12,0x917c62,a,.62,-.3)}box(p,1.85,.13,.67,0xd5a56e,0,.48,0);box(p,1.85,.37,.12,0xe4b880,0,.83,-.31);return p}
+function bench(g,x,z,rot=0){const p=group(g,x,0,z);p.rotation.y=rot;
+ for(let side of [-1,1]){const xx=side*.76;for(let zz of [-.23,.23]){box(p,.13,.45,.13,0x8a8270,xx,.23,zz);box(p,.19,.06,.19,0x8a8270,xx,.045,zz)}box(p,.12,.78,.12,0x8a8270,xx,.67,-.30);box(p,.13,.18,.12,0x8a8270,xx,.65,.25);slab(p,.22,.77,.10,.09,0xd3ac7f,xx,.77,-.03)}
+ for(let i=0;i<4;i++)slab(p,1.82,.15,.055,.105,0xdab385,0,.55,-.255+i*.17);
+ for(let i=0;i<3;i++)slab(p,1.85,.12,.05,.10,0xe5c39a,0,.72+i*.14,-.30);
+ return p}
 let b=bench(island,-2.2,5.05,Math.PI);block(worldBlocks,-2.2,5.05,1.85,.65);mark(b,worldObjects,'bench','休息长椅','☕','走累了，就在广场坐一会儿。','坐一会儿',[0,1.25,0]);const bench2=bench(island,2.2,5.05,Math.PI);block(worldBlocks,2.2,5.05,1.85,.65);mark(bench2,worldObjects,'bench2','广场长椅','☕','坐下看看小岛。','坐一会儿',[0,1.25,0]);
 function windowBox(g,x,y,z,w=1){box(g,w+.14,.94,.13,0xe4c296,x,y,z);box(g,w,.78,.15,0xa9d7df,x,y,z+.06);box(g,.07,.82,.18,C.cream,x,y,z+.1);box(g,w,.07,.18,C.cream,x,y,z+.11);box(g,w+.24,.12,.29,C.wood,x,y-.49,z+.13);for(let i=0;i<3;i++)ball(g,.12,[C.pink,0xf1c66f,C.leaf2][i],x+(i-1)*w*.27,y-.35,z+.25)}
-function roof(g,w,d,y,h,col){const sh=new T.Shape();sh.moveTo(-w/2,0);sh.lineTo(0,h);sh.lineTo(w/2,0);sh.closePath();const geo=new T.ExtrudeGeometry(sh,{depth:d,bevelEnabled:true,bevelThickness:.08,bevelSize:.07,bevelSegments:1});return mesh(g,geo,col,0,y,-d/2)}
-function cottage(x,z,w,d,col,rc){const g=group(island,x,0,z);slab(g,w+.45,d+.48,.25,.24,0xd5b58c,0,.23,0);g.userData.wall=box(g,w,2.7,d,col,0,1.55,0);g.userData.roof=roof(g,w+.52,d+.52,2.87,1.42,rc);g.userData.dim=[w,d];g.userData.wall.material=mat(col).clone();g.userData.roof.material=mat(rc).clone();const rg=g.userData.roof;g.userData.roofTrim=[];const rw=w+.52,rd=d+.52,slope=Math.atan2(1.42,rw/2),len=Math.hypot(1.42,rw/2);for(let z=.15;z<rd;z+=.47){for(const sign of [-1,1]){const sl=box(rg,len,.065,.055,rc,sign*rw/4,.74,z);sl.rotation.z=-sign*slope;sl.material=mat(rc).clone();sl.material.color.multiplyScalar(.82);g.userData.roofTrim.push(sl)}}const ridge=box(rg,.17,.14,rd+.12,rc,0,1.46,rd/2);ridge.material=mat(rc).clone();ridge.material.color.multiplyScalar(.80);g.userData.roofTrim.push(ridge);box(g,.48,1.25,.52,0xb78270,w*.25,3.6,-d*.2);box(g,.68,.17,.69,C.cream,w*.25,4.28,-d*.2);box(g,1.02,1.85,.16,C.wood,0,1.05,d/2+.03);box(g,.81,1.62,.18,0xc18c6f,0,.98,d/2+.11);ball(g,.065,0xf5cc75,.29,.94,d/2+.24);box(g,.46,.57,.045,0x8fb9bc,0,1.39,d/2+.215);box(g,.055,.61,.07,C.cream,0,1.39,d/2+.25);box(g,.49,.055,.07,C.cream,0,1.39,d/2+.25);for(const x of [-w*.42,w*.42]){box(g,.11,2.5,.14,0xe6c7a0,x,1.5,d/2+.075);const pot=cylinder(g,.19,.145,.31,0xc18e72,x,.29,d/2+.55);ball(g,.23,0x79a66e,x,.53,d/2+.55,1,.8,1);for(let i=0;i<3;i++)ball(g,.075,0xf1c2a7,x+(i-1)*.12,.69,d/2+.58)}windowBox(g,-w*.29,1.71,d/2+.05,.85);windowBox(g,w*.29,1.71,d/2+.05,.85);slab(g,1.7,.67,.13,.15,0xd9b894,0,.16,d/2+.42);g.userData.block=block(worldBlocks,x,z,w+.22,d+.22);return g}
-const house=cottage(-7.5,-6.1,5.2,4.4,0xffe3b7,C.roof);
-mark(house,worldObjects,'house','手帐小屋','🏡','自己的小小世界。进屋看看书桌、音乐和玄凤鹦鹉。','进入小屋',[0,4.65,0],4.8);
-const cafe=cottage(7.8,-6.7,4.5,3.8,0xf3d7c8,0x85a8a0);
-for(let i=0;i<7;i++)box(cafe,.67,.14,.95,i%2?0xe4b0a0:0xfff1d5,(i-3)*.68,2.4,2.13).rotation.x=.19;
-mark(cafe,worldObjects,'cafe','云朵咖啡馆','☕','一杯暖饮和一个悠闲的下午。咖啡馆暂时是互动小站。','喝杯奶茶',[0,4.45,0],4);
+// Storybook village art kit: low segment curves, shared materials and reusable pieces.
+// A swept roof with a gentle upturned eave, rather than a triangular prism.
+function roofProfile(u,h){return h*(1-u)**1.35+.12*u**7}
+function roof(g,w,d,y,h,col){
+ const sh=new T.Shape();sh.moveTo(-w/2,0);
+ for(let i=0;i<=16;i++){let x=-w/2+w*i/16;sh.lineTo(x,roofProfile(Math.abs(x)/(w/2),h))}
+ sh.lineTo(w/2,0);sh.closePath();
+ const geo=new T.ExtrudeGeometry(sh,{depth:d,bevelEnabled:true,bevelThickness:.055,bevelSize:.055,bevelSegments:2,curveSegments:8});
+ return mesh(g,geo,col,0,y,-d/2);
+}
+function archShape(w,h){let p=new T.Shape(),r=w/2,cy=h-r;p.moveTo(-r,0);p.lineTo(r,0);p.lineTo(r,cy);p.absarc(0,cy,r,0,Math.PI,false);p.lineTo(-r,0);return p}
+function archPanel(g,w,h,depth,col,x,y,z){return mesh(g,new T.ExtrudeGeometry(archShape(w,h),{depth,bevelEnabled:true,bevelThickness:.025,bevelSize:.025,bevelSegments:2,curveSegments:10}),col,x,y,z)}
+function archedWindow(g,x,y,z,w,h){archPanel(g,w+.20,h+.17,.085,0xc8a47b,x,y-.08,z);const pane=archPanel(g,w,h,.06,0xf8dca0,x,y,z+.095);pane.material=mat(0xf8dca0).clone();pane.material.emissive.setHex(0xf5bd67);pane.material.emissiveIntensity=.18;(g.userData.glass??=[]).push(pane);box(g,.06,h-.02,.08,0xffedd2,x,y+h/2,z+.19);box(g,w,.06,.08,0xffedd2,x,y+h*.47,z+.19);box(g,w+.25,.12,.27,0xd2ae81,x,y-.09,z+.14);return pane}
+function hydrangea(g,x,y,z,scale=1,pink=true){const p=group(g,x,y,z);p.scale.setScalar(scale);ball(p,.24,0x7fa16a,0,.16,0,1.5,.8,1);for(let k=0;k<5;k++){let t=k*2.4;ball(p,.11,pink?[0xe8acc2,0xeec6cf,0xd6b4db][k%3]:[0xffecc3,0xfff5da,0xeacb9e][k%3],Math.cos(t)*.19,.31+(k%2)*.055,Math.sin(t)*.15,1.1,.85,1)}return p}
+function flowerBox(g,x,y,z,w){slab(g,w+.12,.40,.08,.24,0xb58d67,x,y,z);for(let i=0;i<Math.ceil(w/.34);i++)hydrangea(g,x-w/2+.18+i*.31,y-.03,z,.65,i%3!==0)}
+function lantern(g,x,y,z){box(g,.09,.10,.22,0x98764f,x,y+.27,z-.07);cylinder(g,.14,.21,.12,0xa5825b,x,y+.19,z,8);let glow=box(g,.25,.32,.25,0xffdf93,x,y-.02,z);glow.material=mat(0xffdf93).clone();glow.material.emissive.setHex(0xf9b74f);glow.material.emissiveIntensity=.55;(g.userData.glass??=[]).push(glow);for(let dx of [-.135,.135])for(let dz of [-.135,.135])box(g,.026,.35,.026,0xa5825b,x+dx,y-.02,z+dz);cylinder(g,.19,.12,.09,0xa5825b,x,y-.22,z,8)}
+function cottage(x,z,w,d,col,rc,story=false){
+ const g=group(island,x,0,z),rw=w+.76,rd=d+.74,h=1.65,front=d/2;
+ slab(g,w+.42,d+.42,.27,.25,0xd5b58c,0,.24,0);
+ g.userData.wall=box(g,w,2.7,d,col,0,1.55,0);g.userData.wall.material=mat(col).clone();
+ // Thick cream gable ends support a curved, separately recolorable roof.
+ const gable=roof(g,w,d,2.76,1.31,col);gable.material=g.userData.wall.material;
+ const rg=roof(g,rw,rd,2.97,h,rc);rg.material=mat(rc).clone();g.userData.roof=rg;g.userData.dim=[w,d];g.userData.roofTrim=[];g.userData.glass=[];
+ // Broad staggered tile ribs convey shingles without thousands of meshes.
+ const trimMat=mat(rc).clone();trimMat.color.multiplyScalar(.87);
+ for(let row=0;row<5;row++){
+  const u=(row+.55)/5,xx=u*rw/2,yy=roofProfile(u,h)+.035,du=.015,slope=(roofProfile(Math.min(1,u+du),h)-roofProfile(Math.max(0,u-du),h))/(2*du*rw/2);
+  for(const side of [-1,1]){
+   const rib=box(rg,.075,.09,rd+.08,rc,side*xx,yy,rd/2);rib.rotation.z=Math.atan(slope*side);rib.material=trimMat;g.userData.roofTrim.push(rib)
+  }
+ }
+ const ridge=box(rg,.20,.15,rd+.12,rc,0,h+.035,rd/2);ridge.material=trimMat;g.userData.roofTrim.push(ridge);
+ // Rounded wooden fascia follows the same roof silhouette.
+ for(let side of [-1,1]){
+  const pts=[];for(let i=0;i<=12;i++){let xx=-rw/2+rw*i/12;pts.push(new T.Vector3(xx,roofProfile(Math.abs(xx)/(rw/2),h)-.06,side<0?-.065:rd+.065))}
+  mesh(rg,new T.TubeGeometry(new T.CatmullRomCurve3(pts),24,.075,6,false),0xe3c29b);
+ }
+ const chimney=group(g,w*.29,0,-d*.23);box(chimney,.62,1.5,.64,0xd0b396,0,3.75,0);for(let i=0;i<4;i++)box(chimney,.65,.028,.67,0xb89b80,0,3.23+i*.31,0);slab(chimney,.78,.80,.09,.16,0xe0c5a8,0,4.55,0);
+ // Original arched door, two layered windows, and a flower-filled porch.
+ archPanel(g,1.30,2.07,.12,0xd2aa7d,0,.23,front+.015);
+ archPanel(g,1.07,1.85,.11,story?0xb89ac9:0xc19b79,0,.29,front+.15);
+ for(let i=-2;i<=2;i++)box(g,.022,1.12,.024,story?0xa58bb8:0xaa835f,i*.18,.87,front+.30);
+ archPanel(g,.60,.70,.035,0xf5d8a0,0,1.19,front+.285);box(g,.035,.67,.04,0xf7e6c8,0,1.52,front+.335);box(g,.56,.035,.04,0xf7e6c8,0,1.48,front+.335);ball(g,.07,0xefcd7e,.35,1.03,front+.34);
+ for(let side of [-1,1]){let xx=side*w*.30;archedWindow(g,xx,1.27,front+.025,.86,.93);flowerBox(g,xx,1.14,front+.30,.98)}
+ // Side windows and stone skirting keep the model readable from all angles.
+ for(const side of [-1,1]){const wall=group(g,side*(w/2+.018),0,0);wall.rotation.y=side*Math.PI/2;archedWindow(wall,0,1.22,.01,1.08,1.07);for(let i=0;i<5;i++)box(wall,.68,.22,.08,0xd7bda0,-d*.36+i*d*.18,.36,.04)}
+ for(let i=0;i<6;i++)box(g,w/6-.035,.24,.085,0xd7bda0,-w*.42+i*w*.168,.37,front+.05);
+ slab(g,1.88,.76,.16,.13,0xe5cbb0,0,.14,front+.46);slab(g,1.60,.57,.12,.12,0xf0d8ba,0,.26,front+.26);
+ if(story){
+  // An attic window on the gable, with a compact curved eyebrow.
+  archedWindow(g,0,3.04,front+.04,.65,.71);
+  let canopy=roof(g,2.12,.76,2.49,.42,rc);canopy.position.z=front-.04;canopy.material=rg.material;
+  for(let side of [-1,1]){const px=side*.92;cylinder(g,.075,.105,2.15,0xcaa47c,px,1.36,front+.53,10);box(g,.20,.12,.20,0xe4c39a,px,.30,front+.53);box(g,.23,.13,.22,0xe4c39a,px,2.36,front+.53)}
+  lantern(g,.76,2.13,front+.55);
+ }else{lantern(g,-.88,1.95,front+.25)}
+ for(const side of [-1,1]){let px=side*w*.43;cylinder(g,.23,.17,.34,0xc29376,px,.23,front+.40,12);hydrangea(g,px,.34,front+.4,.95,story)}
+ g.userData.block=block(worldBlocks,x,z,w+.22,d+.22);return g
+}
+const house=cottage(-7.5,-6.1,5.2,4.4,0xffebd0,0xb6a0cf,true);
+mark(house,worldObjects,'house','手帐小屋','🏡','自己的小小世界。进屋看看书桌、音乐和玄凤鹦鹉。','进入小屋',[0,5.05,0],4.8);
+const cafe=cottage(7.8,-6.7,4.5,3.8,0xf4dccc,0x86afa4,false);
+for(let i=0;i<7;i++)box(cafe,.60,.12,.72,i%2?0xe4b0a0:0xfff1d5,(i-3)*.60,2.47,2.13).rotation.x=.19;
+mark(cafe,worldObjects,'cafe','云朵咖啡馆','☕','一杯暖饮和一个悠闲的下午。咖啡馆暂时是互动小站。','喝杯奶茶',[0,4.85,0],4);
 const sign=group(island,-2.65,-.8);for(let x of [-.53,.53])box(sign,.12,1.25,.14,C.wood,x,.63,0);box(sign,1.65,.81,.13,0xbd946c,0,1.18,0);box(sign,1.49,.65,.14,0xffe8b9,0,1.18,.035);for(let i=0;i<3;i++)box(sign,1.0-i*.16,.045,.035,0xa98b66,0,1.35-i*.15,.13);mark(sign,worldObjects,'sign','小岛路牌','✦','欢迎来到盐酸的小岛。点击地面或使用方向键行走，拖动空白处旋转视角，点击设施互动。','知道啦',[0,1.8,0]);
 const fountain=group(island,0,0,1.1);cylinder(fountain,1.23,1.37,.24,0xe3c3a1,0,.15,0,32);cylinder(fountain,1.08,1.08,.09,0x98c9d0,0,.29,0,32);cylinder(fountain,.45,.65,.55,C.cream,0,.52,0);cylinder(fountain,.7,.45,.15,0xe9cda6,0,.86,0,24);cylinder(fountain,.12,.18,.38,0xc4a57e,0,1.12,0);ball(fountain,.13,0xfbe8ba,0,1.34,0);
 const drops=[];for(let i=0;i<15;i++){let d=ball(fountain,.047,0xd9f1ef,0,1.3,0);drops.push(d)}block(worldBlocks,0,1.1,2.4,2.4);mark(fountain,worldObjects,'fountain','星星喷泉','✧','许一个小愿望，让水面带走今天的烦恼。','许个愿',[0,1.75,0]);
@@ -66,8 +131,8 @@ const bird=group(inside,3.8,.12,1.5);ball(bird,.37,0xfff1c6,0,.34,0,1.13,.85,1.2
 const exit=group(inside,0,0,4.55);slab(exit,2.15,1.0,.22,.08,0xa9bd93,0,.13,0);for(let i=0;i<5;i++)box(exit,1.7,.016,.04,0xe6e9ce,0,.19,-.3+i*.14);mark(exit,roomObjects,'exit','返回小岛','↗','屋外的树木和广场在等你。','出门',[0,.55,0],2.9);
 const avatar=group(scene,0,0,0),body=group(avatar,0,0,0);const skin=0xffdbbd,hair=0x745443;
 const shadow=mesh(avatar,new T.CircleGeometry(.43,24),0x72905e,0,.025,0,false);shadow.rotation.x=-Math.PI/2;shadow.scale.set(1,.75,1);
-const torso=ball(body,.38,0xeab6b5,0,.82,0,.85,1.02,.66);ball(body,.19,0xfff0d7,0,1.08,.12,1,.32,.7);ball(body,.48,hair,0,1.51,-.03,1.07,1.05,1.02);ball(body,.435,skin,0,1.50,.115,.94,.93,.86);ball(body,.34,hair,-.18,1.75,.12,1.12,.51,.68);ball(body,.24,hair,.26,1.72,.12,.82,.78,.72);const bun=ball(body,.23,hair,0,1.98,-.12,1,.83,1);const bow=ball(body,.13,0xffe9d9,.02,1.92,-.3,1.6,.5,.75);const cap=ball(body,.38,0xe7cda0,0,1.92,.02,1.17,.22,1.1);cap.visible=false;for(let x of [-.39,.39])ball(body,.19,hair,x,1.33,-.045,.65,1.45,.86);let eyes=[];for(let x of [-.139,.139]){let e=ball(body,.046,0x513e36,x,1.52,.469,.82,1.32,.54);eyes.push(e);ball(body,.052,0xe8a89a,x*1.62,1.42,.423,1,.48,.25)}ball(body,.025,0xb47d73,0,1.392,.477,1.35,.5,.5);
-let legs=[],shins=[],arms=[];for(let i of [-1,1]){let l=group(body,i*.155,.53,0);ball(l,.145,0xffe8d3,0,-.12,0,.85,1.1,.95);let sh=group(l,0,-.24,0);ball(sh,.13,0xffe8d3,0,-.075,0,.8,.95,.9);ball(sh,.17,0xd7ac9e,0,-.18,.06,.86,.55,1.2);shins.push(sh);legs.push(l);let a=group(body,i*.36,.99,0);ball(a,.13,0xeab6b5,0,-.15,0,.8,1.8,.95);ball(a,.10,skin,0,-.35,0);a.rotation.z=i*.15;arms.push(a)}
+const torso=ball(body,.38,0xeab6b5,0,.82,0,.85,1.02,.66);ball(body,.19,0xfff0d7,0,1.08,.12,1,.32,.7);ball(body,.48,hair,0,1.51,-.03,1.07,1.05,1.02);ball(body,.435,skin,0,1.50,.115,.94,.93,.86);ball(body,.34,hair,-.18,1.75,.12,1.12,.51,.68).rotation.z=.32;ball(body,.24,hair,.26,1.72,.12,.82,.78,.72).rotation.z=-.28;for(let i=0;i<3;i++){let strand=ball(body,.12,hair,-.27+i*.13,1.77+.025*i,.35,.62,1.52,.65);strand.rotation.z=-.38+i*.20}const bun=ball(body,.23,hair,0,1.98,-.12,1,.83,1);const bow=ball(body,.13,0xffe9d9,.02,1.92,-.3,1.6,.5,.75);const cap=ball(body,.38,0xe7cda0,0,1.92,.02,1.17,.22,1.1);cap.visible=false;for(let x of [-.39,.39]){ball(body,.19,hair,x,1.33,-.045,.65,1.45,.86);ball(body,.13,hair,x,1.12,-.10,.72,1.6,.9)}let eyes=[];for(let x of [-.139,.139]){let e=ball(body,.058,0x513e36,x,1.52,.469,.82,1.32,.54);eyes.push(e);let glint=ball(e,.23,0xfff7df,-.20,.29,.86,1,1,.6);ball(body,.052,0xe8a89a,x*1.62,1.42,.423,1,.48,.25)}ball(body,.025,0xb47d73,0,1.392,.477,1.35,.5,.5);
+let legs=[],shins=[],arms=[];for(let i of [-1,1]){let l=group(body,i*.155,.53,0);ball(l,.145,0xffe8d3,0,-.12,0,.85,1.1,.95);let sh=group(l,0,-.24,0);ball(sh,.13,0xffe8d3,0,-.075,0,.8,.95,.9);ball(sh,.17,0xd7ac9e,0,-.18,.06,.86,.55,1.2);shins.push(sh);legs.push(l);let a=group(body,i*.36,.99,0);ball(a,.13,0xeab6b5,0,-.15,0,.8,1.8,.95);ball(a,.10,skin,0,-.35,0);ball(a,.105,0xffeed7,0,-.27,0,1,.35,1);a.rotation.z=i*.15;arms.push(a)}
 avatar.scale.setScalar(1.13);
 let mode='island',night=false,lampOn=true,angle=.72,zoom=1,center=new T.Vector3(0,0,0),goal=null,active=null,walking=false,blinkTimer=0,elapsed=0,toastTimer,flowers=0;avatar.position.set(-1.7,0,3.8);
 const keys=new Set(),held=new Set(),ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),-.08);
