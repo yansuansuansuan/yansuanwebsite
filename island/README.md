@@ -10,3 +10,6 @@
 
 ## V0.3.2 童话村镇美术样板
 手帐小屋改为曲线屋檐、奶油墙、紫色屋顶、拱门、阁楼窗、花箱、门廊灯；咖啡馆使用相同的简约结构。树冠、长椅、人物发丝和眼睛细节更新。旧存档和互动控制保留。概念参考不是实际渲染截图。
+
+## V0.4 review
+Unified storybook art kit, shared sphere geometries, instanced roof tile strips, redesigned cottage, cafe, avatar, pet, tree, bench, lamp and room furnishings. Direct action routing (no routine confirmation panels); pathfinding to door/seats, held cup/read gestures, single autonomous cockatiel transferred across areas. Existing local save key retained. Not approved for release until browser proof is checked.
