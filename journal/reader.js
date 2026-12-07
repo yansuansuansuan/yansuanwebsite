@@ -1,5 +1,5 @@
 import { buildBook, dayId, localDateKey, MAX_YEAR, MIN_YEAR, monthId,
-  spreadStart, weekLabel, weekStart, yearForPage, yearId, yearWeeks } from './model.js?v=0.5';
+  spreadStart, weekLabel, weekStart, yearForPage, yearId, yearWeeks } from './model.js?v=0.6';
 import { readyPageImages, renderPage } from './pages.js?v=0.9.7';
 import { createJournalProvider, openVault, openPlain, readJournalConfig } from './external.js?v=0.9.9';
 import { monthTheme } from './art.js?v=0.4';
@@ -523,11 +523,9 @@ export function mountJournal({ scene, trigger, getRoomDate = localDateKey }) {
     if (event.key === 'Enter') jumpByDate();
   });
   byId('go-date').addEventListener('click', jumpByDate);
-  for (const [control, type] of [['go-week', 'week'], ['go-week-note', 'week-note']]) {
-    byId(control).addEventListener('click', () => {
-      if (yearField.reportValidity() && weekField.value) jump(`${type}:${weekField.value}`);
-    });
-  }
+  byId('go-week').addEventListener('click', () => {
+    if (yearField.reportValidity() && weekField.value) jump(`week:${weekField.value}`);
+  });
   byId('go-today').addEventListener('click', () => jump(dayId(localDateKey())));
   byId('go-resume').addEventListener('click', () => jump(previousSession));
   directory.addEventListener('click', (event) => {

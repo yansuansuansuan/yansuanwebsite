@@ -76,10 +76,8 @@ test('templates are reusable, and every monthly surface uses one chapter palette
     const calendar = render(monthId('month', year, month));
     const divider = render(monthId('divider', year, month));
     const week = pages.find((page) => page.type === 'week' && page.month === month);
-    const notes = render(`week-note:${week.week}`);
     assert.deepEqual(calendar.palette, divider.palette);
     assert.deepEqual(calendar.palette, render(week.id).palette);
-    assert.deepEqual(calendar.palette, notes.palette);
     tabs.add(calendar.palette.tab);
   }
   assert.equal(tabs.size, 12);
@@ -151,4 +149,18 @@ test('an explicit free page ignores template hooks and same-id authored items re
   assert.deepEqual(passed.elements, supplied);
   const fixed = pageLayout({ templateId: 'notes', type: 'notes', year: 2026, elements: supplied }, {});
   assert.deepEqual(fixed.elements.filter(({ id }) => id === 'title'), supplied);
+});
+
+test('each week has one summary after all Sunday continuations before the next Monday', () => {
+  const sunday = 'day:2026-12-06';
+  const summaries = new Map([
+    [sunday, [{ title: 'Sunday' }, { id: 'evening', title: 'Sunday evening' }]],
+    ['week:2026-11-30', [{ title: 'Weekly PLOG' }]],
+    ['week-note:2026-11-30', [{ title: 'Legacy duplicate' }]],
+  ]);
+  const book = buildBook(2026, { ...sampleProvider, getPageLayouts: id => summaries.get(id) ?? [] });
+  const index = book.byId.get(sunday);
+  assert.deepEqual(book.pages.slice(index, index + 4).map(page => page.id),
+    [sunday, sunday + ':evening', 'week:2026-11-30', 'day:2026-12-07']);
+  assert.equal(book.pages.some(page => page.type === 'week-note'), false);
 });

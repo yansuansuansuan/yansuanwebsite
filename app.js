@@ -2,9 +2,9 @@ import { defaultScene, roomSourceDate, scenery, validateRoomIndex, validateRoomS
 import { mountResidentLife } from './resident-life.js?v=4.2';
 import { mountRoomMotion, resolveRoomLighting } from './room-motion.js?v=3.1';
 import { mountMusic } from './music.js?v=0.9.5';
-import { mountJournal } from './journal/reader.js?v=0.9.9';
+import { mountJournal } from './journal/reader.js?v=0.9.10';
 
-import { addDays, calendarCells, formatDate, localDateKey, MIN_YEAR, MAX_YEAR } from './journal/model.js?v=0.5';
+import { addDays, calendarCells, formatDate, localDateKey, MIN_YEAR, MAX_YEAR } from './journal/model.js?v=0.6';
 
 const find = (selector) => document.querySelector(selector);
 const art = (name) => `assets/scene/${name}.webp`;

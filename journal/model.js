@@ -115,8 +115,6 @@ export function buildBook(year, provider) {
       const weekRecords = records(datesOfWeek);
       add({ id: `week:${start}`, type: 'week', month, date, week: start, title: `周总结 · ${weekLabel(start)}`,
         recordIds: recordIds(weekRecords), relatedIds: datesOfWeek.map(dayId) });
-      add({ id: `week-note:${start}`, type: 'week-note', month, date, week: start, title: `周记录 · ${weekLabel(start)}`,
-        relatedIds: [`week:${start}`, ...datesOfWeek.map(dayId)] });
     }
     add({ id: monthId('recap', year, month), type: 'recap', month, title: `${month} 月回顾`,
       recordIds: recordIds(monthRecords), relatedIds: dateLinks(monthRecords) });
