@@ -1,12 +1,12 @@
 import * as T from './vendor/three.module.min.js';
 const $=id=>document.getElementById(id), canvas=$('world'), game=$('game');
 const scene=new T.Scene();let renderer;try{renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false})}catch(error){$('loading').innerHTML='<h2>这个设备暂时无法开启 3D 小岛</h2><p>请尝试开启浏览器硬件加速，或使用原来的水彩手帐屋。</p><a class="pill" href="../">返回水彩手帐屋 ↗</a>';throw error}
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.4));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
 const camera=new T.OrthographicCamera(-18,18,18,-18,.1,150);
 const hemi=new T.HemisphereLight(0xfff3de,0x92aeb2,2.1);scene.add(hemi);
 const sun=new T.DirectionalLight(0xfff2d7,2.5);sun.position.set(-14,28,11);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:.5,far:85});sun.shadow.bias=-.0005;sun.shadow.normalBias=.035;scene.add(sun);
 const island=new T.Group(),inside=new T.Group();scene.add(island,inside);inside.visible=false;
-const C={grass:0xa4ce86,grass2:0x8fbf79,path:0xf5dfa9,cream:0xffefce,roof:0xce887b,wood:0xb98b62,deep:0x557a56,white:0xfff5e1,pink:0xe7a5aa,leaf:0x629d70,leaf2:0x8bbb77,blue:0x90bbc1,stone:0xe5cfaa};
+const C={grass:0x93c87e,grass2:0x8fbf79,path:0xf5dfa9,cream:0xffefce,roof:0xce887b,wood:0xb98b62,deep:0x557a56,white:0xfff5e1,pink:0xe7a5aa,leaf:0x629d70,leaf2:0x8bbb77,blue:0x90bbc1,stone:0xe5cfaa};
 const mats=new Map();function mat(color){if(!mats.has(color))mats.set(color,new T.MeshStandardMaterial({color,roughness:.86}));return mats.get(color)}
 function mesh(g,geo,col,x=0,y=0,z=0,shadow=true){let m=new T.Mesh(geo,mat(col));m.position.set(x,y,z);m.castShadow=shadow;m.receiveShadow=true;g.add(m);return m}
 function box(g,w,h,d,col,x,y,z){return mesh(g,new T.BoxGeometry(w,h,d),col,x,y,z)}
@@ -19,7 +19,7 @@ let seed=472;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return
 const worldObjects=[],roomObjects=[],worldBlocks=[],roomBlocks=[];
 function block(a,x,z,w,d){a.push({x,z,w,d})}
 function mark(g,list,id,title,icon,desc,action,anchor,range=2.8){const item={id,title,icon,desc,action,g,anchor:new T.Vector3(...anchor),range};g.userData.item=item;list.push(item);return item}
-const sea=mesh(island,new T.PlaneGeometry(180,180),0xa8d6d8,0,-1.72,0,false);sea.rotation.x=-Math.PI/2;
+const sea=mesh(island,new T.PlaneGeometry(180,180),0x9acbd0,0,-1.72,0,false);sea.rotation.x=-Math.PI/2;
 slab(island,29.2,25.4,4.5,1.38,0xd5b78a,0,-.12,0);
 slab(island,29,25.2,4.4,.36,C.grass,0,.03,0);
 const rim=slab(island,29.5,25.7,4.5,.18,0xf1d9a8,0,-.64,0);
@@ -68,6 +68,7 @@ const avatar=group(scene,0,0,0),body=group(avatar,0,0,0);const skin=0xffdbbd,hai
 const shadow=mesh(avatar,new T.CircleGeometry(.43,24),0x72905e,0,.025,0,false);shadow.rotation.x=-Math.PI/2;shadow.scale.set(1,.75,1);
 const torso=ball(body,.38,0xeab6b5,0,.82,0,.85,1.02,.66);ball(body,.19,0xfff0d7,0,1.08,.12,1,.32,.7);ball(body,.48,hair,0,1.51,-.03,1.07,1.05,1.02);ball(body,.435,skin,0,1.50,.115,.94,.93,.86);ball(body,.34,hair,-.18,1.75,.12,1.12,.51,.68);ball(body,.24,hair,.26,1.72,.12,.82,.78,.72);ball(body,.23,hair,0,1.98,-.12,1,.83,1);ball(body,.13,0xffe9d9,.02,1.92,-.3,1.6,.5,.75);for(let x of [-.39,.39])ball(body,.19,hair,x,1.33,-.045,.65,1.45,.86);let eyes=[];for(let x of [-.139,.139]){let e=ball(body,.046,0x513e36,x,1.52,.469,.82,1.32,.54);eyes.push(e);ball(body,.052,0xe8a89a,x*1.62,1.42,.423,1,.48,.25)}ball(body,.025,0xb47d73,0,1.392,.477,1.35,.5,.5);
 let legs=[],arms=[];for(let i of [-1,1]){let l=group(body,i*.155,.53,0);ball(l,.16,0xffe8d3,0,-.17,0,.83,1.35,.95);ball(l,.17,0xd7ac9e,0,-.40,.06,.86,.55,1.2);legs.push(l);let a=group(body,i*.36,.99,0);ball(a,.13,0xeab6b5,0,-.15,0,.8,1.8,.95);ball(a,.10,skin,0,-.35,0);a.rotation.z=i*.15;arms.push(a)}
+avatar.scale.setScalar(1.13);
 let mode='island',night=false,lampOn=true,angle=.72,zoom=1,center=new T.Vector3(0,0,0),goal=null,active=null,walking=false,blinkTimer=0,elapsed=0,toastTimer,flowers=0;avatar.position.set(-1.7,0,3.8);
 const keys=new Set(),held=new Set(),ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),-.08);
 const objects=()=>mode==='island'?worldObjects:roomObjects,blocks=()=>mode==='island'?worldBlocks:roomBlocks;
@@ -75,7 +76,7 @@ function valid(x,z){const limit=mode==='island'?[13.65,11.7]:[6.0,4.55];if(Math.
 function move(dx,dz){let p=avatar.position;if(valid(p.x+dx,p.z))p.x+=dx;if(valid(p.x,p.z+dz))p.z+=dz}
 function setLight(){scene.background=new T.Color(night?0x384c67:0xcce2de);scene.fog=new T.Fog(night?0x384c67:0xcce2de,52,105);hemi.intensity=night?.72:2.1;hemi.color.set(night?0xb5c7f9:0xfff3de);sun.intensity=night?.45:2.5;sun.color.set(night?0xb6c4ee:0xfff2d7);bulb.intensity=lampOn?(night?16:4):0;$('light').textContent=night?'☾ 夜晚':'☀ 白天'}
 night=new Date().getHours()<6||new Date().getHours()>=19;setLight();
-function labels(){const el=$('labels');el.replaceChildren();for(let item of objects()){let d=document.createElement('div');d.className='label';d.textContent=item.icon+' '+item.title;el.append(d);item.label=d}}
+function labels(){const el=$('labels');el.replaceChildren();for(let item of objects()){let d=document.createElement('button');d.type='button';d.className='label';d.textContent=item.icon+' '+item.title;d.dataset.object=item.id;d.onclick=()=>show(item);el.append(d);item.label=d}}
 function resize(){renderer.setSize(game.clientWidth,game.clientHeight,false);let asp=game.clientWidth/game.clientHeight,half=(mode==='island'?(asp<.85?22:15.8):8.7)/zoom;camera.left=-half*asp;camera.right=half*asp;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix()}
 function cameraUpdate(){let radius=35;camera.position.set(center.x+Math.sin(angle)*radius,center.y+29,center.z+Math.cos(angle)*radius);camera.lookAt(center);camera.updateMatrixWorld()}
 function switchMode(next){mode=next;island.visible=next==='island';inside.visible=!island.visible;avatar.position.set(next==='island'?-7.5:0,0,next==='island'?-2.85:3.1);goal=null;active=null;center.set(next==='island'?0:0,0,0);angle=next==='island'?.72:.43;zoom=1;$('place').textContent=next==='island'?'小岛广场':'手帐小屋';game.dataset.mode=mode;closePanel();labels();resize();cameraUpdate();toast(next==='island'?'回到小岛':'欢迎回家')}
