@@ -16,3 +16,6 @@ Unified storybook art kit, shared sphere geometries, instanced roof tile strips,
 
 ## V0.4.2
 取消种花与日记换花奖励，原区域改为生活档案馆入口；旧存档保留。通过档案馆读取日期索引与独立加密生活记录，详见 docs/town-dot-protocol.md。
+
+## V5.0 小镇街区
+扩大地图与中央广场，形成商业街（档案馆、独立银行、咖啡馆）、住宅庭院、公园湖畔、临水步道和咖啡露台。银行点击寻路后进入真实账本视图；旧存档仅迁移原厂默认房屋位置，保留自定义位置及其他设置。不生成虚构账单。
