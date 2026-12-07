@@ -62,7 +62,7 @@
       {
         "title": "晚上盘了盘冰箱",
         "topic": "生活",
-        "body": "那一袋培根芝士香肠卷（¥79.90）有三包，每包三根。挺长的，我估计一个人一顿一根半就差不多。先留一包冷藏，剩下两包进冷冻。高蛋白黄油餐包（¥29.90）给我妈两小包，我还剩四小包；双拼蜜瓜果切（¥33.90）留着饭后吃。\n冷藏：他爸妈今天送来的萝卜牛肉汤、一锅卤水和一碗牛骨头；还有半瓶牛奶、三个小娃娃菜、五个人参果、阳光玫瑰和鸡蛋。娃娃菜是前两天跟猪肚鸡汤一起买的。\n冷冻：一块牛排（煎）、盐酥鸡块（丢空气炸锅就行）、一坨卤牛肉，还有些火锅料。卤水没冻是因为没位置了。还有点放得太久的卷，打算丢掉。家里另有半箱榴莲蜜薯，上个月还是上上个月买的？真记不清了。"
+        "body": "回家后顺手看了下冰箱库存。想快点把里面的东西吃完，别浪费了。"
       }
     ],
     "expenses": {
@@ -863,146 +863,20 @@
           "lineHeight": 1.27,
           "z": 10,
           "color": "#86514a"
-        }
-      ]
-    },
-    {
-      "id": "kitchen-note",
-      "title": "晚上盘了盘冰箱",
-      "templateId": "free",
-      "paper": "grid",
-      "pageNumber": false,
-      "palette": {
-        "sheet": "#eae9df",
-        "ink": "#3f4a3a",
-        "accent": "#506547"
-      },
-      "elements": [
-        {
-          "id": "top",
-          "type": "decoration",
-          "x": 24,
-          "y": 30,
-          "width": 548,
-          "height": 94,
-          "background": "#d1d7bb",
-          "shape": "deckle",
-          "z": 1,
-          "rotation": -2
         },
         {
-          "id": "title",
+          "id": "back-home",
           "type": "text",
-          "x": 49,
-          "y": 48,
-          "width": 510,
-          "height": 70,
-          "content": "晚上盘了盘冰箱",
+          "x": 60,
+          "y": 819,
+          "width": 480,
+          "height": 27,
+          "content": "回家后顺手看了下冰箱库存。想快点把里面的东西吃完，别浪费了。",
           "font": "hand-xiaolai",
-          "fontSize": 40,
-          "lineHeight": 1.35,
-          "z": 10
-        },
-        {
-          "id": "sausage-back",
-          "type": "decoration",
-          "x": 38,
-          "y": 136,
-          "width": 524,
-          "height": 198,
-          "background": "#f9f2de",
-          "shape": "deckle",
-          "z": 1,
-          "rotation": 1
-        },
-        {
-          "id": "sausage",
-          "type": "text",
-          "x": 62,
-          "y": 162,
-          "width": 473,
-          "height": 150,
-          "content": "那一袋培根芝士香肠卷（¥79.90）有三包，每包三根。挺长的，我估计一个人一顿一根半就差不多。先留一包冷藏，剩下两包进冷冻。高蛋白黄油餐包（¥29.90）给我妈两小包，我还剩四小包；双拼蜜瓜果切（¥33.90）留着饭后吃。",
-          "font": "hand-xiaolai",
-          "fontSize": 21,
-          "lineHeight": 1.35,
-          "z": 10
-        },
-        {
-          "id": "fresh-back",
-          "type": "decoration",
-          "x": 36,
-          "y": 361,
-          "width": 524,
-          "height": 190,
-          "background": "#e0e7ce",
-          "shape": "deckle",
-          "z": 1,
-          "rotation": -1
-        },
-        {
-          "id": "fresh-title",
-          "type": "text",
-          "x": 62,
-          "y": 375,
-          "width": 469,
-          "height": 35,
-          "content": "这几天要先吃冷藏的",
-          "font": "hand-xiaolai",
-          "fontSize": 25,
-          "lineHeight": 1.35,
-          "z": 10
-        },
-        {
-          "id": "fresh",
-          "type": "text",
-          "x": 62,
-          "y": 422,
-          "width": 474,
-          "height": 116,
-          "content": "冷藏：他爸妈今天送来的萝卜牛肉汤、一锅卤水和一碗牛骨头；还有半瓶牛奶、三个小娃娃菜、五个人参果、阳光玫瑰和鸡蛋。娃娃菜是前两天跟猪肚鸡汤一起买的。",
-          "font": "hand-xiaolai",
-          "fontSize": 20,
-          "lineHeight": 1.35,
-          "z": 10
-        },
-        {
-          "id": "frozen-back",
-          "type": "decoration",
-          "x": 36,
-          "y": 575,
-          "width": 524,
-          "height": 215,
-          "background": "#f6edd9",
-          "shape": "deckle",
-          "z": 1,
-          "rotation": 1
-        },
-        {
-          "id": "frozen-title",
-          "type": "text",
-          "x": 62,
-          "y": 590,
-          "width": 467,
-          "height": 38,
-          "content": "冷冻层和半箱蜜薯",
-          "font": "hand-xiaolai",
-          "fontSize": 25,
-          "lineHeight": 1.35,
-          "z": 10
-        },
-        {
-          "id": "frozen",
-          "type": "text",
-          "x": 62,
-          "y": 636,
-          "width": 473,
-          "height": 139,
-          "content": "冷冻：一块牛排（煎）、盐酥鸡块（丢空气炸锅就行）、一坨卤牛肉，还有些火锅料。卤水没冻是因为没位置了。还有点放得太久的卷，打算丢掉。家里另有半箱榴莲蜜薯，上个月还是上上个月买的？真记不清了。",
-          "font": "hand-xiaolai",
-          "fontSize": 20,
-          "lineHeight": 1.35,
-          "z": 10
+          "fontSize": 15,
+          "lineHeight": 1.3,
+          "z": 10,
+          "color": "#6b534a"
         }
       ]
     }
