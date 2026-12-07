@@ -1,7 +1,7 @@
 {
   "version": 1,
   "date": "2026-12-05",
-  "title": "周末夜，桌上有一杯奶茶",
+  "title": "周末夜，屋里有杯奶茶",
   "season": "winter",
   "time": "night",
   "life": [
@@ -12,5 +12,6 @@
       "width": 9.25,
       "rotation": 0
     }
-  ]
+  ],
+  "weather": "rain"
 }
