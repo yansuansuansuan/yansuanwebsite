@@ -1,0 +1,20 @@
+[
+  {
+    "name": "house",
+    "source": "https://mint.gg/free-3d-models/queen-anne-victorian-house",
+    "url": "https://cdn.mint.gg/owned-artifacts/8ebd9dae4551fed7273a16d5312f376220b347e4da8a0d52e97a132b95938c2b",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "archive",
+    "source": "https://mint.gg/free-3d-models/public-library-building",
+    "url": "https://cdn.mint.gg/owned-artifacts/3a83a1b7ee0c33a00522b2f21bd4cb68c90a29ed39bbe2e084b2db49d6706dce",
+    "license": "CC0-1.0"
+  },
+  {
+    "name": "bank",
+    "source": "https://mint.gg/free-3d-models/neoclassical-bank-building",
+    "url": "https://cdn.mint.gg/owned-artifacts/00a62da34f2850768b5352865ad1ca9960dc8b260e0c352ed9cc3218ef0b61a8",
+    "license": "CC0-1.0"
+  }
+]

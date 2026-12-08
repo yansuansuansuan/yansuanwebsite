@@ -15,7 +15,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-save --no-package-lock playwright
+      - run: npm install --no-save --no-package-lock playwright three@0.160.1
+      - run: node scripts/prepare-island-models.mjs
+        if: github.ref == 'refs/heads/codex/island-art-review'
       - run: npx playwright install chromium --with-deps
       - run: node tests/island.browser.mjs
       - uses: actions/upload-artifact@v4
