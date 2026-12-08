@@ -1,0 +1,40 @@
+name: Sprout Lands free download check
+on:
+  push:
+    branches: [codex/sprout-download-check]
+    paths: ['.github/workflows/sprout-download-check.yml']
+permissions:
+  contents: read
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install chromium --with-deps
+      - name: Download free Basic pack through author's official page
+        run: |
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import {readFile} from 'node:fs/promises';
+          const browser=await chromium.launch({headless:true});
+          try {
+            const page=await browser.newPage({acceptDownloads:true});
+            await page.goto('https://cupnooble.itch.io/sprout-lands-asset-pack/purchase',{waitUntil:'domcontentloaded',timeout:35000});
+            const skip=page.getByText(/No thanks, just take me to the downloads/i);
+            if(await skip.count())await skip.first().click({timeout:15000});
+            const label=page.getByText('Sprout Lands - Sprites - Basic pack.zip',{exact:false}).first();
+            await label.waitFor({timeout:20000});
+            const row=label.locator('xpath=ancestor::*[contains(@class,"upload")][1]');
+            const btn=row.getByRole('button',{name:/download/i}).or(row.getByRole('link',{name:/download/i})).first();
+            const download=await Promise.all([page.waitForEvent('download',{timeout:30000}),btn.click({timeout:15000})]).then(r=>r[0]);
+            await download.saveAs('/tmp/sprout-basic.zip');
+            const bytes=await readFile('/tmp/sprout-basic.zip');
+            if(bytes.length<10000||bytes.readUInt32LE(0)!==0x04034b50)throw Error('Not a valid ZIP');
+            console.log('Verified free Basic pack:',download.suggestedFilename(),bytes.length,'bytes');
+          } finally {await browser.close()}
+          JS
+          unzip -t /tmp/sprout-basic.zip
