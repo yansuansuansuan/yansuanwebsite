@@ -16,3 +16,5 @@
 /* Small shop labels are a quiet, tactile part of the room. */.label[data-object^=cafe-]{background:#f9e4d9;color:#785d53;border-color:#d5ada2}.label[data-object=cafe-clerk]{background:#f3dce5}.label[data-object=cafe-exit]{background:#e1ead5}
 
 /* V5.3: quiet labels and a softer scene frame; no café-specific UI. */.label{font-size:11px;box-shadow:0 2px 9px #554b3620}.label[data-object=house],.label[data-object=bank],.label[data-object=archive]{font-size:12px;padding:6px 12px}.brand{background:#f8f0e3e8}.camera{background:#f8f0e3e8}
+
+/* Estate labels remain small so the architectural composition is the focus. */.label[data-object=house],.label[data-object=bank],.label[data-object=archive]{background:#fff3e6e8;border:1px solid #d8c1ad;color:#775d6c;box-shadow:0 3px 12px #68524026}.label[data-object=sign]{opacity:.85}
