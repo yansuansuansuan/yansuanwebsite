@@ -2,22 +2,22 @@ import * as T from './vendor/three.module.min.js';
 import { openCollection, closeCollection, collectionOpen } from './collections.js?v=1';
 const $=id=>document.getElementById(id), canvas=$('world'), game=$('game');
 const scene=new T.Scene();let renderer;try{renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false})}catch(error){$('loading').innerHTML='<h2>这个设备暂时无法开启 3D 小岛</h2><p>请尝试开启浏览器硬件加速，或使用原来的水彩手帐屋。</p><a class="pill" href="../">返回水彩手帐屋 ↗</a>';throw error}
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.4));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.4));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
 const camera=new T.OrthographicCamera(-18,18,18,-18,.1,150);
 const hemi=new T.HemisphereLight(0xfff3de,0x92aeb2,2.1);scene.add(hemi);
-const sun=new T.DirectionalLight(0xfff2d7,2.5);sun.position.set(-14,28,11);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-32,right:32,top:32,bottom:-32,near:.5,far:85});sun.shadow.bias=-.0005;sun.shadow.normalBias=.035;scene.add(sun);
-const island=new T.Group(),inside=new T.Group(),bankRoom=new T.Group(),libraryRoom=new T.Group(),cafeRoom=new T.Group();scene.add(island,inside,bankRoom,libraryRoom,cafeRoom);inside.visible=bankRoom.visible=libraryRoom.visible=cafeRoom.visible=false;
+const sun=new T.DirectionalLight(0xfff2d7,2.5);sun.position.set(-14,28,11);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-32,right:32,top:32,bottom:-32,near:.5,far:85});sun.shadow.bias=-.0005;sun.shadow.normalBias=.025;sun.shadow.radius=3;scene.add(sun);
+const island=new T.Group(),inside=new T.Group(),bankRoom=new T.Group(),libraryRoom=new T.Group();scene.add(island,inside,bankRoom,libraryRoom);inside.visible=bankRoom.visible=libraryRoom.visible=false;
 const C={grass:0x9abe85,grass2:0x89b681,path:0xf1d8af,cream:0xffefd9,roof:0xc98e97,wood:0xb58e70,deep:0x557c62,white:0xfff5e8,pink:0xe7b2c2,leaf:0x75a778,leaf2:0xa1c38c,blue:0x9ac7ce,stone:0xe7ceb0};
-const mats=new Map();function mat(color){if(!mats.has(color))mats.set(color,new T.MeshStandardMaterial({color,roughness:.86}));return mats.get(color)}
+const mats=new Map();function mat(color){if(!mats.has(color))mats.set(color,new T.MeshStandardMaterial({color,roughness:.77}));return mats.get(color)}
 function mesh(g,geo,col,x=0,y=0,z=0,shadow=true){let m=new T.Mesh(geo,mat(col));m.position.set(x,y,z);m.castShadow=shadow;m.receiveShadow=true;g.add(m);return m}
 function box(g,w,h,d,col,x,y,z){return mesh(g,new T.BoxGeometry(w,h,d),col,x,y,z)}
-const spheres=new Map();function ball(g,r,col,x,y,z,sx=1,sy=1,sz=1){if(!spheres.has(r))spheres.set(r,new T.SphereGeometry(r,16,12));let m=mesh(g,spheres.get(r),col,x,y,z);m.scale.set(sx,sy,sz);return m}
+const spheres=new Map();function ball(g,r,col,x,y,z,sx=1,sy=1,sz=1){if(!spheres.has(r))spheres.set(r,new T.SphereGeometry(r,24,16));let m=mesh(g,spheres.get(r),col,x,y,z);m.scale.set(sx,sy,sz);return m}
 function cylinder(g,r1,r2,h,col,x,y,z,n=16){return mesh(g,new T.CylinderGeometry(r1,r2,h,n),col,x,y,z)}
 function group(g,x=0,y=0,z=0){let m=new T.Group();m.position.set(x,y,z);g.add(m);return m}
 function roundedShape(w,d,r){const s=new T.Shape(),x=-w/2,z=-d/2;s.moveTo(x+r,z);s.lineTo(x+w-r,z);s.quadraticCurveTo(x+w,z,x+w,z+r);s.lineTo(x+w,z+d-r);s.quadraticCurveTo(x+w,z+d,x+w-r,z+d);s.lineTo(x+r,z+d);s.quadraticCurveTo(x,z+d,x,z+d-r);s.lineTo(x,z+r);s.quadraticCurveTo(x,z,x+r,z);return s}
-function slab(g,w,d,r,h,col,x,y,z){const geo=new T.ExtrudeGeometry(roundedShape(w,d,r),{depth:h,bevelEnabled:true,bevelThickness:.06,bevelSize:.06,bevelSegments:1,curveSegments:7});geo.rotateX(-Math.PI/2);return mesh(g,geo,col,x,y-h,z)}
+function slab(g,w,d,r,h,col,x,y,z){const geo=new T.ExtrudeGeometry(roundedShape(w,d,r),{depth:h,bevelEnabled:true,bevelThickness:.065,bevelSize:.065,bevelSegments:3,curveSegments:10});geo.rotateX(-Math.PI/2);return mesh(g,geo,col,x,y-h,z)}
 let seed=472;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
-const worldObjects=[],roomObjects=[],bankObjects=[],libraryObjects=[],cafeObjects=[],worldBlocks=[],roomBlocks=[],bankBlocks=[],libraryBlocks=[],cafeBlocks=[];
+const worldObjects=[],roomObjects=[],bankObjects=[],libraryObjects=[],worldBlocks=[],roomBlocks=[],bankBlocks=[],libraryBlocks=[];
 function block(a,x,z,w,d){const b={x,z,w,d};a.push(b);return b}
 function mark(g,list,id,title,icon,desc,action,anchor,range=2.8){const item={id,title,icon,desc,action,g,anchor:new T.Vector3(...anchor),range};g.userData.item=item;list.push(item);return item}
 const sea=mesh(island,new T.PlaneGeometry(180,180),0x87c6ce,0,-1.72,0,false);sea.rotation.x=-Math.PI/2;
@@ -34,12 +34,10 @@ function paving(x,z,w,d,base=0xe4cbb0,step=.73){
  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){o.position.set(x+(i-(nx-1)/2)*step,.147,z+(j-(nz-1)/2)*step);o.rotation.y=(rnd()-.5)*.018;o.updateMatrix();m.setMatrixAt(n,o.matrix);col.setHex(colors[Math.floor(rnd()*colors.length)]);m.setColorAt(n++,col)}
  m.receiveShadow=true;island.add(m)
 }
-paving(0,-8.45,33.7,3.35);paving(0,1.35,9.2,9.4);paving(0,-4.1,3.30,6.2);
-paving(-9.1,1.2,9.1,2.18);paving(10.2,1.2,11.6,2.18);
-paving(-13.8,-3.0,2.20,9.2);paving(14.7,-3.0,2.20,9.2);
-paving(0,10.9,3.05,10.0);paving(0,13.7,27.5,2.22);
-for(let x=-16.0;x<=16.0;x+=1.0){for(let z of [-10.20,-6.72])box(island,.91,.15,.20,0xe8ceb3,x,.12,z)}
-for(let x=-13;x<=13;x+=1.0)for(let z of [12.5,14.9])box(island,.93,.13,.18,0xe4c5a2,x,.10,z);
+paving(-.65,-6.9,16.8,2.85,0xd9c2a9,.63);paving(0,1.35,7.8,7.4,0xe8ccb0,.63);paving(0,-2.2,2.75,5.9,0xe5cdb2,.63);
+paving(-6.7,1.35,6.7,2.0,0xe8ccb0,.63);paving(6.1,1.35,5.5,1.95,0xe8ccb0,.63);
+paving(-10.1,.05,2.0,2.8,0xe8ccb0,.63);
+for(let i=0;i<21;i++){let x=-8.15+i*.78;for(let z of [-8.35,-5.44])slab(island,.72,.20,.08,.095,0xe5c5a4,x,.13,z)}
 for(let i=0;i<48;i++){let x=(rnd()-.5)*36,z=(rnd()-.5)*29;if(Math.abs(x)<5||Math.abs(z-1)<2||z<-6.4||z>12.1)continue;slab(island,.32+rnd()*.36,.22,.10,.02,0x9bc484,x,.07,z)}
 
 function treeArt(g,kind=0){
@@ -89,11 +87,13 @@ function flowerBox(g,x,y,z,w){slab(g,w+.13,.42,.08,.25,0xc29b75,x,y,z);for(let i
 function lantern(g,x,y,z){cylinder(g,.09,.20,.15,0xb48e63,x,y+.20,z,8);let glow=box(g,.24,.32,.24,0xffde9b,x,y-.02,z);glow.material=mat(0xffde9b).clone();glow.material.emissive.setHex(0xffc268);glow.material.emissiveIntensity=.40;windowGlows.push(glow);for(let dx of [-.13,.13])for(let dz of [-.13,.13])box(g,.028,.34,.028,0xa5825b,x+dx,y-.02,z+dz);cylinder(g,.19,.12,.09,0xa5825b,x,y-.22,z,8)}
 const windowGlows=[];
 function scallops(g,w,d,h,col){
- const roofMat=mat(col).clone(), tileMat=mat(col).clone();tileMat.color.multiplyScalar(.92);
- const tile=new T.BoxGeometry(1,1,1),count=2*6*Math.ceil(d/.49),inst=new T.InstancedMesh(tile,tileMat,count);let i=0,o=new T.Object3D();
- for(let side of [-1,1])for(let row=0;row<6;row++){let u=(row+.48)/6,xx=side*u*w/2,yy=roofProfile(u,h),slope=(roofProfile(Math.min(1,u+.025),h)-roofProfile(Math.max(0,u-.025),h))/(.05*w/2);
-  for(let z=-d/2+.20;z<d/2;z+=.49){o.position.set(xx,yy+.045,z);o.rotation.set(0,0,Math.atan(slope*side));o.scale.set(w/12+.025,.12,.46);o.updateMatrix();inst.setMatrixAt(i++,o.matrix)}
- }inst.count=i;inst.castShadow=true;inst.receiveShadow=true;g.add(inst);return tileMat
+ const tileMat=mat(col).clone();tileMat.color.multiplyScalar(.94);
+ const columns=Math.ceil(d/.49),rows=8,shape=new T.Shape();shape.moveTo(-.5,-.22);shape.lineTo(.5,-.22);shape.lineTo(.5,.10);shape.quadraticCurveTo(.5,.31,0,.31);shape.quadraticCurveTo(-.5,.31,-.5,.10);shape.closePath();
+ const geo=new T.ExtrudeGeometry(shape,{depth:.105,bevelEnabled:true,bevelSize:.035,bevelThickness:.035,bevelSegments:2,curveSegments:6});geo.rotateX(-Math.PI/2);
+ const inst=new T.InstancedMesh(geo,tileMat,2*rows*(columns+1)),o=new T.Object3D(),c=new T.Color();let n=0;
+ for(let side of [-1,1])for(let row=0;row<rows;row++){let u=(row+.50)/rows,xx=side*u*w/2,yy=roofProfile(u,h),slope=(roofProfile(Math.min(1,u+.018),h)-roofProfile(Math.max(0,u-.018),h))/(.036*w/2);
+ for(let j=0;j<=columns;j++){let z=-d/2+j*d/columns+(row%2?.12:0);if(z>d/2+.08)continue;o.position.set(xx,yy+.027,z);o.rotation.set(0,0,Math.atan(slope*side));o.scale.set(w/(2*rows)*1.10,1,.91);o.updateMatrix();inst.setMatrixAt(n,o.matrix);c.setScalar(.94+.08*((row*7+j*11)%5)/4);inst.setColorAt(n++,c)}}
+ inst.count=n;inst.castShadow=true;inst.receiveShadow=true;g.add(inst);return tileMat
 }
 function cottage(x,z,w,d,col,rc,story=false){
  const g=group(island,x,0,z),front=d/2,rw=w+.77,rd=d+.72,h=1.83;
@@ -113,21 +113,25 @@ function cottage(x,z,w,d,col,rc,story=false){
  for(let i=0;i<8;i++)slab(g,w/8-.045,.15,.04,.20,0xdcc2a7,-w*.438+i*w*.125,.49,front+.04);
  slab(g,2.40,1.10,.23,.17,0xe4c9aa,0,.19,front+.62);slab(g,2.03,.86,.17,.12,0xf0d8b9,0,.31,front+.40);
  if(story){
-  archedWindow(g,0,3.09,front+.05,.69,.76);
+  const dorm=group(g,-.70,0,front-.40);slab(dorm,1.35,1.16,.14,1.05,0xf8e3cf,0,3.96,0);const dr=roof(dorm,1.65,1.42,3.99,.56,rc);dr.userData.surface.material=rg.userData.surface.material;scallops(dr,1.65,1.42,.56,rc);archedWindow(dorm,0,3.19,.62,.71,.78);flowerBox(dorm,0,3.16,.81,.9);
+  // Heart-shaped door ornament and timber framing.
+  const heart=new T.Shape();heart.moveTo(0,-.15);heart.bezierCurveTo(-.42,.11,-.18,.34,0,.15);heart.bezierCurveTo(.18,.34,.42,.11,0,-.15);let wreath=mesh(g,new T.ExtrudeGeometry(heart,{depth:.055,bevelEnabled:true,bevelThickness:.025,bevelSize:.025,bevelSegments:2}),0xb6c79b,0,1.14,front+.41);
+  for(let i=0;i<5;i++)hydrangea(g,-.34+i*.17,.30,front+.93,.37,i%2===0);
+  const mailbox=group(g,-w*.47,0,front+1.16);cylinder(mailbox,.065,.085,.91,0xba9370,0,.46,0,10);slab(mailbox,.67,.42,.13,.43,0xb88faa,0,1.27,0);archPanel(mailbox,.46,.35,.035,0xffe9d4,0,.84,.24);box(mailbox,.27,.035,.035,0x806670,0,1.09,.29);
   const canopy=roof(g,2.53,1.14,2.56,.47,rc);canopy.position.z=front+.52;canopy.userData.surface.material=rg.userData.surface.material;
   for(let side of [-1,1]){let xx=side*1.07;cylinder(g,.07,.12,2.27,0xc8a281,xx,1.42,front+.86,10);slab(g,.29,.30,.07,.12,0xe4c3a0,xx,.38,front+.86);box(g,.21,.13,.23,0xe4c3a0,xx,2.49,front+.86);for(let i=0;i<3;i++){let a=i*.8;hydrangea(g,xx+side*.12,.48+i*.41,front+.90+Math.sin(a)*.1,.43,true)}}
   lantern(g,.82,2.19,front+.69)
  }else{
-  const awn=group(g,0,2.38,front+.39);for(let i=0;i<7;i++){let q=box(awn,.46,.12,.91,i%2?0xebafab:0xffead4,(i-3)*.46,0,0);q.rotation.x=.22;ball(awn,.22,i%2?0xebafab:0xffead4,(i-3)*.46,-.085,.44,1,.42,.32)}
+  const portico=group(g,0,2.56,front+.38);slab(portico,2.14,.92,.22,.15,0xc1ac83,0,0,0);let rooflet=roof(portico,2.28,1.02,.03,.42,0x7ca9a0);
+  for(let side of [-1,1]){let xx=side*1.01;cylinder(g,.075,.11,2.0,0xe0c4a2,xx,1.42,front+.64,12);slab(g,.24,.25,.08,.12,0xc5ac8f,xx,.42,front+.64)}
+  archedWindow(g,0,3.15,front+.08,.86,.78);
   lantern(g,-.98,2.08,front+.29)
  }
  for(let side of [-1,1]){let xx=side*w*.44;cylinder(g,.26,.18,.36,0xc79c82,xx,.23,front+.45,12);hydrangea(g,xx,.37,front+.45,1.02,story)}
  g.userData.block=block(worldBlocks,x,z,w+.22,d+.22);return g
 }
-const house=cottage(-13.8,-4.1,5.2,4.4,0xffedd5,0xb6a0cf,true);
+const house=cottage(-10.1,-3.0,5.2,4.4,0xffe5cd,0xb398ce,true);
 mark(house,worldObjects,'house','手帐小屋','🏡','自己的小小世界。','进屋',[0,5.05,0],4.8);
-const cafe=cottage(9.7,-12.5,4.5,3.8,0xf7dfcc,0x87b3a5,false);
-mark(cafe,worldObjects,'cafe','云朵咖啡馆','☕','一杯暖饮。','喝奶茶',[0,4.85,0],4);
 function signBoard(g,x,z,w,h,col){let p=group(g,x,0,z);for(let xx of [-w*.36,w*.36])cylinder(p,.085,.105,1.7,0xb99472,xx,.88,0,8);slab(p,w,.24,.11,h,0xc6a17c,0,1.80,0);slab(p,w-.22,.12,.055,h-.20,col,0,1.70,.145);return p}
 const sign=signBoard(island,-2.65,-.8,1.64,.80,0xffe6b9);for(let i=0;i<3;i++)box(sign,.98-i*.16,.052,.034,0xb99a70,0,1.47-i*.15,.245);
 for(let side of [-1,1])hydrangea(sign,side*.62,.05,.09,.58,side===1);
@@ -135,8 +139,8 @@ mark(sign,worldObjects,'sign','小岛路牌','✦','欢迎来到小岛。','查�
 const fountain=group(island,0,0,1.1);cylinder(fountain,1.23,1.37,.24,0xe3c3a1,0,.15,0,32);cylinder(fountain,1.08,1.08,.09,0x98c9d0,0,.29,0,32);cylinder(fountain,.45,.65,.55,C.cream,0,.52,0);cylinder(fountain,.7,.45,.15,0xe9cda6,0,.86,0,24);cylinder(fountain,.12,.18,.38,0xc4a57e,0,1.12,0);const starShape=new T.Shape();for(let i=0;i<10;i++){let a=Math.PI/2+i*Math.PI/5,r=i%2?.18:.38;let xx=Math.cos(a)*r,yy=Math.sin(a)*r;if(i===0)starShape.moveTo(xx,yy);else starShape.lineTo(xx,yy)}starShape.closePath();const fountainStar=mesh(fountain,new T.ExtrudeGeometry(starShape,{depth:.13,bevelEnabled:true,bevelThickness:.04,bevelSize:.04,bevelSegments:2}),0xf6d18b,0,1.60,-.05);for(let k=0;k<12;k++){let a=k*Math.PI/6;ball(fountain,.12,0xe4c9a6,Math.cos(a)*1.22,.24,Math.sin(a)*1.22,1,.5,1)}
 const drops=[];for(let i=0;i<15;i++){let d=ball(fountain,.047,0xd9f1ef,0,1.3,0);drops.push(d)}block(worldBlocks,0,1.1,2.4,2.4);mark(fountain,worldObjects,'fountain','星星喷泉','✧','许一个小愿望，让水面带走今天的烦恼。','许个愿',[0,1.75,0]);
 // The former planting area becomes a real archive destination.
-const archiveHouse=cottage(-9.7,-12.5,4.25,2.8,0xe4ead9,0x84a9ad,false);
-const archiveSign=group(archiveHouse,0,2.37,1.72);
+const archiveHouse=cottage(-5.3,-10.7,5.15,3.7,0xe6ead4,0x7ca9a0,false);
+const archiveSign=group(archiveHouse,0,2.37,2.15);
 box(archiveSign,1.52,.36,.10,0x667f73,0,0,.05);
 for(let i=0;i<3;i++){let spine=box(archiveSign,.16,.25,.075,[0xe6c9a5,0xe3b7c1,0xc8d5a9][i],(i-1)*.22,0,.12);spine.rotation.z=i===0?.12:0}
 mark(archiveHouse,worldObjects,'archive','生活档案馆','📚','真实生活的收藏，不是打卡任务。','进入档案馆',[0,4.9,0],4);
@@ -151,47 +155,28 @@ function bankModel(x,z){
  const g=group(island,x,0,z),w=5.6,d=3.7,front=d/2;g.userData.dim=[w,d];
  slab(g,w+.6,d+.6,.25,.30,0xd4bda1,0,.27,0);slab(g,w,d,.17,3.35,0xf1e1c7,0,3.6,0);
  for(let y of [.56,2.10,3.55])slab(g,w+.16,d+.15,.10,.14,0xd2b995,0,y,0);
- const roofBase=group(g,0,3.72,0);let sh=new T.Shape();sh.moveTo(-w/2-.19,0);sh.lineTo(-w*.32,1.05);sh.lineTo(w*.32,1.05);sh.lineTo(w/2+.19,0);sh.closePath();
- mesh(roofBase,new T.ExtrudeGeometry(sh,{depth:d+.48,bevelEnabled:true,bevelSize:.065,bevelThickness:.045,bevelSegments:1}),0x7698a8,0,0,-(d+.48)/2);
- slab(g,w*.65,d+.40,.13,.15,0x92aab2,0,4.87,0);
- for(let i=0;i<7;i++){let xx=-w*.38+i*w*.126;box(roofBase,.045,.08,d+.48,0x9eb5bc,xx,.98,0)}
+ const roofBase=roof(g,w+.65,d+.67,3.72,1.42,0x8296bd);scallops(roofBase,w+.65,d+.67,1.42,0x8296bd);
+ const tower=group(g,0,0,-.30);slab(tower,1.30,1.30,.15,.86,0xeee0c7,0,5.42,0);let capRoof=roof(tower,1.62,1.62,5.45,.55,0x8296bd);scallops(capRoof,1.62,1.62,.55,0x8296bd);
+ archedWindow(tower,0,4.75,.69,.55,.55);ball(tower,.095,0xd8b46f,0,6.08,0);
+ for(let side of [-1,1])for(let y of [.86,1.24,1.62,2.42,2.8,3.18])slab(g,.42,.22,.07,.15,0xdac4a6,side*2.62,y,front+.045);
  for(let side of [-1,1]){let xx=side*1.9;archedWindow(g,xx,.75,front+.04,.82,1.05);archedWindow(g,xx,2.48,front+.04,.77,.89);let wall=group(g,side*(w/2+.06),0,0);wall.rotation.y=side*Math.PI/2;archedWindow(wall,-.8,.80,.01,.74,1.06);archedWindow(wall,.83,.8,.01,.74,1.06)}
  archPanel(g,1.56,2.06,.13,0xbba281,0,.40,front+.04);archPanel(g,1.27,1.86,.11,0x789d95,0,.48,front+.18);archPanel(g,.86,.74,.05,0xb2d0cf,0,1.46,front+.32);box(g,.045,1.67,.05,0xd9c6a4,0,1.32,front+.385);for(let xx of [-.15,.15])ball(g,.047,0xf4d383,xx,1.18,front+.40);
  slab(g,3.3,1.22,.18,.20,0xdac2a4,0,.20,front+.65);slab(g,2.85,.92,.12,.15,0xf4dec0,0,.37,front+.47);
- for(let side of [-1,1]){let xx=side*1.34;cylinder(g,.105,.145,2.17,0xeee0c7,xx,1.51,front+.64,12);slab(g,.38,.38,.06,.15,0xcfb392,xx,.48,front+.64);slab(g,.42,.42,.07,.17,0xe6d0b1,xx,2.58,front+.64)}
+ for(let side of [-1,1]){let xx=side*1.34;cylinder(g,.145,.19,2.17,0xffedcf,xx,1.51,front+.64,16);for(let k=0;k<6;k++){let a=k*Math.PI/3;cylinder(g,.017,.017,1.82,0xd6bfa3,xx+Math.cos(a)*.15,1.51,front+.64+Math.sin(a)*.15,6)}slab(g,.38,.38,.06,.15,0xcfb392,xx,.48,front+.64);slab(g,.42,.42,.07,.17,0xe6d0b1,xx,2.58,front+.64)}
  slab(g,3.27,1.28,.10,.18,0xd5bb96,0,2.75,front+.56);let crest=group(g,0,3.00,front+.55);
  let disc=cylinder(crest,.39,.39,.10,0xd5b681,0,0,0,24);disc.rotation.x=Math.PI/2;let face=cylinder(crest,.32,.32,.05,0xffe9bc,0,0,.08,24);face.rotation.x=Math.PI/2;for(let i=0;i<8;i++){let a=i*Math.PI/4;ball(crest,.023,0xb28f66,Math.cos(a)*.25,Math.sin(a)*.25,.12)}box(crest,.035,.23,.028,0xa08060,0,.085,.14);box(crest,.18,.035,.03,0xa08060,.078,0,.14);
  facadeText(g,'小镇银行',0,2.36,front+.76,2.15,.50,'#fff2ce','#6f8b8c');
  lantern(g,-2.47,2.20,front+.29);lantern(g,2.47,2.20,front+.29);for(let side of [-1,1]){cylinder(g,.24,.18,.37,0xc9aa90,side*2.36,.24,front+.54,12);hydrangea(g,side*2.36,.39,front+.54,.85,false)}
  g.userData.block=block(worldBlocks,x,z,w+.35,d+.65);return g
 }
-const bank=bankModel(0,-12.5);mark(bank,worldObjects,'bank','小镇银行','▤','查看真实消费、收入与储蓄档案。','查看账本',[0,5.1,0],4.5);
-facadeText(cafe,'云朵咖啡',0,2.98,cafe.userData.dim[1]/2+.13,2.28,.51,'#fff1dd','#9b7775');
-facadeText(archiveHouse,'生活档案馆',0,3.10,archiveHouse.userData.dim[1]/2+.12,2.44,.49,'#fff5d8','#728c83');
+const bank=bankModel(4.0,-10.7);mark(bank,worldObjects,'bank','小镇银行','▤','查看真实消费、收入与储蓄档案。','查看账本',[0,6.25,0],4.5);
+facadeText(archiveHouse,'生活档案馆',0,2.68,archiveHouse.userData.dim[1]/2+.64,2.44,.49,'#fff5d8','#728c83');
 // Public park and market terraces form actual places between the buildings.
 function fenceLine(x,z,length,axis='x'){const g=group(island,x,0,z);if(axis==='z')g.rotation.y=Math.PI/2;for(let i=0;i<=Math.round(length/.72);i++){let xx=-length/2+i*length/Math.round(length/.72);box(g,.115,.64,.12,0xf5e8d4,xx,.36,0);ball(g,.075,0xf5e8d4,xx,.69,0)}for(let y of [.26,.51])box(g,length,.09,.10,0xf5e8d4,0,y,0)}
-fenceLine(-13.8,-.7,5.8);fenceLine(-17.2,-4.3,6.2,'z');fenceLine(-10.4,-4.3,6.2,'z');
-// Leave an opening in the house's front fence at the door.
-const lastFence=island.children[island.children.length-3];if(lastFence)lastFence.visible=false;
-fenceLine(-15.65,-.7,2.0);fenceLine(-11.95,-.7,2.0);
-paving(-13.8,-.15,2.4,2.6);
-const park=group(island,10.0,6.7);slab(park,10.4,6.3,.94,.13,0xd4c6a6,0,.10,0);slab(park,10.02,5.98,.88,.065,0xb4c6a0,0,.14,0);
-const pond=group(park,0,0,.10);slab(pond,5.8,3.5,1.45,.23,0xd9c5a9,0,.21,0);slab(pond,5.48,3.18,1.35,.075,0x83b9c4,0,.25,0);
-for(let i=0;i<7;i++){let a=i*2.4;ball(pond,.29,0x8da977,Math.cos(a)*1.95,.30,Math.sin(a)*.98,1,.07,.70);if(i%2===0)ball(pond,.12,0xf5c5d0,Math.cos(a)*1.95,.35,Math.sin(a)*.98,1,.7,1)}
-block(worldBlocks,10,6.8,5.7,3.4);
-const parkBench=bench(island,10,3.95,0);block(worldBlocks,10,3.95,1.90,.72);mark(parkBench,worldObjects,'park-bench','湖畔长椅','☕','在水边休息。','坐下',[0,1.3,0]);
-for(let xx of [6.0,14.0]){let p=group(island,xx,0,9.2);hydrangea(p,0,.04,0,1.18,true);hydrangea(p,.60,.04,.04,.82,false)}
-// The café has an actual street terrace, with seating connected to its facade.
-const terrace=group(island,9.7,0,-5.0);slab(terrace,5.9,2.65,.34,.11,0xe3cbb0,0,.12,0);
-for(let xx of [-1.70,1.70]){let table=group(terrace,xx,0,0);cylinder(table,.15,.29,.60,0xb69373,0,.37,0,12);cylinder(table,.59,.59,.105,0xefd9b9,0,.71,0,18);cylinder(table,.06,.06,1.65,0xa78c72,0,1.55,0,8);let umbrella=cylinder(table,.10,1.13,.43,0xd8a8ad,0,2.34,0,12);for(let side of [-1,1]){let q=bench(table,side*.92,.15,side*Math.PI/2);q.scale.setScalar(.64)}}
-const terraceSeat=bench(island,9.7,-3.15,Math.PI);block(worldBlocks,9.7,-3.15,1.9,.72);mark(terraceSeat,worldObjects,'cafe-seat','咖啡馆露台','☕','坐在街边休息。','坐下',[0,1.3,0]);
-
-const notice=signBoard(island,3.9,-3.7,2.20,1.03,0xe8d3b7);const awning=roof(notice,2.53,.84,1.86,.47,0xc994a0);for(let i=0;i<4;i++){let q=box(notice,.34,.42,.033,[0xf7eccd,0xe0e9ce,0xf4d0d5,0xe8d9ef][i],-.72+i*.47,1.23+(i%2)*.07,.24);q.rotation.z=(i-1.5)*.10;ball(notice,.035,0xc9937b,-.72+i*.47,1.44+(i%2)*.07,.274)}
-mark(notice,worldObjects,'notice','岛上公告板','📮','小岛消息。','查看',[0,2.55,0]);
-const pier=group(island,-.1,0,15.1);slab(pier,2.54,3.02,.15,.18,0xbb9879,0,.08,1.35);for(let i=0;i<10;i++)slab(pier,2.45,.26,.07,.11,i%2?0xd6b08b:0xe2c09d,0,.15,i*.29);
-for(let side of [-1,1]){for(let z of [0,1.36,2.72]){cylinder(pier,.10,.12,.80,0xb18c6d,side*1.16,.31,z,10);ball(pier,.13,0xe5c4a2,side*1.16,.73,z,1,.55,1)}for(let z of [.68,2.04]){const pts=[new T.Vector3(side*1.16,.59,z-.68),new T.Vector3(side*1.16,.34,z),new T.Vector3(side*1.16,.59,z+.68)];mesh(pier,new T.TubeGeometry(new T.CatmullRomCurve3(pts),10,.034,5,false),0xe6d0aa)}}
-mark(pier,worldObjects,'pier','湖边码头','🌊','看看水面。','看风景',[0,1.15,1],3);
-
+// Residential fencing is positioned on the editable house itself, so it moves with the home.
+// A compact lawn and a single garden bench replace the former entertainment district.
+const parkBench=bench(island,7.5,3.95,0);block(worldBlocks,7.5,3.95,1.90,.72);mark(parkBench,worldObjects,'park-bench','庭院长椅','☕','','坐下',[0,1.3,0]);
+for(let i=0;i<7;i++){let x=5.7+i*.62;hydrangea(island,x,.03,5.15,.8+(i%2)*.18,i%3!==0)}
 const floorStart=inside.children.length;const indoorFloor=slab(inside,13.6,10.4,.5,.45,0xd7b48d,0,.02,0);for(let z=-4.6;z<4.9;z+=.6)for(let x=-6.1;x<6.5;x+=3.1)box(inside,3.04,.025,.56,Math.floor((z+5)*10)%2?0xe4c3a0:0xeacdab,x,.04,z);
 const floorPieces=inside.children.slice(floorStart);const roomWalls=[box(inside,13.6,4.1,.32,0xffe4cf,0,2.1,-5.08),box(inside,.32,4.1,10.3,0xf3d7c1,-6.65,2.1,0)];box(inside,13.6,.13,.34,0xc79e80,0,4.14,-5.08);box(inside,.34,.13,10.3,0xc79e80,-6.65,4.14,0);
 const glass=box(inside,4.4,2.5,.13,0xb9dbe0,.7,2.55,-4.87);for(let x of [-1.5,.7,2.9])box(inside,.10,2.65,.2,C.cream,x,2.55,-4.78);for(let y of [1.3,2.55,3.8])box(inside,4.6,.1,.2,C.cream,.7,y,-4.77);for(let x of [-1.78,3.18]){for(let i=0;i<4;i++)box(inside,.17,3.22,.29, i%2?0xf0d5bc:0xffe7cd,x+i*.12-.18,2.32,-4.65)}
@@ -251,12 +236,12 @@ function shopShell(g,kind){
  const rug=slab(g,6.0,4.2,1.6,.075,bankStyle?0xb9adce:coffeeStyle?0xcc9e99:0xa7b99c,0,.15,1.95);
  slab(g,5.72,3.95,1.48,.035,bankStyle?0xd7c8e0:coffeeStyle?0xf0d4c5:0xd0ddbc,0,.18,1.95);
  for(let k=0;k<16;k++){let a=k*Math.PI/8;ball(g,.09,0xf7e8c2,Math.cos(a)*2.35,.205,1.95+Math.sin(a)*1.62,1.45,.12,.7)}
- const markRug=group(g,0,.205,1.95);
+ const markRug=group(g,0,.264,1.95);
  const motif=document.createElement('canvas');motif.width=512;motif.height=360;const mc=motif.getContext('2d');mc.clearRect(0,0,512,360);
  mc.strokeStyle='#fff5df';mc.fillStyle='#fff5df';mc.lineWidth=4;mc.beginPath();mc.ellipse(256,180,223,145,0,0,Math.PI*2);mc.stroke();mc.lineWidth=2;mc.beginPath();mc.ellipse(256,180,211,133,0,0,Math.PI*2);mc.stroke();
  for(let i=0;i<20;i++){let a=i*Math.PI/10;mc.save();mc.translate(256+184*Math.cos(a),180+110*Math.sin(a));mc.rotate(a);mc.beginPath();mc.ellipse(0,0,5,12,0,0,Math.PI*2);mc.fill();mc.restore()}
  mc.font='bold 77px serif';mc.textAlign='center';mc.textBaseline='middle';mc.fillText(bankStyle?'♡':coffeeStyle?'☕':'✿',256,180);
- const mt=new T.CanvasTexture(motif);mt.colorSpace=T.SRGBColorSpace;let mm=new T.Mesh(new T.PlaneGeometry(5.58,3.80),new T.MeshBasicMaterial({map:mt,transparent:true,depthWrite:false}));mm.rotation.x=-Math.PI/2;mm.position.y=.010;markRug.add(mm);
+ const mt=new T.CanvasTexture(motif);mt.colorSpace=T.SRGBColorSpace;let mm=new T.Mesh(new T.PlaneGeometry(5.58,3.80),new T.MeshBasicMaterial({map:mt,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3}));mm.rotation.x=-Math.PI/2;mm.position.y=.010;markRug.add(mm);
  for(let xx of [-3.2,3.1]){let lamp=group(g,xx,0,-3.0);cylinder(lamp,.035,.035,.49,0xa98057,0,4.0,0,8);cylinder(lamp,.17,.53,.34,0xc8a66d,0,3.65,0,16);let glow=ball(lamp,.23,0xffe4a2,0,3.50,0,1,.5,1);glow.material=mat(0xffe4a2).clone();glow.material.emissive.setHex(0xffc369);glow.material.emissiveIntensity=.55}
  const warm=new T.PointLight(0xffd6a1,10,15,1.8);warm.position.set(0,3.7,1);g.add(warm);
  const out=group(g,0,0,4.53);slab(out,2.1,.94,.22,.075,0xb4c19e,0,.16,0);for(let i=0;i<4;i++)box(out,1.65,.015,.038,0xf2e9cc,0,.20,-.27+i*.17);return out
@@ -265,25 +250,35 @@ function bookProp(g,x,y,z,cover=0xb78283){let b=group(g,x,y,z);slab(b,1.38,.94,.
  for(let sign of [-1,1]){let page=slab(b,.64,.83,.065,.073,0xfff0d5,sign*.33,.19,0);page.rotation.z=sign*.095;for(let j=0;j<6;j++){let line=box(b,.42-(j%3)*.035,.012,.024,0xc7aa83,sign*.33,.215,-.30+j*.115);line.rotation.z=sign*.095}}
  box(b,.065,.018,.55,0xc7837c,.06,.21,.24);return b
 }
-function archiveShelf(g,x,z,w=2.6){let p=group(g,x,0,z);slab(p,w+.15,.91,.13,.19,0xba936f,0,3.23,0);box(p,w-.24,2.97,.13,0xe2c3a0,0,1.60,-.34);
+function archiveShelf(g,x,z,w=2.6){let p=group(g,x,0,z);slab(p,w+.23,1.02,.20,.20,0xba936f,0,3.31,0);slab(p,w+.30,1.06,.21,.11,0xe0bf9a,0,3.40,0);box(p,w-.24,2.97,.13,0xc3a282,0,1.60,-.34);for(let side of [-1,1]){cylinder(p,.055,.075,2.95,0xe2c19e,side*(w/2-.03),1.60,.41,12);ball(p,.10,0xd6b48d,side*(w/2-.03),3.15,.41)}
  for(let side of [-1,1])box(p,.15,3.1,.82,0xbf9876,side*(w/2-.07),1.62,0);
  for(let yy of [.25,1.06,1.83,2.60,3.08])slab(p,w,.81,.06,.11,0xd1ae89,0,yy,0);
- for(let row=0;row<3;row++){let y=[1.06,1.83,2.60][row];for(let i=0;i<Math.floor((w-.3)/.25);i++){let ht=.36+(i%3)*.10,xx=-w/2+.24+i*.25,col=[0xc18c8f,0x92a991,0xd6b278,0xa5a1c0,0x83b0b4][(row*2+i)%5];box(p,.185,ht,.49,col,xx,y+ht/2,.03);box(p,.145,.035,.02,0xf1ddac,xx,y+.12,.287)}}
- for(let side of [-1,1]){slab(p,w*.43,.70,.07,.54,0xc7a17d,side*w*.245,.78,.02);ball(p,.054,0xb28a57,side*w*.245,.52,.425)}
+ for(let row=0;row<3;row++){let y=[1.06,1.83,2.60][row];for(let i=0;i<Math.floor((w-.3)/.25);i++){let ht=.36+(i%3)*.10,xx=-w/2+.24+i*.25,col=[0xc18c8f,0x92a991,0xd6b278,0xa5a1c0,0x83b0b4][(row*2+i)%5];box(p,.185,ht,.49,col,xx,y+ht/2,.03);box(p,.145,.035,.02,0xf1ddac,xx,y+.12,.287);box(p,.11,.028,.022,0xf1ddac,xx,y+ht-.08,.287)}}
+ for(let side of [-1,1]){slab(p,w*.43,.70,.11,.54,0xd6b48e,side*w*.245,.78,.02);slab(p,w*.35,.09,.035,.37,0xe4c7a3,side*w*.245,.70,.42);ball(p,.066,0xb28a57,side*w*.245,.52,.50)}
  let vine=group(p,w*.32,3.18,.17);cylinder(vine,.20,.15,.29,0xd8ac91,0,.15,0,10);for(let i=0;i<9;i++){let a=i*2.4;ball(vine,.14,i%2?0x8aa77a:0xa5bd8b,Math.cos(a)*.23,.36-i*.065,Math.sin(a)*.15,.9,.50,1.2)}
  return p
 }
 function roomPlant(g,x,z){let p=group(g,x,0,z);cylinder(p,.30,.21,.42,0xc6a7ca,0,.22,0,12);cylinder(p,.285,.285,.045,0x8e795f,0,.43,0,12);for(let i=0;i<8;i++){let a=i*2.4;const stem=ball(p,.23,i%2?0x80a67a:0x9ebd83,Math.cos(a)*.22,.62+(i%3)*.20,Math.sin(a)*.19,.64,1.55,.40);stem.rotation.z=Math.sin(a)*.60;stem.rotation.x=Math.cos(a)*.54}return p}
-function comfyChair(g,x,z,rotation,col=0xd8a9ab){let p=group(g,x,0,z);p.rotation.y=rotation;for(let xx of [-.48,.48])for(let zz of [-.43,.43])cylinder(p,.07,.06,.21,0xb38d6b,xx,.12,zz,8);
- slab(p,1.47,1.43,.35,.43,col,0,.57,0);slab(p,1.28,1.10,.24,.20,0xf0c8c2,0,.77,.09);slab(p,1.44,.47,.21,1.12,col,0,1.55,-.44);
- for(let sign of [-1,1])slab(p,.30,1.26,.14,.53,col,sign*.64,1.02,.03);
- let pillow=ball(p,.31,0xf5d79b,0,1.12,-.23,1.05,1.04,.37);pillow.rotation.z=.12;return p
+function comfyChair(g,x,z,rotation,col=0xd8a9ab){
+ const p=group(g,x,0,z);p.rotation.y=rotation;
+ for(let xx of [-.49,.49])for(let zz of [-.43,.43]){let leg=cylinder(p,.055,.095,.26,0xae8766,xx,.15,zz,12);leg.rotation.z=xx*.14}
+ slab(p,1.52,1.40,.40,.37,col,0,.58,0);
+ const seat=ball(p,.65,0xf0c9c5,0,.71,.08,1.03,.24,.84);ball(p,.70,col,0,1.24,-.41,1.04,.94,.37);
+ for(let side of [-1,1]){ball(p,.35,col,side*.59,.99,.02,.57,.82,1.89);ball(p,.19,0xecc0bb,side*.59,1.16,.06,.77,.48,2.65)}
+ for(let side of [-1,1])for(let i=0;i<2;i++)ball(p,.047,0xb4878c,side*.22,1.21+i*.27,-.132,1,.92,.40);
+ const pillow=slab(p,.65,.43,.17,.24,0xf2d6a0,.07,1.24,-.05);pillow.rotation.z=.13;
+ for(let i=0;i<3;i++)box(p,.027,.23,.032,0xe0b580,-.12+i*.19,1.12,.18);
+ return p
 }
 function clerkModel(g,x,z,variant='bank'){const p=group(g,x,0,z),a=group(p,0,0,0);
  const skirt=mesh(a,new T.LatheGeometry([new T.Vector2(.29,.45),new T.Vector2(.32,.62),new T.Vector2(.23,.94),new T.Vector2(.18,1.04)],16),variant==='cafe'?0xd5a09a:variant==='library'?0xa8a3c4:0x819a92);ball(a,.22,0xffead6,0,1.06,0,1,.45,.8);
  for(let side of [-1,1]){ball(a,.10,0xffdbc4,side*.135,.30,0,.8,1.35,.8);ball(a,.145,0x796d65,side*.135,.14,.04,.82,.54,1.13)}
  ball(a,.49,variant==='library'?0x9a7654:0x6e5043,0,1.52,-.055,1.02,1.06,1.03);ball(a,.445,0xffdec5,0,1.50,.10,.96,.94,.94);
- for(let i=0;i<5;i++){let q=ball(a,.16,0x725244,-.25+i*.12,1.70+.045*Math.cos(i),.23,.84,.72,.87);q.rotation.z=.43-i*.17}
+ const hairTone=variant==='library'?0x987657:0x6e5043;
+ for(let side of [-1,1]){let q=ball(a,.22,hairTone,side*.35,1.53,-.05,.69,1.45,1.10);q.rotation.z=side*.12}
+ for(let i=0;i<4;i++){let q=ball(a,.235,hairTone,-.27+i*.16,1.80+.025*Math.cos(i),.215,.70,.50,.86);q.rotation.z=.56-i*.24}
+ if(variant==='library'){for(let i=0;i<2;i++)ball(a,.17,hairTone,.35,1.32-i*.24,-.1,.72,1.35,.8)}else{ball(a,.21,hairTone,0,1.97,-.20,1.05,.80,1)}
+ const apron=slab(a,.41,.13,.065,.38,variant==='library'?0xe2d7ee:0xf9e5c8,0,.86,.17);for(let side of [-1,1])box(a,.045,.32,.05,0xffe6cf,side*.15,.95,.24);
  ball(a,.20,0x6e5043,0,1.84,-.14,1,.83,1);for(let side of [-1,1]){ball(a,.14,0x6e5043,side*.32,1.28,-.04,.66,1.47,.8);let bow=ball(a,.11,0xf1ce7f,side*.09,1.85,.02,1.1,.57,.6);bow.rotation.z=side*.38;let eye=ball(a,.066,0x493d38,side*.15,1.54,.505,.83,1.35,.39);eye.name='blink';ball(eye,.022,0xfff9ec,-.017,.022,.025,1,1,.7);ball(a,.054,0xe8a69c,side*.25,1.415,.472,1,.49,.24);ball(a,.075,0xffd6b9,side*.411,1.47,.04,.6,1,1)}
  ball(a,.044,0xeac47d,0,1.85,.055);ball(a,.022,0xd6a18c,0,1.455,.53,1,.63,.5);mesh(a,new T.TubeGeometry(new T.QuadraticBezierCurve3(new T.Vector3(-.042,1.388,.505),new T.Vector3(0,1.354,.527),new T.Vector3(.042,1.388,.505)),8,.009,5,false),0xa86d60);
  const hands=[];for(let side of [-1,1]){let arm=group(a,side*.25,.99,0);ball(arm,.09,0xffe8d1,0,-.12,.03,.86,1.55,.86);ball(arm,.078,0xffd8bf,0,-.27,.07);arm.rotation.z=side*.17;hands.push(arm)}
@@ -306,7 +301,7 @@ box(pig,.25,.025,.054,0x955b63,0,.729,-.05);mark(pig,bankObjects,'bank-pig','储
 const terminal=group(counter,.88,1.43,-.18);slab(terminal,.72,.52,.10,.10,0xb5a79b,0,.10,0);box(terminal,.11,.36,.11,0x988b82,0,.29,0);let monitor=box(terminal,.83,.60,.12,0x8f9c95,0,.58,0);monitor.rotation.x=-.11;
 const clerk=clerkModel(bankRoom,.10,-2.64);clerk.g.scale.setScalar(1.16);mark(clerk.g,bankObjects,'bank-clerk','栗栗 · 店员','✦','','打招呼',[0,2.12,0],5);
 const targetBoard=group(bankRoom,3.55,0,-4.84);
-box(targetBoard,3.4,1.92,.17,0xbd9572,0,2.81,0);facadeText(targetBoard,'储蓄心愿',0,3.38,.12,3.12,.51,'#f3e5bb','#6a8273');facadeText(targetBoard,'♡  慢慢积攒',0,2.75,.12,3.12,.62,'#f5ead0','#6a8273');facadeText(targetBoard,'点击查看真实记录',0,2.14,.12,3.12,.46,'#f5ead0','#6a8273');
+slab(targetBoard,3.32,.20,.12,1.95,0xb68e6e,0,3.78,0);const boardCanvas=document.createElement('canvas');boardCanvas.width=640;boardCanvas.height=380;const bc=boardCanvas.getContext('2d');bc.fillStyle='#6c897e';bc.fillRect(0,0,640,380);bc.strokeStyle='#e5d6ad';bc.lineWidth=6;bc.strokeRect(15,15,610,350);bc.fillStyle='#fff0c9';bc.textAlign='center';bc.font='bold 53px sans-serif';bc.fillText('储蓄心愿',320,98);bc.font='72px serif';bc.fillText('♡',320,200);bc.font='28px sans-serif';bc.fillText('翻开真实储蓄记录',320,295);const boardTex=new T.CanvasTexture(boardCanvas);boardTex.colorSpace=T.SRGBColorSpace;const boardMesh=new T.Mesh(new T.PlaneGeometry(3.1,1.72),new T.MeshBasicMaterial({map:boardTex}));boardMesh.position.set(0,2.80,.18);targetBoard.add(boardMesh);
 mark(targetBoard,bankObjects,'bank-goal','储蓄心愿','♡','','查看目标',[0,3.87,0]);
 facadeText(bankRoom,'栗栗的银行',.05,3.55,-4.85,2.36,.58,'#fff0c9','#ab8563');
 const chair=comfyChair(bankRoom,4.75,2.65,-.35);block(bankBlocks,4.75,2.65,1.55,1.52);mark(chair,bankObjects,'bank-chair','软软的椅子','☕','','坐下',[0,1.76,0]);
@@ -335,24 +330,7 @@ function tinyBooks(g,x,y,z){for(let i=0;i<3;i++)slab(g,.58-i*.06,.40,.03,.095,[0
 wallPrint(bankRoom,-1.9,2.97,-4.86,1.30,1.02,'#a9a0c7');wallPrint(libraryRoom,5.6,2.92,-4.86,1.3,1.0,'#ca9d8c');
 tinyBooks(coffeeTable,-.29,.75,.1);
 for(let i=0;i<3;i++){let jar=group(counter,2.68+i*.15,1.45,-.36+i*.09);cylinder(jar,.12,.14,.33,0xe4bb85,0,.17,0,12);cylinder(jar,.13,.13,.06,0xc99768,0,.36,0,12);for(let j=0;j<2;j++)box(jar,.19,.04,.03,0xf4e0ae,0,.12+j*.10,.13)}
-const cafeExit=shopShell(cafeRoom,'cafe');mark(cafeExit,cafeObjects,'cafe-exit','出门','↗','','返回街道',[0,.55,0]);
-const cafeShelf=archiveShelf(cafeRoom,-4.55,-4.25,2.7);block(cafeBlocks,-4.55,-4.25,2.9,1.0);
-const pastry=group(cafeRoom,.35,0,-2.45);slab(pastry,6.55,1.55,.65,1.13,0xcc9e91,0,1.15,0);slab(pastry,6.78,1.79,.72,.19,0xe8c3a0,0,1.36,0);for(let i=0;i<9;i++)box(pastry,.075,.73,.04,0xe4b9ac,-2.75+i*.65,.68,.78);
-facadeText(pastry,'云朵咖啡',0,.75,.88,2.05,.55,'#fff2d4','#bc8b83');
-block(cafeBlocks,.35,-2.45,6.85,1.85);
-const barista=clerkModel(cafeRoom,.4,-3.83,'cafe');barista.g.scale.setScalar(1.13);mark(barista.g,cafeObjects,'cafe-clerk','桃桃 · 咖啡师','✦','','打招呼',[0,2.18,0]);
-const pastryTray=group(pastry,-1.6,1.39,.12);slab(pastryTray,1.65,.85,.12,.08,0xc7aa8b,0,.07,0);
-for(let i=0;i<3;i++){let xx=-.50+i*.50;cylinder(pastryTray,.16,.21,.13,0xd6ab76,xx,.13,0,12);ball(pastryTray,.19,[0xf3c5be,0xf1d9a5,0xd8c7e2][i],xx,.26,0,1,.58,1);ball(pastryTray,.055,0xb67d82,xx,.38,0)}
-const orderCup=group(pastry,1.65,1.42,.10);cylinder(orderCup,.21,.16,.34,0xf5e9d6,0,.18,0,16);cylinder(orderCup,.187,.187,.025,0xb98d68,0,.36,0,16);const handle=new T.TorusGeometry(.12,.035,8,16);mesh(orderCup,handle,0xf5e9d6,.24,.18,0);mark(orderCup,cafeObjects,'cafe-cup','奶茶','☕','','喝一杯',[0,.58,0]);
-const espresso=group(pastry,2.6,1.39,-.30);slab(espresso,.83,.65,.12,.50,0x9dafaa,0,.50,0);box(espresso,.63,.22,.06,0xe4d3bc,0,.26,.34);for(let i=0;i<3;i++)ball(espresso,.045,0xe8c47e,-.22+i*.22,.42,.38);
-facadeText(cafeRoom,'今日饮品 · 云朵奶茶',2.5,3.12,-4.85,3.8,.76,'#fff3d3','#9b7775');
-wallPrint(cafeRoom,-1.75,3.05,-4.85,1.2,1.0,'#c99598');
-for(let i=0;i<2;i++){let x=i?3.4:-3.4,z=1.75;let table=group(cafeRoom,x,0,z);cylinder(table,.13,.37,.69,0xbb9978,0,.38,0,12);cylinder(table,.83,.83,.13,0xe5c5a4,0,.81,0,24);let plate=cylinder(table,.24,.24,.036,0xffecd2,0,.89,0,16);ball(table,.14,0xd6ac83,0,.98,0,1,.60,1);block(cafeBlocks,x,z,1.65,1.65);
- let seat=comfyChair(cafeRoom,x,z+1.62,Math.PI,0xd9afb0);block(cafeBlocks,x,z+1.62,1.48,1.43);mark(seat,cafeObjects,'cafe-chair-'+i,'靠窗座位','☕','','坐下',[0,1.75,0])
-}
-roomPlant(cafeRoom,5.55,-3.2);roomPlant(cafeRoom,-5.55,3.2);
-
-function animateClerks(dt){for(const c of [clerk,libraryClerk,barista]){c.body.position.y=.018*Math.sin(elapsed*2.3);const scale=elapsed%4.8>4.62?.12:1;for(const e of c.eyes)e.scale.y=1.35*scale;if(c.wave>0){c.wave=Math.max(0,c.wave-dt);c.hands[1].rotation.x=-1.45;c.hands[1].rotation.z=-.35+.26*Math.sin(elapsed*9)}else{c.hands[1].rotation.x=0;c.hands[1].rotation.z=.17}}}
+function animateClerks(dt){for(const c of [clerk,libraryClerk]){c.body.position.y=.018*Math.sin(elapsed*2.3);const scale=elapsed%4.8>4.62?.12:1;for(const e of c.eyes)e.scale.y=1.35*scale;if(c.wave>0){c.wave=Math.max(0,c.wave-dt);c.hands[1].rotation.x=-1.45;c.hands[1].rotation.z=-.35+.26*Math.sin(elapsed*9)}else{c.hands[1].rotation.x=0;c.hands[1].rotation.z=.17}}}
 
 const avatar=group(scene,0,0,0),body=group(avatar,0,0,0);const skin=0xffddc4,hair=0x745443;
 const shadow=mesh(avatar,new T.CircleGeometry(.43,24),0x72905e,0,.025,0,false);shadow.rotation.x=-Math.PI/2;shadow.scale.set(1,.75,1);
@@ -370,18 +348,18 @@ let legs=[],shins=[],arms=[];for(let i of [-1,1]){let l=group(body,i*.155,.53,0)
 avatar.scale.setScalar(1.13);
 let mode='island',night=false,lampOn=true,angle=.36,zoom=1,center=new T.Vector3(0,0,0),goal=null,active=null,walking=false,blinkTimer=0,elapsed=0,toastTimer,flowers=0;avatar.position.set(-1.7,0,3.8);
 const keys=new Set(),held=new Set(),ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),-.08);
-const objectSets={island:worldObjects,room:roomObjects,bank:bankObjects,library:libraryObjects,cafe:cafeObjects},blockSets={island:worldBlocks,room:roomBlocks,bank:bankBlocks,library:libraryBlocks,cafe:cafeBlocks},sceneSets={island,room:inside,bank:bankRoom,library:libraryRoom,cafe:cafeRoom};const objects=()=>objectSets[mode],blocks=()=>blockSets[mode];
+const objectSets={island:worldObjects,room:roomObjects,bank:bankObjects,library:libraryObjects},blockSets={island:worldBlocks,room:roomBlocks,bank:bankBlocks,library:libraryBlocks},sceneSets={island,room:inside,bank:bankRoom,library:libraryRoom};const objects=()=>objectSets[mode],blocks=()=>blockSets[mode];
 function valid(x,z){if(mode==='island'&&save.expanded&&x>=18.9&&x<=25.5&&Math.abs(z)<=4.35)return !worldBlocks.some(b=>Math.abs(x-b.x)<b.w/2+.25&&Math.abs(z-b.z)<b.d/2+.25);const limit=mode==='island'?[19.15,15.9]:[6.0,4.55];if(Math.abs(x)>limit[0]||Math.abs(z)>limit[1])return false;if(mode==='island'&&Math.abs(x)>15.5&&Math.abs(z)>12.2&&Math.hypot(Math.abs(x)-15.5,Math.abs(z)-12.2)>3.6)return false;return !blocks().some(b=>Math.abs(x-b.x)<b.w/2+.25&&Math.abs(z-b.z)<b.d/2+.25)}
 function move(dx,dz){let p=avatar.position;if(valid(p.x+dx,p.z))p.x+=dx;if(valid(p.x,p.z+dz))p.z+=dz}
-function setLight(){scene.background=new T.Color(night?0x384c67:0xcce2de);scene.fog=new T.Fog(night?0x384c67:0xcce2de,52,105);hemi.intensity=night?.68:1.78;hemi.color.set(night?0xb5c7f9:0xfff3de);sun.intensity=night?.48:2.18;sun.color.set(night?0xb6c4ee:0xfff2d7);bulb.intensity=lampOn?(night?16:4):0;for(const m of [...streetLights,...windowGlows]){m.material.emissiveIntensity=night?1.15:.13;if(windowGlows.includes(m)&&m.material.color.getHex()===0x9fc9d1)m.material.emissiveIntensity=night?.9:.08}$('light').textContent=night?'☾ 夜晚':'☀ 白天'}
+function setLight(){scene.background=new T.Color(mode==='island'?(night?0x607587:0xb7d6cf):(night?0x9c93a8:0xe6dfd4));scene.fog=new T.Fog(night?0x384c67:0xcce2de,52,105);hemi.intensity=mode==='island'?(night?1.20:1.78):(night?1.55:1.95);hemi.color.set(night?0xb5c7f9:0xfff3de);sun.intensity=mode==='island'?(night?.73:2.18):(night?1.14:1.65);sun.color.set(night?0xb6c4ee:0xfff2d7);bulb.intensity=lampOn?(night?16:4):0;for(const m of [...streetLights,...windowGlows]){m.material.emissiveIntensity=night?1.15:.13;if(windowGlows.includes(m)&&m.material.color.getHex()===0x9fc9d1)m.material.emissiveIntensity=night?.9:.08}$('light').textContent=night?'☾ 夜晚':'☀ 白天'}
 night=new Date().getHours()<6||new Date().getHours()>=19;setLight();
 function labels(){const el=$('labels');el.replaceChildren();for(let item of objects()){let d=document.createElement('button');d.type='button';d.className='label';d.textContent=item.icon+' '+item.title;d.dataset.object=item.id;d.onclick=()=>show(item);el.append(d);item.label=d}}
-function resize(){renderer.setSize(game.clientWidth,game.clientHeight,false);let asp=game.clientWidth/game.clientHeight,half=(mode==='island'?(asp<.85?24:20.5):mode==='room'?8.7:asp<.85?13.4:7.2)/zoom;camera.left=-half*asp;camera.right=half*asp;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix()}
+function resize(){renderer.setSize(game.clientWidth,game.clientHeight,false);let asp=game.clientWidth/game.clientHeight,half=(mode==='island'?(asp<.85?24:16.7):mode==='room'?8.7:asp<.85?13.4:8.1)/zoom;camera.left=-half*asp;camera.right=half*asp;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix()}
 function cameraUpdate(){if(mode!=='island')angle=T.MathUtils.clamp(angle,.20,.65);let radius=35;camera.position.set(center.x+Math.sin(angle)*radius,center.y+(mode==='island'?29:35),center.z+Math.cos(angle)*radius);camera.lookAt(center);camera.updateMatrixWorld()}
-function switchMode(next){const previous=mode;stopGesture();standUp();closeCollection();pendingAction=null;route=[];if(buildMode)endBuild();$('growth').hidden=true;$('wardrobe').hidden=true;mode=next;$('build-toggle').hidden=next==='bank'||next==='library'||next==='cafe';for(const [id,g] of Object.entries(sceneSets))g.visible=id===next;
- if(next==='island'){const origin=previous==='bank'?bank:previous==='library'?archiveHouse:previous==='cafe'?cafe:house;const p=new T.Vector3(0,0,origin.userData.dim[1]/2+1.65).applyAxisAngle(new T.Vector3(0,1,0),origin.rotation.y).add(origin.position);avatar.position.copy(p);if(!valid(p.x,p.z))avatar.position.set(-1.7,0,3.8)}else avatar.position.set(0,0,3.45);
- goal=null;active=null;center.set(0,0,0);angle=next==='island'?.36:next==='room'?.43:.45;zoom=1;
- $('place').textContent={island:'中央广场',room:'手帐小屋',bank:'栗栗的银行',library:'米粒的档案馆',cafe:'云朵咖啡馆'}[next];game.dataset.mode=mode;transferBird(next);closePanel();labels();resize();cameraUpdate()
+function switchMode(next){const previous=mode;stopGesture();standUp();closeCollection();pendingAction=null;route=[];if(buildMode)endBuild();$('growth').hidden=true;$('wardrobe').hidden=true;mode=next;$('build-toggle').hidden=next==='bank'||next==='library';for(const [id,g] of Object.entries(sceneSets))g.visible=id===next;
+ if(next==='island'){const origin=previous==='bank'?bank:previous==='library'?archiveHouse:house;const p=new T.Vector3(0,0,origin.userData.dim[1]/2+1.65).applyAxisAngle(new T.Vector3(0,1,0),origin.rotation.y).add(origin.position);avatar.position.copy(p);if(!valid(p.x,p.z))avatar.position.set(-1.7,0,3.8)}else avatar.position.set(0,0,3.45);
+ goal=null;active=null;center.set(0,next==='island'?0:1.0,0);angle=next==='island'?.36:next==='room'?.43:.45;zoom=1;
+ $('place').textContent={island:'中央广场',room:'手帐小屋',bank:'栗栗的银行',library:'米粒的档案馆'}[next];game.dataset.mode=mode;transferBird(next);closePanel();labels();resize();cameraUpdate();setLight()
 }
 function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2400)}
 function closePanel(){ $('panel').hidden=true;active=null;}
@@ -392,18 +370,16 @@ function show(item){
 }
 function act(){if(active)activate(active)}
 function activate(item){
- if(['bench','bench2','sofa','park-bench','cafe-seat','bank-chair','library-chair'].includes(item.id)||item.id.startsWith('cafe-chair-')||editable.get(item.id)?.state.type==='bench'){startSit(item);return}
+ if(['bench','bench2','sofa','park-bench','bank-chair','library-chair'].includes(item.id)||editable.get(item.id)?.state.type==='bench'){startSit(item);return}
  stopGesture();standUp();pendingAction=null;route=[];goal=null;
  switch(item.id){
  case 'house':goToItem(item,()=>switchMode('room'),new T.Vector3(0,0,house.userData.dim[1]/2+1.30));break;
- case 'cafe-exit':case 'bank-exit':case 'library-exit':case 'exit':goToItem(item,()=>switchMode('island'),new T.Vector3(0,0,-.45));break;
+ case 'bank-exit':case 'library-exit':case 'exit':goToItem(item,()=>switchMode('island'),new T.Vector3(0,0,-.45));break;
  case 'journal':goToItem(item,()=>{location.href='../'},new T.Vector3(0,-1.18,1.0));break;
  case 'radio':goToItem(item,()=>{location.href='../'},new T.Vector3(0,-1.19,1.05));break;
  case 'lamp':lampOn=!lampOn;setLight();shade.material=mat(lampOn?0xffe4be:0xd1bdab);break;
  case 'bank':goToItem(item,()=>switchMode('bank'),new T.Vector3(0,0,bank.userData.dim[1]/2+1.55));break;
  case 'archive':goToItem(item,()=>switchMode('library'),new T.Vector3(0,0,archiveHouse.userData.dim[1]/2+1.25));break;
- case 'cafe-clerk':barista.wave=2.8;toast('桃桃：今天也来杯暖暖的奶茶吧！');break;
- case 'cafe-cup':goToItem(item,()=>{earn('cafe',2);playGesture('drink',4.0)},new T.Vector3(0,0,1.65));break;
  case 'bank-clerk':clerk.wave=2.6;openCollection('clerk');break;
  case 'bank-bell':clerk.wave=2.6;toast('叮铃♪ 栗栗抬起头。');break;
  case 'bank-ledger':goToItem(item,()=>openCollection('ledger'),new T.Vector3(0,0,1.22));break;
@@ -416,12 +392,9 @@ function activate(item){
  case 'library-shelf-2':openCollection('plans');break;
  case 'bird':petPause=3.0;birdReaction=2.2;earn('bird',3);game.dataset.petAction='greet';break;
  case 'fountain':goToItem(item,()=>{earn('fountain',3);playGesture('wish',2.0)},new T.Vector3(0,0,1.80));break;
- case 'cafe':goToItem(item,()=>switchMode('cafe'),new T.Vector3(0,0,cafe.userData.dim[1]/2+1.2));break;
  case 'shelf':goToItem(item,()=>playGesture('read',4),new T.Vector3(0,0,.92));break;
- case 'pier':goToItem(item,()=>playGesture('look',3),new T.Vector3(0,0,-.4));break;
  
  case 'sign':toast('点击设施直接互动 · 拖动旋转 · 滚轮缩放');break;
- case 'notice':goToItem(item,()=>{location.href='../town/?section=plans'},new T.Vector3(0,0,.9));break;
  default:if(editable.get(item.id)?.state.type==='bunny'){item.g.rotation.y+=.5;earn('bunny',2);playGesture('greet',1.6)}
  }
 }
@@ -468,8 +441,8 @@ $('upgrade-island').onclick=()=>{let n=save.level*12;if(save.level<8&&save.heart
 
 function buildingStyle(e){let g=e.g,s=e.state;g.userData.wall.material.color.setHex(s.wall);g.userData.roofSurface.material.color.setHex(s.roof);g.userData.roofTile.color.setHex(s.roof).multiplyScalar(.92);g.userData.roof.scale.y=s.style===1?.65:s.style===2?1.36:1;g.userData.roof.scale.x=s.style===2?1.10:1}
 function transform(e){let s=e.state; e.g.position.set(s.x,0,s.z);e.g.rotation.y=s.rot*Math.PI/2;let b=e.block;if(b){b.x=s.x;b.z=s.z;b.w=(s.rot%2?e.d:e.w);b.d=(s.rot%2?e.w:e.d)}if(e.building)buildingStyle(e)}
-for(const [id,g,name] of [['house',house,'手帐小屋'],['cafe',cafe,'云朵咖啡馆']]){
- let initial={x:g.position.x,z:g.position.z,rot:0,wall:g.userData.wall.material.color.getHex(),roof:g.userData.roofSurface.material.color.getHex(),style:0};let old=save.buildings[id],s={...initial,...old};if(old&&((id==='house'&&old.x===-7.5&&old.z===-6.1&&Number(old.rot||0)===0)||(id==='cafe'&&old.x===7.8&&old.z===-6.7&&Number(old.rot||0)===0))){s.x=initial.x;s.z=initial.z}if(id==='house'&&s.wall===0xffe3b7)s.wall=initial.wall;if(id==='house'&&s.roof===0xce887b)s.roof=initial.roof;if(!Number.isFinite(s.x)||!Number.isFinite(s.z))s=initial;s.rot=((Number(s.rot)||0)%4+4)%4;s.style=Math.max(0,Math.min(2,Number(s.style)||0));save.buildings[id]=s;let b=g.userData.block,e={id,name,g,state:s,block:b,w:g.userData.dim[0]+.75,d:g.userData.dim[1]+.95,building:true};editable.set(id,e);transform(e)
+for(const [id,g,name] of [['house',house,'手帐小屋']]){
+ let initial={x:g.position.x,z:g.position.z,rot:0,wall:g.userData.wall.material.color.getHex(),roof:g.userData.roofSurface.material.color.getHex(),style:0};let old=save.buildings[id],s={...initial,...old};if(old&&((id==='house'&&((old.x===-7.5&&old.z===-6.1)||(old.x===-13.8&&old.z===-4.1))&&Number(old.rot||0)===0)||(id==='cafe'&&old.x===7.8&&old.z===-6.7&&Number(old.rot||0)===0))){s.x=initial.x;s.z=initial.z}if(id==='house'&&s.wall===0xffe3b7)s.wall=initial.wall;if(id==='house'&&s.roof===0xce887b)s.roof=initial.roof;if(!Number.isFinite(s.x)||!Number.isFinite(s.z))s=initial;s.rot=((Number(s.rot)||0)%4+4)%4;s.style=Math.max(0,Math.min(2,Number(s.style)||0));save.buildings[id]=s;let b=g.userData.block,e={id,name,g,state:s,block:b,w:g.userData.dim[0]+.75,d:g.userData.dim[1]+.95,building:true};editable.set(id,e);transform(e)
 }
 function makeDecor(s){const c=catalog.find(c=>c.id===s.type);if(!c)return null;let g=group(island,s.x,0,s.z);
  switch(c.id){case 'tree':treeArt(g,0);break;case 'flower':for(let i=0;i<3;i++)hydrangea(g,Math.cos(i*2.094)*.20,.04,Math.sin(i*2.094)*.20,.68,i!==1);break;case 'bench':bench(g,0,0);break;case 'lamp':lamp(g,0,0);break;case 'pond':cylinder(g,1.24,1.28,.22,0xe3c3a1,0,.13,0,32);cylinder(g,1.12,1.12,.08,0x90c9d0,0,.25,0,32);for(let i=0;i<4;i++){let a=i*1.57;ball(g,.18,0x7eaa72,Math.cos(a)*.7,.31,Math.sin(a)*.7,1,.13,1);ball(g,.10,0xedb0c2,Math.cos(a)*.7,.38,Math.sin(a)*.7,1,.8,1)}break;case 'bunny':ball(g,.36,0xf6e7d8,0,.34,0,.90,.88,1.12);ball(g,.29,0xffeddb,0,.68,.17);for(let side of [-1,1]){let x=side*.125;let ear=ball(g,.13,0xffeddb,x,1.04,.13,.62,1.82,.65);ear.rotation.z=-side*.17;let inner=ball(g,.08,0xeab9bd,x+side*.025,1.04,.203,.58,1.75,.27);inner.rotation.z=-side*.17;ball(g,.039,0x5a463b,x,.73,.413);ball(g,.05,0xeebcaf,x*1.43,.635,.375,1,.55,.22);ball(g,.12,0xffeddb,x,.145,.28,1,.54,1.4)}ball(g,.042,0xc78d8b,0,.63,.448,1,.66,.6);ball(g,.12,0xfff5e6,0,.32,-.34);break}
@@ -478,7 +451,7 @@ for(const s of save.decor)if(s&&typeof s.id==='string'&&Number.isFinite(s.x)&&Nu
 function boundsOkay(x,z,w,d,ignore){const hx=w/2+.20,hz=d/2+.20;if(save.expanded&&x-hx>=19.0&&x+hx<=25.5&&Math.abs(z)+hz<=4.4)return !worldBlocks.some(b=>b!==ignore&&Math.abs(x-b.x)<hx+b.w/2&&Math.abs(z-b.z)<hz+b.d/2);if(Math.abs(x)+hx>19.0||Math.abs(z)+hz>15.6)return false;for(const dx of [-hx,hx])for(const dz of [-hz,hz])if(Math.abs(x+dx)>15.5&&Math.abs(z+dz)>12.2&&Math.hypot(Math.abs(x+dx)-15.5,Math.abs(z+dz)-12.2)>3.4)return false;
  if(worldBlocks.some(b=>b!==ignore&&Math.abs(x-b.x)<hx+b.w/2&&Math.abs(z-b.z)<hz+b.d/2))return false;
  // Preserve the core plaza, memory garden and board even if they don't block walking.
- if([{x:0,z:1.35,w:9.2,d:9.4},{x:0,z:-8.45,w:33.7,d:3.35},{x:10,z:6.7,w:10.4,d:6.3},{x:3.9,z:-3.7,w:2,d:.8},{x:-2.65,z:-.8,w:1.8,d:.7}].some(b=>Math.abs(x-b.x)<hx+b.w/2&&Math.abs(z-b.z)<hz+b.d/2))return false;
+ if([{x:0,z:1.35,w:9.2,d:9.4},{x:-.65,z:-6.9,w:16.8,d:2.85},{x:-2.65,z:-.8,w:1.8,d:.7}].some(b=>Math.abs(x-b.x)<hx+b.w/2&&Math.abs(z-b.z)<hz+b.d/2))return false;
  return true}
 function syncSelection(){if(selectionBox){scene.remove(selectionBox);selectionBox.geometry.dispose();selectionBox.material.dispose();selectionBox=null}if(selected){selectionBox=new T.BoxHelper(selected.g,0xf5bc6b);scene.add(selectionBox)}}
 function selectBuild(id){selected=editable.get(id)||null;placing=null;syncSelection();renderBuilder()}
@@ -486,7 +459,7 @@ function renderBuilder(){let list=$('build-items');list.replaceChildren();for(co
  $('room-finish').hidden=mode!=='room';$('land-tools').hidden=mode!=='island';$('expand-land').disabled=save.expanded||save.hearts<20;$('expand-land').textContent=save.expanded?'东岸已扩建':'扩建东岸 · 20 ♡';$('edit-tools').hidden=!selected;$('appearance').hidden=!selected?.building;$('remove-object').hidden=!!selected?.building||selected?.area==='room';$('selected-name').textContent=selected?selected.name:'';$('build-help').textContent=placing?.terrain?'点击地面连续铺设或擦除道路。':placing?'点击空地确认位置；有碰撞的位置不可放置。':'选择已有房屋，或用心愿兑换新的装饰。点击已放置的装饰也可编辑。';
  if(selected?.building){for(const [id,colors,key] of [['wall-colors',palette,'wall'],['roof-colors',roofs,'roof']]){let el=$(id);el.replaceChildren();colors.forEach((col,i)=>{let b=document.createElement('button');b.className='swatch'+(selected.state[key]===col?' chosen':'');b.style.background='#'+col.toString(16).padStart(6,'0');b.title=(key==='wall'?'墙面':'屋顶')+'配色 '+(i+1);b.setAttribute('aria-label',b.title);b.onclick=()=>{selected.state[key]=col;buildingStyle(selected);persist();renderBuilder()};el.append(b)})}}
 }
-function beginBuild(){if(mode==='bank'||mode==='library'||mode==='cafe')return;stopGesture();standUp();pendingAction=null;route=[];closePanel();$('wardrobe').hidden=true;$('growth').hidden=true;goal=null;keys.clear();held.clear();buildMode=true;selected=null;placing=null;game.dataset.build='true';$('builder').hidden=false;$('build-toggle').textContent='✓ 建筑模式';$('hint').hidden=true;renderBuilder()}
+function beginBuild(){if(mode==='bank'||mode==='library')return;stopGesture();standUp();pendingAction=null;route=[];closePanel();$('wardrobe').hidden=true;$('growth').hidden=true;goal=null;keys.clear();held.clear();buildMode=true;selected=null;placing=null;game.dataset.build='true';$('builder').hidden=false;$('build-toggle').textContent='✓ 建筑模式';$('hint').hidden=true;renderBuilder()}
 function endBuild(){buildMode=false;selected=null;placing=null;syncSelection();game.dataset.build='false';$('builder').hidden=true;$('build-toggle').textContent='▧ 建筑模式';persist()}
 $('build-toggle').onclick=()=>buildMode?endBuild():beginBuild();$('build-done').onclick=endBuild;
 $('move-object').onclick=()=>{if(selected){placing={move:selected.id};renderBuilder();toast('点击新的位置')}};
@@ -561,7 +534,7 @@ function updateBird(dt){petAge+=dt;birdReaction=Math.max(0,birdReaction-dt);petP
 
 daily();persist();setInterval(updateGrowth,15000);
 
-game.dataset.mode='island';game.dataset.townVersion='5';game.dataset.build='false';labels();resize();cameraUpdate();$('loading').hidden=true;game.dataset.ready='true';const initialRoom=new URLSearchParams(location.search).get('room');if(initialRoom==='bank'||initialRoom==='library'||initialRoom==='cafe')switchMode(initialRoom);requestAnimationFrame(frame);
+game.dataset.mode='island';game.dataset.townVersion='5.3';game.dataset.build='false';labels();resize();cameraUpdate();$('loading').hidden=true;game.dataset.ready='true';const initialRoom=new URLSearchParams(location.search).get('room');if(initialRoom==='bank'||initialRoom==='library')switchMode(initialRoom);requestAnimationFrame(frame);
 // The review mode exposes projected object locations for automated browser clicks.
 if(new URLSearchParams(location.search).has('test'))window.islandTest={point(id){let item=objects().find(i=>i.id===id);let p=item.g.getWorldPosition(new T.Vector3());p.y+=id==='house'?1.6:id==='journal'?.14:id==='exit'?.12:.65;p.project(camera);return {x:(p.x*.5+.5)*game.clientWidth,y:(-.5*p.y+.5)*game.clientHeight}},worldPoint(x,z){let p=new T.Vector3(x,.1,z).project(camera);return {x:(p.x*.5+.5)*game.clientWidth,y:(-.5*p.y+.5)*game.clientHeight}}};
 // The main site remains accessible if WebGL is unavailable.
