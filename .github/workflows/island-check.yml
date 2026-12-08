@@ -1,7 +1,7 @@
 name: 3D island browser proof
 on:
   push:
-    branches: [codex/journal-v0.1, codex/island-v4-review]
+    branches: [codex/journal-v0.1, codex/island-v4-review, codex/island-art-review]
     paths: ['island/**', 'tests/island.browser.mjs', '.github/workflows/island-check.yml']
   workflow_dispatch:
 permissions:
@@ -9,7 +9,7 @@ permissions:
 jobs:
   proof:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

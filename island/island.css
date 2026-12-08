@@ -18,3 +18,5 @@
 /* V5.3: quiet labels and a softer scene frame; no café-specific UI. */.label{font-size:11px;box-shadow:0 2px 9px #554b3620}.label[data-object=house],.label[data-object=bank],.label[data-object=archive]{font-size:12px;padding:6px 12px}.brand{background:#f8f0e3e8}.camera{background:#f8f0e3e8}
 
 /* Estate labels remain small so the architectural composition is the focus. */.label[data-object=house],.label[data-object=bank],.label[data-object=archive]{background:#fff3e6e8;border:1px solid #d8c1ad;color:#775d6c;box-shadow:0 3px 12px #68524026}.label[data-object=sign]{opacity:.85}
+
+/* Architectural preview */.label[data-object=house],.label[data-object=archive],.label[data-object=bank]{background:#fff8efea;border:1px solid #d6bdab;border-radius:9px;padding:5px 11px;font-weight:650;letter-spacing:.02em}.label[data-object=bench],.label[data-object=bench2],.label[data-object=park-bench],.label[data-object=sign],.label[data-object=fountain]{opacity:.55;font-size:9px}.label:hover,.label:focus-visible{opacity:1}
