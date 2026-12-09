@@ -50,7 +50,7 @@
     "expenses": {
       "currency": "CNY",
       "asOf": "已知小计",
-      "total": 317.7,
+      "total": 355.3,
       "items": [
         {
           "name": "通勤地铁",
@@ -67,6 +67,14 @@
         {
           "name": "电费",
           "amount": 300
+        },
+        {
+          "name": "隔音耳塞",
+          "amount": 29.8
+        },
+        {
+          "name": "手机挂绳夹片",
+          "amount": 7.8
         }
       ]
     },
@@ -646,22 +654,22 @@
         {
           "id": "list",
           "type": "text",
-          "content": "通勤地铁　¥9.00\n上班骑车　¥1.80\nToday 鲜奶　¥6.90\n电费　¥300.00\n\n已知小计　¥317.70",
+          "content": "通勤地铁　¥9.00\n上班骑车　¥1.80\nToday 鲜奶　¥6.90\n电费　¥300.00\n隔音耳塞　¥29.80\n手机挂绳夹片　¥7.80\n\n已知小计　¥355.30",
           "x": 112,
-          "y": 241,
+          "y": 218,
           "width": 371,
           "height": 297,
           "rotation": -3,
           "z": 7,
           "font": "hand-xiaolai",
-          "fontSize": 26,
-          "lineHeight": 1.55,
+          "fontSize": 24,
+          "lineHeight": 1.38,
           "color": "#403730"
         },
         {
           "id": "pending",
           "type": "text",
-          "content": "晚饭买菜的实付还没核对。耳塞和挂绳夹片先用后付，暂不算。",
+          "content": "耳塞和挂绳夹片按下单日记。晚饭买菜实付待核。",
           "x": 101,
           "y": 565,
           "width": 410,
