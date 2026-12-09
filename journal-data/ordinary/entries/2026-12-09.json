@@ -54,11 +54,15 @@
     "expenses": {
       "currency": "CNY",
       "asOf": "已知小计",
-      "total": 21.9,
+      "total": 30.9,
       "items": [
         {
           "name": "妙洁保鲜袋（先用后付）",
           "amount": 21.9
+        },
+        {
+          "name": "通勤地铁（往返）",
+          "amount": 9
         }
       ]
     },
@@ -714,14 +718,14 @@
         {
           "id": "items",
           "type": "text",
-          "content": "妙洁保鲜袋　¥21.90\n（先用后付）\n\n已知小计　¥21.90",
+          "content": "地铁往返　¥9.00\n妙洁保鲜袋（先用后付）　¥21.90\n流浪泡泡（两人）　¥107.40\n电影票（两张）　¥39.80\n\n以上金额合计　¥178.10\n餐费、电影票按两人总额记",
           "x": 121,
-          "y": 288,
+          "y": 274,
           "width": 373,
-          "height": 233,
+          "height": 255,
           "font": "hand-xiaolai",
-          "fontSize": 28,
-          "lineHeight": 1.49,
+          "fontSize": 24,
+          "lineHeight": 1.36,
           "rotation": -5,
           "z": 8,
           "color": "#493632"
