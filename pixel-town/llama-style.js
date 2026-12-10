@@ -7,27 +7,27 @@
   function poly(q,pts,col){let min=Math.floor(Math.min(...pts.map(p=>p[1]))),max=Math.ceil(Math.max(...pts.map(p=>p[1])));for(let y=min;y<max;y++){let xs=[];for(let i=0;i<pts.length;i++){let [a,b]=pts[i],[d,e]=pts[(i+1)%pts.length];if((b<=y&&e>y)||(e<=y&&b>y))xs.push(a+(y-b)*(d-a)/(e-b))}xs.sort((a,b)=>a-b);for(let i=0;i+1<xs.length;i+=2)R(q,Math.ceil(xs[i]),y,Math.max(1,Math.ceil(xs[i+1])-Math.ceil(xs[i])),1,col)}}
   function line(q,pts,r,col){for(let i=1;i<pts.length;i++){let [a,b]=pts[i-1],[d,e]=pts[i],n=Math.max(Math.abs(a-d),Math.abs(b-e));for(let j=0;j<=n;j+=2){let k=j/Math.max(1,n);ellipse(q,Math.round(a+(d-a)*k),Math.round(b+(e-b)*k),r,Math.max(1,r-2),col)}}}
   function makeTown(){
-    const w=768,h=576,tw=16,cols=w/tw,rows=h/tw,back=canvas(w,h),q=back.getContext('2d'),blocked=new Uint8Array(cols*rows),decor=[];
+    const w=608,h=448,tw=16,cols=w/tw,rows=h/tw,back=canvas(w,h),q=back.getContext('2d'),blocked=new Uint8Array(cols*rows),decor=[];
     const block=(x,y,bw,bh)=>{for(let j=Math.max(0,Math.floor(y/16));j<Math.min(rows,Math.ceil((y+bh)/16));j++)for(let i=Math.max(0,Math.floor(x/16));i<Math.min(cols,Math.ceil((x+bw)/16));i++)blocked[j*cols+i]=1};
     const clear=(x,y,bw,bh)=>{for(let j=Math.max(0,Math.floor(y/16));j<Math.min(rows,Math.ceil((y+bh)/16));j++)for(let i=Math.max(0,Math.floor(x/16));i<Math.min(cols,Math.ceil((x+bw)/16));i++)blocked[j*cols+i]=0};
     R(q,0,0,w,h,palette.grass);
     for(let i=0;i<100;i++){let x=Math.floor(rand(i,73)*w),y=Math.floor(rand(i,31)*h);ellipse(q,x,y,15+Math.floor(rand(i,98)*35),8+Math.floor(rand(i,13)*16),i%3===0?'#90c483':'#a7d28b')}
     for(let y=3;y<h;y+=5)for(let x=3;x<w;x+=5){let n=rand(x,y);if(n<.12){R(q,x,y,2,1,'#80b77b');R(q,x+1,y-1,1,1,'#c1de9a')}else if(n>.95)R(q,x,y,2,1,'#c1de9a')}
-    const riverX=y=>Math.round(590+31*Math.sin(y/83)+15*Math.sin(y/37));
+    const riverX=y=>Math.round(480+19*Math.sin(y/70)+10*Math.sin(y/41));
     for(let y=0;y<h;y++){let x=riverX(y),rw=56+Math.round(7*Math.sin(y/40));R(q,x-7,y,rw+14,1,'#b9c696');R(q,x-3,y,rw+6,1,'#6a9e9a');R(q,x,y,rw,1,palette.water);R(q,x+4,y,rw-8,1,palette.deep);R(q,x+7,y,rw-14,1,'#71b7cd')}
-    for(let j=0;j<rows;j++){let y=j*16+8,x=riverX(y);for(let i=0;i<cols;i++)if(i*16+8>=x-5&&i*16+8<=x+65)blocked[j*cols+i]=1}
+    // Pixel-accurate river collision below.
     for(let y=6;y<h;y+=8){let x=riverX(y)+9+Math.floor(rand(y,19)*37);R(q,x,y,3+Math.floor(rand(y,42)*10),1,'#a6d9df');if(y%3===0)R(q,x+4,y+3,5,1,'#8fcbd7')}
-    for(let i=0;i<12;i++){let y=32+i*45,x=riverX(y)+8+(i%2)*35;ellipse(q,x,y,5,3,'#4d967b');ellipse(q,x-1,y-1,4,2,'#76b98a');if(i%3===0)R(q,x-1,y-3,3,2,'#edb9be')}
-    const lane=[[0,267],[78,259],[139,270],[205,246],[281,246],[335,263],[413,257],[481,277],[535,298],[582,301],[690,301],[767,282]];
-    const branch=[[260,0],[254,61],[272,113],[281,169],[281,246],[276,309],[295,363],[280,422],[264,481],[275,575]];
-    const paths=[lane,branch,[[139,270],[127,314],[156,374],[166,422]],[[412,257],[443,313],[433,390],[448,457],[501,480]],[[205,246],[198,216],[198,203]],[[335,263],[368,213],[402,194]],[[276,309],[233,337],[188,337]]];
+    for(let i=0;i<9;i++){let y=25+i*46,x=riverX(y)+8+(i%2)*35;ellipse(q,x,y,5,3,'#4d967b');ellipse(q,x-1,y-1,4,2,'#76b98a');if(i%3===0)R(q,x-1,y-3,3,2,'#edb9be')}
+    const lane=[[0,193],[62,184],[97,179],[163,187],[224,188],[283,182],[341,165],[405,180],[447,200],[490,200],[568,200],[607,192]];
+    const branch=[[224,188],[220,215],[228,249],[229,288],[222,326],[229,350],[244,390],[241,447]];
+    const paths=[lane,branch,[[97,179],[97,164]],[[224,188],[224,170]],[[341,165],[341,145]],[[52,291],[75,314],[107,344],[157,346],[222,350],[299,341],[365,349],[410,331],[434,299]],[[157,346],[157,328]],[[299,341],[300,324]],[[405,180],[418,239],[434,299]],[[565,200],[567,253],[553,301],[575,341]]];
     const mask=canvas(w,h),mq=mask.getContext('2d');for(const p of paths){line(q,p,18,'#89aa94');line(q,p,15,'#b6c7c5');line(mq,p,13,'#ffffff')}
     const md=mq.getImageData(0,0,w,h).data;
     for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(!md[(y*w+x)*4+3])continue;let a=((x+y)%16+16)%16,b=((x-y)%16+16)%16;let idx=(Math.floor((x+y)/16)+Math.floor((x-y)/16))%3;R(q,x,y,1,1,a===0||b===0?'#b4c6c7':idx===0?'#e3e1dd':idx===1?'#c8d7d9':'#d7dfdb')}
     // Bridge spans the water; its deck is an actual walkable crossing.
-    const by=301,bx=riverX(by)-17,brw=96;
+    const by=200,bx=riverX(by)-17,brw=96;
     R(q,bx,by-19,brw,38,'#556f76');R(q,bx,by-16,brw,32,'#d6b594');for(let x=bx+2;x<bx+brw-1;x+=6){R(q,x,by-15,4,30,'#e4c8a9');R(q,x+4,by-15,1,30,'#ac8b76')}
-    for(let x=bx;x<=bx+brw;x+=16){R(q,x,by-20,3,6,'#eee1c9');R(q,x,by+14,3,6,'#eee1c9')}R(q,bx,by-19,brw,2,'#9d8271');R(q,bx,by+17,brw,2,'#9d8271');clear(bx-8,by-12,brw+16,24);
+    for(let x=bx;x<=bx+brw;x+=16){R(q,x,by-20,3,6,'#eee1c9');R(q,x,by+14,3,6,'#eee1c9')}R(q,bx,by-19,brw,2,'#9d8271');R(q,bx,by+17,brw,2,'#9d8271');const waterBlocked=(x,y)=>{const a=riverX(y),rw=56+Math.round(7*Math.sin(y/40));return x>=a-2&&x<=a+rw+2&&!(x>=bx&&x<=bx+brw&&y>=by-13&&y<=by+13)};
     function flowers(q,x,y,n,seed){for(let i=0;i<n;i++){let xx=x+Math.floor(rand(i+seed,4)*26),yy=y+Math.floor(rand(i+seed,7)*11);R(q,xx,yy,1,5,'#387b65');R(q,xx-2,yy+3,4,1,'#63a379');let p=['#e8a7b3','#f1dfb3','#f9eddb','#a7afdc'][Math.floor(rand(i+seed,18)*4)];R(q,xx-1,yy,3,2,p);R(q,xx,yy-1,1,4,p);R(q,xx,yy+1,1,1,'#e3b570')}}
     function windowAt(q,x,y,ww=20,hh=27){R(q,x-2,y,ww+4,hh+3,'#71848a');poly(q,[[x,y+6],[x+5,y],[x+ww-5,y],[x+ww,y+6],[x+ww,y+hh],[x,y+hh]],'#e9ddd0');R(q,x+2,y+6,ww-4,hh-8,'#90bdcb');R(q,x+4,y+7,3,hh-10,'#c5e2e3');R(q,x+ww-6,y+7,2,hh-10,'#6b9eaf');R(q,x+Math.floor(ww/2),y+4,2,hh-5,'#f3eadc');R(q,x+1,y+15,ww-2,2,'#e8ddcf');R(q,x-3,y+hh,ww+6,3,'#f0e4d3');R(q,x-1,y+hh+3,ww+2,1,'#9b9c94')}
     function vine(q,x,y,width,seed){for(let i=0;i<width;i+=3){let yy=y+Math.floor(rand(i+seed,3)*7);ellipse(q,x+i,yy,3,3,'#387f6c');ellipse(q,x+i-1,yy-1,2,2,'#5fa788');if(i%9===0){R(q,x+i,yy-2,3,3,'#d890a6');R(q,x+i+1,yy-2,1,1,'#f5c4cf')}}}
@@ -51,22 +51,48 @@
       decor.push({x:x-6,y,w:p.width,h:p.height,name,action:act,img:p,doorX:x+bw/2,doorY:y+bh+12,depthY:y+bh,solidRect:[x+3,y+26,bw-6,bh-26]});
       block(x+5,y+30,bw-10,bh-30);clear(x+bw/2-8,y+bh+1,16,16);
     }
-    shop(127,121,95,87,'HOME',['#eee2cb','#b18b86','#9b777b','#b5ceac','#dbcabb'],'home','gable');
-    shop(349,126,98,90,'CAFÉ',['#e9e2d5','#829eae','#a9bdc4','#93c4b2','#d4d0c4'],'cafe');
-    shop(106,341,91,81,'ARCHIVE',['#e6d7c4','#b79589','#a68b80','#d7b4b9','#d2bfae'],'archive','gable');
-    shop(377,365,101,92,'BANK',['#e4e7dc','#819cab','#bdc5c4','#9bb0cd','#c7d0ca'],'bank');
-    shop(461,57,80,81,'ATELIER',['#e9d8d4','#b78b9b','#ceb3bf','#b7c9b7','#d8c3c5'],'closet');
+    shop(50,66,95,87,'HOME',['#eee2cb','#b18b86','#9b777b','#b5ceac','#dbcabb'],'home','gable');
+    shop(175,68,98,90,'CAFÉ',['#e9e2d5','#829eae','#a9bdc4','#93c4b2','#d4d0c4'],'cafe');
+    shop(112,235,91,81,'ARCHIVE',['#e6d7c4','#b79589','#a68b80','#d7b4b9','#d2bfae'],'archive','gable');
+    shop(250,220,101,92,'BANK',['#e4e7dc','#819cab','#bdc5c4','#9bb0cd','#c7d0ca'],'bank');
+    shop(301,52,80,81,'ATELIER',['#e9d8d4','#b78b9b','#ceb3bf','#b7c9b7','#d8c3c5'],'closet');
     function tree(x,y,type,seed){let rx=type==='tall'?13:20+Math.floor(rand(seed,5)*7),ry=type==='tall'?36:20,im=canvas(rx*2+8,ry*2+18),a=im.getContext('2d'),xx=rx+4,yy=ry+2;ellipse(q,x,y+1,rx,6,'#79a77f');R(a,xx-2,yy,5,ry+14,'#8c7767');R(a,xx,yy+7,2,ry+7,'#b19b7f');let p=type==='pink'?['#a86f92','#d89cad','#edc1c3','#f5d5c9']:['#397e69','#559f75','#79b87f','#a6ce8c'];ellipse(a,xx,yy,rx,ry,p[0]);for(let j=0;j<9;j++){let dx=Math.round((rand(seed+j,47)-.5)*rx*1.4),dy=Math.round((rand(seed+j,61)-.5)*ry*1.3);ellipse(a,xx+dx,yy+dy,Math.max(4,Math.floor(rx*.52)),Math.max(5,Math.floor(ry*.45)),p[j%3===0?2:1])}for(let j=0;j<42;j++){let dx=Math.round((rand(seed+j,93)-.5)*rx*1.7),dy=Math.round((rand(seed+j,103)-.5)*ry*1.6);if((dx/rx)**2+(dy/ry)**2<.82)R(a,xx+dx,yy+dy,2,2,p[2+(j%4===0?1:0)])}decor.push({x:x-xx,y:y-im.height+4,w:im.width,h:im.height,img:im});block(x-3,y-3,7,7)}
-    const trees=[[36,91,'tall'],[68,115,'green'],[35,163,'pink'],[88,71,'green'],[174,66,'pink'],[313,76,'tall'],[300,133,'green'],[526,181,'pink'],[558,230,'green'],[53,352,'green'],[36,413,'tall'],[67,480,'pink'],[125,507,'green'],[203,493,'green'],[324,488,'pink'],[391,520,'tall'],[505,510,'green'],[540,419,'green'],[696,124,'pink'],[735,170,'green'],[710,432,'pink'],[739,490,'green'],[670,527,'tall'],[718,61,'tall'],[33,540,'tall']];
+    const trees=[[20,87,'tall'],[34,134,'pink'],[89,48,'green'],[153,57,'green'],[281,50,'pink'],[389,54,'tall'],[421,115,'pink'],[443,152,'green'],[20,256,'green'],[33,350,'pink'],[83,410,'green'],[164,414,'pink'],[295,420,'green'],[366,396,'tall'],[420,389,'pink'],[449,278,'green'],[565,92,'pink'],[589,147,'green'],[585,300,'pink'],[558,389,'tall'],[596,418,'green']];
     trees.forEach(([x,y,k],i)=>tree(x,y,k,i*29+11));
     function bed(x,y,seed){ellipse(q,x+13,y+7,17,9,'#6da184');ellipse(q,x+13,y+5,15,7,'#517f70');ellipse(q,x+13,y+4,13,5,'#759e70');flowers(q,x,y,17,seed)}
-    [[93,223],[226,222],[322,224],[455,220],[503,260],[109,438],[204,442],[344,463],[490,471],[535,335],[686,325],[690,398],[149,83],[440,87]].forEach(([x,y],i)=>bed(x,y,73+i*21));
+    [[47,158],[125,160],[174,164],[252,164],[299,138],[366,139],[109,324],[184,324],[248,319],[333,318],[394,260],[424,355],[545,245],[574,347],[45,394]].forEach(([x,y],i)=>bed(x,y,73+i*21));
     function lamp(x,y){const im=canvas(13,29),a=im.getContext('2d');R(a,5,9,3,19,'#50666e');R(a,6,10,1,17,'#849395');R(a,3,26,7,2,'#50666e');R(a,2,2,9,10,'#50666e');R(a,3,3,7,7,'#f2ead3');R(a,5,0,3,2,'#50666e');R(a,5,3,1,7,'#fff8e5');decor.push({x:x-6,y:y-28,w:13,h:29,img:im});block(x-2,y-1,4,4)}
-    [[110,247],[237,270],[321,250],[480,250],[536,314],[146,412],[326,385],[451,470],[686,278]].forEach(p=>lamp(...p));
-    // A small asymmetric fountain garden, not a rigid building grid.
-    ellipse(q,216,382,24,16,'#799e91');ellipse(q,216,379,22,14,'#c4cfc8');ellipse(q,216,378,18,10,'#6eb6c8');ellipse(q,216,377,14,7,'#9bd2d8');R(q,214,364,4,14,'#e6e7d9');ellipse(q,216,364,7,3,'#d9e1d8');R(q,216,359,1,5,'#c9eced');block(199,367,35,22);
+    [[44,181],[155,196],[278,187],[390,165],[440,217],[98,352],[207,365],[360,337],[551,222]].forEach(p=>lamp(...p));
+    function paving(x,y,bw,bh,seed){
+      ellipse(q,x+bw/2,y+bh/2,Math.floor(bw/2)+3,Math.floor(bh/2)+2,'#86ad91');
+      poly(q,[[x+4,y+5],[x+bw-9,y],[x+bw,y+8],[x+bw-2,y+bh-5],[x+7,y+bh],[x,y+bh-9]],'#b5c7bc');
+      for(let yy=y+6;yy<y+bh-3;yy+=5)for(let xx=x+6;xx<x+bw-5;xx+=9)R(q,xx+((yy-y)%10===1?3:0),yy,7,4,rand(xx+seed,yy)>.5?'#dbe0d5':'#d0d8ce')
+    }
+    function prop(x,y,w,h,draw,solid,name='',act='',anchor=null){
+      const im=canvas(w,h),a=im.getContext('2d');draw(a);const o={x,y,w,h,img:im,depthY:y+h-2,name,action:act};
+      if(solid)o.solidRect=[x+solid[0],y+solid[1],solid[2],solid[3]];
+      if(anchor){o.doorX=x+anchor[0];o.doorY=y+anchor[1]}decor.push(o);return o
+    }
+    function bench(x,y){prop(x,y,27,15,a=>{R(a,2,8,24,6,'#759482');R(a,3,2,21,3,'#6d807b');R(a,4,1,20,3,'#d7b695');R(a,4,5,20,3,'#b58d73');R(a,2,8,24,4,'#e1c2a0');R(a,3,12,3,3,'#596f70');R(a,22,12,3,3,'#596f70')},[2,8,24,6],'长椅','outdoorSit',[13,21])}
+    function planter(x,y,seed){prop(x,y,22,13,a=>{R(a,1,6,20,6,'#967d6c');R(a,2,7,18,4,'#cda88e');R(a,0,5,22,2,'#e0c3a1');for(let j=0;j<7;j++){let xx=3+j*2,yy=2+Math.floor(rand(seed+j,12)*3);R(a,xx,yy,2,5,'#427e68');R(a,xx-1,yy,3,2,j%2?'#e8a7b3':'#f4ddb5');R(a,xx,yy-1,1,3,'#f5e4d3')}},[1,7,20,5])}
+    function pot(x,y,seed){prop(x,y,12,16,a=>{R(a,3,10,7,5,'#bc8e78');R(a,2,9,9,2,'#e2b49a');R(a,6,3,1,7,'#387d64');for(let j=0;j<5;j++){let dx=3+Math.floor(rand(seed+j,8)*6),dy=2+Math.floor(rand(seed+j,11)*6);ellipse(a,dx,dy,2,2,j%2?'#6ea981':'#47866e')}R(a,5,1,3,3,'#e7a1b2')},[3,10,7,5])}
+    function sign(x,y){prop(x,y,14,16,a=>{R(a,2,4,2,12,'#786e64');R(a,10,4,2,12,'#786e64');R(a,0,1,14,11,'#caa68b');R(a,2,3,10,7,'#506d69');R(a,4,5,6,1,'#e6d9bc');R(a,4,7,4,1,'#d6d6c1')},[2,11,10,5])}
+    function mailbox(x,y){prop(x,y,13,19,a=>{R(a,5,7,3,12,'#7e8074');R(a,1,3,11,7,'#7497ab');R(a,3,1,7,3,'#91b5c4');R(a,3,5,7,1,'#e6dec7');R(a,10,0,2,5,'#bf8092')},[5,15,3,4])}
+    function table(x,y){prop(x,y,24,21,a=>{ellipse(a,12,17,10,3,'#789981');R(a,11,7,2,12,'#526e6b');R(a,7,18,10,2,'#667d73');ellipse(a,12,6,10,5,'#b79378');ellipse(a,12,4,9,4,'#ebd7b8');R(a,8,3,4,3,'#fff0d4');R(a,9,2,2,2,'#b57e65');R(a,15,2,3,4,'#90b7b1')},[5,12,14,8],'露天咖啡桌','outdoorSit',[12,27])}
+    function cart(x,y){prop(x,y,34,29,a=>{R(a,4,7,26,17,'#947d70');R(a,6,9,22,12,'#dbc1a1');R(a,4,18,26,5,'#a68470');for(let i=0;i<5;i++){R(a,6+i*4,13,3,4,['#cd8e9d','#e6ca8f','#8ab69b'][i%3]);R(a,6+i*4,12,2,2,'#43836e')}R(a,2,3,2,15,'#6a8178');R(a,30,3,2,15,'#6a8178');for(let i=0;i<8;i++)R(a,1+i*4,1,4,6,i%2?'#f1e2c8':'#b4a0bb');R(a,0,7,34,2,'#8a8191');ellipse(a,9,24,5,5,'#697a73');ellipse(a,9,24,3,3,'#c7b49a');ellipse(a,26,24,5,5,'#697a73');ellipse(a,26,24,3,3,'#c7b49a')},[4,18,26,9],'花车','flowerCart',[17,35])}
+    function fence(x,y,len){for(let i=0;i<len;i+=16){R(q,x+i,y+2,16,2,'#d8d6ba');R(q,x+i,y+7,16,2,'#b7b69e');R(q,x+i,y,3,11,'#f0e4c6');R(q,x+i+3,y+2,1,9,'#a1ad97')}decor.push({x,y,w:len,h:11,solidRect:[x,y+6,len,5]})}
+    paving(28,273,71,52,2);const fx=56,fy=291;
+    ellipse(q,fx,fy+5,20,12,'#799e91');ellipse(q,fx,fy+2,19,10,'#c4cfc8');ellipse(q,fx,fy+1,15,7,'#6eb6c8');ellipse(q,fx,fy,12,5,'#9bd2d8');R(q,fx-2,fy-13,4,13,'#e6e7d9');ellipse(q,fx,fy-12,6,3,'#d9e1d8');R(q,fx,fy-17,1,5,'#c9eced');decor.push({x:fx-18,y:fy-9,w:36,h:22,solidRect:[fx-17,fy-7,34,19]});
+    bench(54,316);bench(379,303);bench(550,319);
+    paving(159,199,54,25,3);table(164,196);pot(194,201,12);
+    paving(287,193,55,23,4);table(298,188);pot(324,195,21);
+    mailbox(68,160);sign(154,163);sign(279,164);sign(367,151);
+    planter(48,160,16);planter(119,158,17);planter(181,160,18);planter(249,159,19);
+    planter(116,320,20);planter(177,320,21);planter(252,316,22);planter(329,315,23);
+    cart(380,228);pot(368,258,32);pot(413,259,33);
+    fence(34,218,48);fence(373,380,48);fence(542,274,48);
     for(let y=0;y<h;y+=16)for(let x=0;x<w;x+=16)if(x===0||x===w-16||y===0||y===h-16){if(x>24&&x<w-25&&y>15&&y<h-17)continue;/* boundary handled by engine */}
-    return {kind:'llama-inspired',w,h,tw,th:tw,cols,rows,back,front:null,blocked,doors:[],decor};
+    return {kind:'llama-inspired',w,h,tw,th:tw,cols,rows,back,front:null,blocked,doors:[],decor,waterBlocked,bridge:{x:bx,y:by,w:brw}};
   }
   function styleHome(){
     const ctx=ground.getContext('2d'),d=ctx.getImageData(0,0,W,H),recolor={'273a32':'344e46','805e48':'82766c','efe0c9':'f3e9d9','c9b29b':'cfcbc2','d9c3ae':'ded7cb','af8667':'c4aa96','c7a07c':'e4c9ac','d2ae89':'eed7b9','c6a07c':'e1c5a8','cfaa84':'e8ceb0','ab805e':'c1a68e','ae896b':'c9ad95','e2c4a0':'f3e2ca','c9a27e':'e5cbae','b9d6d0':'b4d5dd','e6c2b8':'d9c5cc'};
@@ -75,13 +101,13 @@
     const im=canvas(13,14),a=im.getContext('2d');R(a,4,4,6,6,'#f4eee0');R(a,2,9,4,2,'#ddd7c6');R(a,3,10,2,3,'#b8b6a8');R(a,7,2,4,5,'#f1d77c');R(a,8,0,1,3,'#e8c75c');R(a,9,1,1,2,'#e8c75c');R(a,10,4,1,1,'#494b4b');R(a,10,6,2,1,'#df9479');R(a,11,5,2,1,'#a49d83');R(a,6,10,1,2,'#c09d7b');pet={x:99,y:191,w:13,h:14,img:im,name:'玄凤鹦鹉',action:'bird'};objects.push(pet);
   }
   town=function(){oldTown();if(map?.kind==='llama-inspired'){objects.push(...map.decor);$('place').textContent='花溪小镇';notify('沿河散步 · 点击店门进入');}};
-  home=function(){if(first){first=false;map=makeTown();returnPos={x:281,y:247};town();return}oldHome();styleHome();$('place').textContent='私人住宅'};
+  home=function(){if(first){first=false;map=makeTown();returnPos={x:224,y:188};town();return}oldHome();styleHome();$('place').textContent='私人住宅'};
   action=function(o){if(!o)return;const x=o.doorX??o.x+o.w/2,y=o.doorY??o.y+o.h+5;if(scene==='town'&&map?.kind==='llama-inspired'&&o.action){go(x,y,()=>{if(Math.hypot(pos.x-x,pos.y-y)>40){notify('请走到店门前');return}if(o.action==='home'){returnPos={...pos};home();return}if(o.action==='archive'){panel('<h2>生活档案馆</h2><p>查看已保存的真实手帐与生活档案。</p><button id="openArchive">打开已有档案</button>');$('openArchive').onclick=()=>location.assign('/town/');return}if(o.action==='bank'){panel('<h2>小镇银行</h2><p>账本迁移尚未完成，暂不写入原有财务数据。</p>');return}if(o.action==='closet'){panel('<h2>换装工作室</h2><p>人物服装图集尚待接入。</p>');return}if(o.action==='cafe'){notify('咖啡馆门口 · 今日适合坐一坐');return}});return}if(o.action==='bird'){notify('小玄凤歪头看了看你');return}oldAction(o)};
   $('mapBtn').textContent='小镇';$('mapBtn').onclick=()=>town();
   $('aboutBtn').textContent='设置';$('aboutBtn').onclick=()=>panel('<h2>花溪小镇 · 美术实验</h2><p>室外为原创像素绘制，借鉴 Wish Upon A Llama 的花卉、复古店铺与浅蓝石砖。室内继续使用已导入的 Casual Furniture Set。原版地图导入功能保留。</p><button id="reimport">导入其他地图</button><button id="resetTown">返回花溪小镇</button><p>原手帐与财务数据尚未完全迁移；实验版不会覆盖原数据。</p>');
-  document.addEventListener('click',e=>{if(e.target.id==='resetTown'){map=makeTown();returnPos={x:281,y:247};close();town()}});
+  document.addEventListener('click',e=>{if(e.target.id==='resetTown'){map=makeTown();returnPos={x:224,y:188};close();town()}});
   const css=document.createElement('style');css.textContent='body{background:#344e46}.tag,button{background:#f5ebdd;color:#536e68;border-color:#9baea4;box-shadow:0 2px 0 #748f86}.tag{border-radius:9px}section{background:#faf2e7;border-color:#a6b8ac;color:#51675f}#status{background:#34594cd9}#pad button{background:#f5ebddd9}@media(pointer:fine){#pad{opacity:.55}#pad:hover{opacity:1}}';document.head.append(css);
-  document.title='盐酸的小镇 · 花溪';
+  document.title='盐酸的小镇 · 花溪 V0.4';
   setInterval(()=>{if(scene==='home'&&pet){let xx=pet.x+(rand(Math.floor(performance.now()/900),1)>.5?1:-1)*3;if(xx>87&&xx<111)pet.x=xx}},900);
 })();
 
@@ -108,6 +134,7 @@
   const rawWalkable=(x,y)=>{
     if(x<4||y<9||x>W-5||y>H-4)return false;
     if(scene==='home'){if(x<17||x>W-17||y<65||y>H-16)return false;return !blocks.some(([a,b,w,h])=>x>=a&&x<a+w&&y>=b&&y<b+h)}
+    if(isCustom()&&map.waterBlocked?.(x,y))return false;
     if(map?.blocked){const i=Math.floor(x/map.tw),j=Math.floor(y/map.th);if(i<0||i>=map.cols||j<0||j>=map.rows||map.blocked[j*map.cols+i])return false}
     if(isCustom()&&objects.some(o=>o.solidRect&&x>=o.solidRect[0]&&x<o.solidRect[0]+o.solidRect[2]&&y>=o.solidRect[1]&&y<o.solidRect[1]+o.solidRect[3]))return false;
     return true;
@@ -137,8 +164,8 @@
   const nearPoint=o=>({x:o.doorX??o.x+o.w/2,y:o.doorY??o.y+o.h+5});
   near=function(){let d=28,res=null;for(const o of objects){if(!o.name||!o.action)continue;const p=nearPoint(o),a=Math.hypot(pos.x-p.x,pos.y-p.y);if(a<d){d=a;res=o}}return res};
   function reach(o,callback){const p=nearPoint(o);if(Math.hypot(pos.x-p.x,pos.y-p.y)<=13){callback();return}go(p.x,p.y,()=>{if(Math.hypot(pos.x-p.x,pos.y-p.y)<=16)callback();else notify('请靠近入口')})}
-  function tidyTown(){if(!isCustom())return;for(const o of objects){if(o.doorX!=null){o.depthY=o.depthY??o.y+o.h-9;o.doorY=Math.max(o.doorY,o.depthY+12)}}}
-  town=function(){room='outdoors';originalTown();tidyTown();if(!valid(pos.x,pos.y)){pos=findSpawn();if(!valid(pos.x,pos.y)){for(let y=18;y<H-5;y+=4){let found=false;for(let x=6;x<W-5;x+=4)if(valid(x,y)){pos={x,y};found=true;break}if(found)break}}}fit()};
+  function tidyTown(){if(!isCustom())return;for(const o of objects){if(o.doorX!=null&&['home','cafe','bank','archive','closet'].includes(o.action)){o.depthY=o.depthY??o.y+o.h-9;o.doorY=Math.max(o.doorY,o.depthY+12)}}}
+  town=function(){room='outdoors';originalTown();tidyTown();if(isCustom()){for(const o of objects.filter(o=>o.action==='outdoorSit'||o.action==='flowerCart')){if(valid(o.doorX,o.doorY))continue;const x=o.doorX,y=o.doorY;outer:for(let d=4;d<=32;d+=4){for(const [a,b] of [[0,d],[-d,0],[d,0],[-d,d],[d,d],[0,-d]])if(valid(x+a,y+b)){o.doorX=x+a;o.doorY=y+b;break outer}}}}if(!valid(pos.x,pos.y)){pos=findSpawn();if(!valid(pos.x,pos.y)){for(let y=18;y<H-5;y+=4){let found=false;for(let x=6;x<W-5;x+=4)if(valid(x,y)){pos={x,y};found=true;break}if(found)break}}}fit()};
   home=function(){room='residence';originalHome();if(scene==='home')room='residence';fit()};
   function roomShell(name){
     scene='home';room=name;W=304;H=224;objects=[];blocks=[];ground=canvas(W,H);g=ground.getContext('2d');
@@ -163,6 +190,8 @@
   function coffee(){panel('<h2>花溪咖啡馆</h2><p>今天想喝点什么？</p><button id="teaCup">红茶</button> <button id="coffeeCup">咖啡</button> <button id="milkCup">热牛奶</button><p>虚拟饮品，不产生真实消费。</p>');for(const [id,n] of [['teaCup','红茶'],['coffeeCup','咖啡'],['milkCup','热牛奶']])$(id).onclick=()=>{close();notify('你点了一杯'+n+'，在店里休息一下吧')}}
   action=function(o){if(!o||!o.action)return;
     if(isCustom()&&['home','cafe','bank','archive','closet'].includes(o.action)){reach(o,()=>enter(o.action));return}
+    if(isCustom()&&o.action==='outdoorSit'){reach(o,()=>notify('在街边坐一会儿，看看小镇风景'));return}
+    if(isCustom()&&o.action==='flowerCart'){reach(o,()=>panel('<h2>街角花车</h2><p>今天摆出了粉色花束、奶油色小花和绿色枝叶。这里暂时是观赏摊位。</p>'));return}
     if(scene==='home'){
       if(o.action==='exit'){reach(o,()=>town());return}
       if(o.action==='ledger'){reach(o,ledger);return}if(o.action==='dress'||o.action==='closet'){reach(o,dress);return}if(o.action==='coffee'){reach(o,coffee);return}if(o.action==='archiveRead'){reach(o,archiveRead);return}
