@@ -1,0 +1,588 @@
+{
+  "version": 1,
+  "owner": "day:2026-12-10",
+  "pageSize": {
+    "width": 600,
+    "height": 850
+  },
+  "assets": {
+    "lunch": "journal-media/ordinary/2026-12-10/lunch.webp",
+    "dinner": "journal-media/ordinary/2026-12-10/dinner.webp",
+    "grid-note": "assets/journal/lizzzi/grid-note.png",
+    "pin-note": "assets/journal/lizzzi/pin-note.png",
+    "book-note": "assets/journal/lizzzi/book-note.png",
+    "list-note": "assets/journal/lizzzi/list-note.png",
+    "lavender-note": "assets/journal/lizzzi/lavender-note.png",
+    "square-frame": "assets/journal/lizzzi/square-frame.png",
+    "cost-slip": "journal-media/ordinary/2026-12-04/cost-slip.webp",
+    "postmark": "assets/journal/stickers/postmark.svg",
+    "drink": "journal-media/ordinary/2026-12-10/drink.webp",
+    "breakfast": "journal-media/ordinary/2026-12-10/breakfast.webp"
+  },
+  "record": {
+    "id": "dec10",
+    "date": "2026-12-10",
+    "title": "烫烫的那杯，清甜的玉米",
+    "small": "地铁站买了八块的早餐，晚上把剩菜打包留到明天。",
+    "coverImage": "@dinner",
+    "events": [
+      {
+        "title": "早餐",
+        "topic": "生活",
+        "body": "在武昌火车站的地铁站里，本来只想买瓶牛奶配带的半块面包。牛奶六块九，套餐八块，就加了包子和鸡蛋。牛肉包子只咬了一两口，面包泡了牛奶倒不错。",
+        "src": "@breakfast"
+      },
+      {
+        "title": "素汤粉和鸭腿",
+        "topic": "午饭",
+        "body": "买了素汤粉和鸭腿。帮着搬东西折腾了快一个小时，午饭差点泡发。",
+        "src": "@lunch"
+      },
+      {
+        "title": "烫烫的那杯",
+        "topic": "生活",
+        "body": "搬东西搬得小腹痛、腰酸。吃了东西坐下来歇了一会儿，好了一点。男朋友帮我点了杯我特意要求做得烫烫的热饮。店员还送了暖宝宝，贴上舒服不少。",
+        "src": "@drink"
+      },
+      {
+        "title": "清甜的是玉米",
+        "topic": "晚饭",
+        "body": "周睿泽爸爸送了鱼籽烧豆腐，有点腥，不辣。我妈送的玉米排骨汤太浓、排骨太肥，玉米倒清甜。鸡爪入味但偏咸，青菜闷久了。剩菜打包明天中午吃；前两天剩的小金桔也吃完了。",
+        "src": "@dinner"
+      }
+    ],
+    "expenses": {
+      "currency": "CNY",
+      "asOf": "已知小计",
+      "total": 18.79,
+      "items": [
+        {
+          "name": "早餐套餐",
+          "amount": 8
+        },
+        {
+          "name": "共享单车",
+          "amount": 1.79
+        },
+        {
+          "name": "地铁通勤（往返）",
+          "amount": 9
+        }
+      ]
+    },
+    "calendar": {
+      "caption": "午饭差点泡发，晚饭的玉米倒清甜。",
+      "media": [
+        {
+          "src": "@dinner",
+          "alt": "家里送来的晚饭",
+          "frame": "cutout"
+        },
+        {
+          "src": "@lunch",
+          "alt": "素汤粉和鸭腿",
+          "frame": "stamp"
+        }
+      ]
+    }
+  },
+  "pages": [
+    {
+      "id": "breakfast",
+      "title": "多一块一的早餐",
+      "templateId": "free",
+      "pageNumber": false,
+      "palette": {
+        "sheet": "#f0e7dc",
+        "ink": "#4c3d32"
+      },
+      "elements": [
+        {
+          "id": "paper",
+          "type": "illustration",
+          "src": "@book-note",
+          "x": 35,
+          "y": 143,
+          "width": 505,
+          "height": 527,
+          "rotation": -5,
+          "z": 2,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "slip",
+          "type": "illustration",
+          "src": "@list-note",
+          "x": 271,
+          "y": 541,
+          "width": 283,
+          "height": 231,
+          "rotation": 8,
+          "z": 4,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "date",
+          "type": "text",
+          "x": 58,
+          "y": 42,
+          "width": 300,
+          "height": 43,
+          "content": "12.10  星期四",
+          "font": "hand-xiaolai",
+          "fontSize": 26,
+          "lineHeight": 1.33,
+          "rotation": -4,
+          "color": "#69745d",
+          "z": 8
+        },
+        {
+          "id": "h",
+          "type": "text",
+          "x": 62,
+          "y": 103,
+          "width": 470,
+          "height": 65,
+          "content": "多一块一的早餐",
+          "font": "hand-xiaolai",
+          "fontSize": 43,
+          "lineHeight": 1.33,
+          "rotation": -3,
+          "color": "#4c3d32",
+          "z": 8
+        },
+        {
+          "id": "price",
+          "type": "text",
+          "x": 78,
+          "y": 248,
+          "width": 395,
+          "height": 188,
+          "content": "在武昌火车站的地铁站里，本来只想买瓶牛奶配我自己带的半块面包。牛奶单买六块九，加一个包子和一个鸡蛋也才八块，我就买了套餐。",
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.33,
+          "rotation": -5,
+          "color": "#4c3d32",
+          "z": 8
+        },
+        {
+          "id": "bite",
+          "type": "text",
+          "x": 306,
+          "y": 598,
+          "width": 205,
+          "height": 125,
+          "content": "牛肉包子不好吃，只咬了一两口。倒是面包泡了牛奶，挺好吃的。",
+          "font": "hand-xiaolai",
+          "fontSize": 20,
+          "lineHeight": 1.33,
+          "rotation": 8,
+          "color": "#4c3d32",
+          "z": 8
+        },
+        {
+          "id": "toast",
+          "type": "photo",
+          "src": "@breakfast",
+          "alt": "拎在手上的早餐套餐",
+          "x": 75,
+          "y": 468,
+          "width": 185,
+          "height": 240,
+          "rotation": -10,
+          "objectFit": "contain",
+          "frame": "plain",
+          "z": 6
+        }
+      ]
+    },
+    {
+      "id": "lunch",
+      "title": "差点泡发的午饭",
+      "templateId": "free",
+      "pageNumber": false,
+      "palette": {
+        "sheet": "#ecebe1",
+        "ink": "#4c3d32"
+      },
+      "elements": [
+        {
+          "id": "pale",
+          "type": "illustration",
+          "src": "@grid-note",
+          "x": 251,
+          "y": 103,
+          "width": 304,
+          "height": 544,
+          "rotation": 5,
+          "z": 2,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "mount",
+          "type": "illustration",
+          "src": "@square-frame",
+          "x": 48,
+          "y": 124,
+          "width": 328,
+          "height": 441,
+          "rotation": -5,
+          "z": 3,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "soup",
+          "type": "photo",
+          "src": "@lunch",
+          "x": 62,
+          "y": 139,
+          "width": 301,
+          "height": 410,
+          "rotation": -5,
+          "z": 4,
+          "objectFit": "contain",
+          "alt": "办公室的素汤粉和鸭腿",
+          "frame": "plain"
+        },
+        {
+          "id": "note",
+          "type": "illustration",
+          "src": "@pin-note",
+          "x": 31,
+          "y": 578,
+          "width": 527,
+          "height": 211,
+          "rotation": -4,
+          "z": 6,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "h",
+          "type": "text",
+          "x": 71,
+          "y": 41,
+          "width": 470,
+          "height": 57,
+          "content": "差点泡发的午饭",
+          "font": "hand-xiaolai",
+          "fontSize": 40,
+          "lineHeight": 1.33,
+          "rotation": 2,
+          "color": "#46594d",
+          "z": 8
+        },
+        {
+          "id": "tag",
+          "type": "text",
+          "x": 399,
+          "y": 221,
+          "width": 141,
+          "height": 118,
+          "content": "素汤粉\n＋鸭腿",
+          "font": "hand-xiaolai",
+          "fontSize": 30,
+          "lineHeight": 1.33,
+          "rotation": 5,
+          "color": "#46594d",
+          "z": 8
+        },
+        {
+          "id": "body",
+          "type": "text",
+          "x": 74,
+          "y": 619,
+          "width": 439,
+          "height": 105,
+          "content": "午饭买了素汤粉加鸭腿。帮着搬东西，折腾了快一个小时，回去只想：这粉不会泡发了吧！",
+          "font": "hand-xiaolai",
+          "fontSize": 24,
+          "lineHeight": 1.33,
+          "rotation": -4,
+          "color": "#4c3d32",
+          "z": 8
+        }
+      ]
+    },
+    {
+      "id": "warm",
+      "title": "烫烫的那杯",
+      "templateId": "free",
+      "pageNumber": false,
+      "palette": {
+        "sheet": "#ede5e5",
+        "ink": "#4c3d32"
+      },
+      "elements": [
+        {
+          "id": "rose",
+          "type": "illustration",
+          "src": "@lavender-note",
+          "x": 254,
+          "y": 109,
+          "width": 309,
+          "height": 536,
+          "rotation": 6,
+          "z": 2,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "card",
+          "type": "illustration",
+          "src": "@book-note",
+          "x": 50,
+          "y": 620,
+          "width": 481,
+          "height": 157,
+          "rotation": -4,
+          "z": 4,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "h",
+          "type": "text",
+          "x": 69,
+          "y": 59,
+          "width": 450,
+          "height": 73,
+          "content": "烫烫的那杯",
+          "font": "hand-xiaolai",
+          "fontSize": 46,
+          "lineHeight": 1.33,
+          "rotation": -3,
+          "color": "#734958",
+          "z": 8
+        },
+        {
+          "id": "body",
+          "type": "text",
+          "x": 330,
+          "y": 222,
+          "width": 197,
+          "height": 356,
+          "content": "搬了领导那个特别重的东西，小腹和腰都有点痛。坐下来歇一会儿，好多了。\n\n男朋友给我点了杯热的「烟火易冷」。热度是我自己特意要求的，拿到手烫烫的，好喝！",
+          "font": "hand-xiaolai",
+          "fontSize": 21,
+          "lineHeight": 1.33,
+          "rotation": 6,
+          "color": "#4c3d32",
+          "z": 8
+        },
+        {
+          "id": "gift",
+          "type": "text",
+          "x": 90,
+          "y": 657,
+          "width": 400,
+          "height": 84,
+          "content": "店员还主动送了我一个暖宝宝。贴上以后，舒服不少。",
+          "font": "hand-xiaolai",
+          "fontSize": 23,
+          "lineHeight": 1.33,
+          "rotation": -4,
+          "color": "#4c3d32",
+          "z": 8
+        },
+        {
+          "id": "drink",
+          "type": "photo",
+          "src": "@drink",
+          "alt": "一杯热的烟火易冷",
+          "x": 44,
+          "y": 147,
+          "width": 273,
+          "height": 437,
+          "rotation": -7,
+          "objectFit": "contain",
+          "frame": "plain",
+          "z": 3
+        }
+      ]
+    },
+    {
+      "id": "dinner",
+      "title": "清甜的是玉米",
+      "templateId": "free",
+      "pageNumber": false,
+      "palette": {
+        "sheet": "#f2e4cf",
+        "ink": "#4c3d32"
+      },
+      "elements": [
+        {
+          "id": "base",
+          "type": "illustration",
+          "src": "@book-note",
+          "x": 34,
+          "y": 91,
+          "width": 529,
+          "height": 371,
+          "rotation": 4,
+          "z": 2,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "photo",
+          "type": "photo",
+          "src": "@dinner",
+          "x": 49,
+          "y": 107,
+          "width": 507,
+          "height": 289,
+          "rotation": 4,
+          "z": 3,
+          "objectFit": "contain",
+          "alt": "家里送来的晚饭",
+          "frame": "plain"
+        },
+        {
+          "id": "note",
+          "type": "illustration",
+          "src": "@grid-note",
+          "x": 47,
+          "y": 435,
+          "width": 498,
+          "height": 326,
+          "rotation": -4,
+          "z": 4,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "end",
+          "type": "illustration",
+          "src": "@list-note",
+          "x": 290,
+          "y": 706,
+          "width": 267,
+          "height": 116,
+          "rotation": 6,
+          "z": 6,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "h",
+          "type": "text",
+          "x": 69,
+          "y": 36,
+          "width": 448,
+          "height": 63,
+          "content": "清甜的是玉米",
+          "font": "hand-xiaolai",
+          "fontSize": 42,
+          "lineHeight": 1.33,
+          "rotation": -3,
+          "color": "#825832",
+          "z": 8
+        },
+        {
+          "id": "body",
+          "type": "text",
+          "x": 93,
+          "y": 481,
+          "width": 398,
+          "height": 210,
+          "content": "周睿泽爸爸送的鱼籽烧豆腐有点腥，也不辣。我妈送的玉米排骨汤太浓了，排骨偏肥，倒是玉米清清甜甜的。鸡爪挺入味，就是有点咸；青菜闷久了，也一般。",
+          "font": "hand-xiaolai",
+          "fontSize": 23,
+          "lineHeight": 1.33,
+          "rotation": -4,
+          "color": "#4c3d32",
+          "z": 8
+        },
+        {
+          "id": "endText",
+          "type": "text",
+          "x": 308,
+          "y": 734,
+          "width": 230,
+          "height": 69,
+          "content": "剩菜打包，明天中午吃。\n前两天剩的小金桔也吃完了。",
+          "font": "hand-xiaolai",
+          "fontSize": 17,
+          "lineHeight": 1.33,
+          "rotation": 6,
+          "color": "#4c3d32",
+          "z": 8
+        }
+      ]
+    },
+    {
+      "id": "expenses",
+      "title": "今日花销",
+      "templateId": "free",
+      "pageNumber": false,
+      "palette": {
+        "sheet": "#edece7",
+        "ink": "#4c3d32"
+      },
+      "elements": [
+        {
+          "id": "cost",
+          "type": "illustration",
+          "src": "@cost-slip",
+          "x": 76,
+          "y": 164,
+          "width": 432,
+          "height": 535,
+          "rotation": -3,
+          "z": 2,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "seal",
+          "type": "illustration",
+          "src": "@postmark",
+          "x": 387,
+          "y": 103,
+          "width": 112,
+          "height": 112,
+          "rotation": 16,
+          "z": 3,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "h",
+          "type": "text",
+          "x": 93,
+          "y": 71,
+          "width": 415,
+          "height": 71,
+          "content": "今日花销",
+          "font": "hand-xiaolai",
+          "fontSize": 44,
+          "lineHeight": 1.33,
+          "rotation": -3,
+          "color": "#46594d",
+          "z": 8
+        },
+        {
+          "id": "sum",
+          "type": "text",
+          "x": 136,
+          "y": 281,
+          "width": 328,
+          "height": 229,
+          "content": "早餐套餐　¥8.00\n共享单车　¥1.79\n地铁通勤　¥9.00\n\n已知小计　¥18.79",
+          "font": "hand-xiaolai",
+          "fontSize": 27,
+          "lineHeight": 1.33,
+          "rotation": -3,
+          "color": "#46594d",
+          "z": 8
+        }
+      ]
+    }
+  ]
+}
