@@ -1,0 +1,616 @@
+{
+  "version": 1,
+  "owner": "day:2026-12-11",
+  "pageSize": {
+    "width": 600,
+    "height": 850
+  },
+  "assets": {
+    "breakfast": "journal-media/ordinary/2026-12-11/breakfast.webp",
+    "hotpot": "journal-media/ordinary/2026-12-11/hotpot.webp",
+    "tea": "journal-media/ordinary/2026-12-11/tea.webp",
+    "book-note": "assets/journal/lizzzi/book-note.png",
+    "lavender-note": "assets/journal/lizzzi/lavender-note.png",
+    "list-note": "assets/journal/lizzzi/list-note.png",
+    "pin-note": "assets/journal/lizzzi/pin-note.png",
+    "square-frame": "assets/journal/lizzzi/square-frame.png",
+    "paper": "journal-media/ordinary/2026-12-04/cost-slip.webp",
+    "seal": "assets/journal/stickers/postmark.svg",
+    "sprig": "assets/journal/stickers/sprig.svg",
+    "berry": "assets/journal/stickers/berry.svg",
+    "stars": "assets/journal/stickers/stars.svg"
+  },
+  "record": {
+    "id": "dec11",
+    "date": "2026-12-11",
+    "title": "临时开了一锅",
+    "small": "馒头留到中午；晚上去了周睿泽爸妈家，临时改吃火锅。",
+    "coverImage": "@hotpot",
+    "events": [
+      {
+        "title": "馒头留到中午",
+        "topic": "早餐",
+        "body": "又买了八块钱的早餐套餐。中午没主食，这次就选了馒头、茶叶蛋和牛奶，把馒头留到中午。早上吃的是自己带的面包，还剩五分之二多一点；茶叶蛋只吃了蛋白。",
+        "src": "@breakfast"
+      },
+      {
+        "title": "临时开了一锅",
+        "topic": "晚饭",
+        "body": "本来想去周睿泽爸妈家吃他爸做的饭，还想让他多做点带回来下周吃。结果周睿泽压根没跟爸妈说我们要回来，他爸妈没做饭！临时改吃火锅，买了 120 元的山姆肥牛卷。后来倒是说好了，以后每周五晚上都过来吃。",
+        "src": "@hotpot"
+      },
+      {
+        "title": "挑水果",
+        "topic": "日常",
+        "body": "本来还在纠结葡萄、蓝莓和网纹瓜。果冻橙每回买都觉得也就那样，前两天的小金桔倒还行。想吃甜一点、又真有果味的，最好一洗就能吃，最后下单了红颜草莓。"
+      },
+      {
+        "title": "白雾红尘",
+        "topic": "饮品",
+        "body": "晚上还点了一杯热的白雾红尘，大杯微糖。",
+        "src": "@tea"
+      },
+      {
+        "title": "随记",
+        "topic": "日常",
+        "body": "今天还在。"
+      }
+    ],
+    "expenses": {
+      "currency": "CNY",
+      "asOf": "已知小计",
+      "total": 17.9,
+      "items": [
+        {
+          "name": "早餐套餐",
+          "amount": 8
+        },
+        {
+          "name": "早上地铁",
+          "amount": 4.5
+        },
+        {
+          "name": "晚上地铁",
+          "amount": 5.4
+        }
+      ]
+    },
+    "calendar": {
+      "caption": "本来想蹭饭，结果临时开了个火锅。以后周五晚上去吃饭。",
+      "media": [
+        {
+          "src": "@hotpot",
+          "alt": "周五的火锅",
+          "frame": "cutout"
+        },
+        {
+          "src": "@tea",
+          "alt": "晚上喝的热茶",
+          "frame": "stamp"
+        }
+      ]
+    }
+  },
+  "pages": [
+    {
+      "id": "morning",
+      "title": "馒头留到中午",
+      "templateId": "free",
+      "pageNumber": false,
+      "paper": "cotton",
+      "palette": {
+        "sheet": "#e4dbd0",
+        "ink": "#493931"
+      },
+      "elements": [
+        {
+          "id": "book-sheet",
+          "type": "illustration",
+          "src": "@book-note",
+          "x": 238,
+          "y": 178,
+          "width": 335,
+          "height": 544,
+          "rotation": 3,
+          "z": 1,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "paper-back",
+          "type": "illustration",
+          "src": "@paper",
+          "x": 17,
+          "y": 72,
+          "width": 264,
+          "height": 630,
+          "rotation": -5,
+          "z": 1.5,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "breakfast-img",
+          "type": "photo",
+          "src": "@breakfast",
+          "x": 35,
+          "y": 147,
+          "width": 241,
+          "height": 429,
+          "rotation": -5,
+          "z": 3,
+          "objectFit": "contain",
+          "alt": "办公室里的面包和牛奶"
+        },
+        {
+          "id": "tape-top",
+          "type": "decoration",
+          "shape": "washi",
+          "x": 97,
+          "y": 136,
+          "width": 96,
+          "height": 29,
+          "rotation": 6,
+          "background": "#d6a5a6",
+          "opacity": 0.75,
+          "z": 8
+        },
+        {
+          "id": "tape-low",
+          "type": "decoration",
+          "shape": "washi",
+          "x": 191,
+          "y": 551,
+          "width": 88,
+          "height": 29,
+          "rotation": -15,
+          "background": "#a6adb0",
+          "opacity": 0.75,
+          "z": 8
+        },
+        {
+          "id": "plant",
+          "type": "illustration",
+          "src": "@sprig",
+          "x": 45,
+          "y": 540,
+          "width": 163,
+          "height": 217,
+          "rotation": -24,
+          "z": 5,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "date",
+          "type": "text",
+          "x": 43,
+          "y": 36,
+          "width": 300,
+          "height": 55,
+          "content": "12.11  周五",
+          "font": "hand-xiaolai",
+          "fontSize": 27,
+          "rotation": -4,
+          "z": 8,
+          "color": "#493931",
+          "lineHeight": 1.32
+        },
+        {
+          "id": "h",
+          "type": "text",
+          "x": 276,
+          "y": 101,
+          "width": 300,
+          "height": 67,
+          "content": "馒头留到中午",
+          "font": "hand-xiaolai",
+          "fontSize": 43,
+          "rotation": 3,
+          "z": 8,
+          "color": "#493931",
+          "lineHeight": 1.32
+        },
+        {
+          "id": "body",
+          "type": "text",
+          "x": 302,
+          "y": 278,
+          "width": 238,
+          "height": 380,
+          "content": "又买了八块钱的早餐套餐。\n\n中午没主食，这次选了馒头、茶叶蛋和牛奶，把馒头留到中午。\n\n早上吃的是自己带的面包，还剩五分之二多一点；茶叶蛋只吃了蛋白。",
+          "font": "hand-xiaolai",
+          "fontSize": 23,
+          "rotation": 3,
+          "z": 8,
+          "color": "#493931",
+          "lineHeight": 1.32
+        }
+      ]
+    },
+    {
+      "id": "dinner",
+      "title": "临时开了一锅",
+      "templateId": "free",
+      "pageNumber": false,
+      "paper": "cotton",
+      "palette": {
+        "sheet": "#e4ded0",
+        "ink": "#493931"
+      },
+      "elements": [
+        {
+          "id": "torn",
+          "type": "illustration",
+          "src": "@paper",
+          "x": 21,
+          "y": 326,
+          "width": 527,
+          "height": 468,
+          "rotation": -6,
+          "z": 1,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "frame",
+          "type": "illustration",
+          "src": "@square-frame",
+          "x": 37,
+          "y": 86,
+          "width": 532,
+          "height": 431,
+          "rotation": 3,
+          "z": 2,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "shot",
+          "type": "photo",
+          "src": "@hotpot",
+          "x": 48,
+          "y": 92,
+          "width": 504,
+          "height": 378,
+          "rotation": 3,
+          "z": 3,
+          "objectFit": "contain",
+          "alt": "临时开锅，桌上的火锅与菜"
+        },
+        {
+          "id": "washi",
+          "type": "decoration",
+          "shape": "washi",
+          "x": 423,
+          "y": 97,
+          "width": 114,
+          "height": 29,
+          "rotation": -12,
+          "background": "#c29380",
+          "opacity": 0.75,
+          "z": 8
+        },
+        {
+          "id": "pin",
+          "type": "illustration",
+          "src": "@pin-note",
+          "x": 399,
+          "y": 429,
+          "width": 151,
+          "height": 149,
+          "rotation": -9,
+          "z": 6,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "price",
+          "type": "text",
+          "x": 423,
+          "y": 473,
+          "width": 107,
+          "height": 81,
+          "content": "山姆肥牛卷\n¥120",
+          "font": "hand-xiaolai",
+          "fontSize": 20,
+          "rotation": -9,
+          "z": 9,
+          "color": "#493931",
+          "lineHeight": 1.29
+        },
+        {
+          "id": "seal",
+          "type": "illustration",
+          "src": "@seal",
+          "x": 34,
+          "y": 400,
+          "width": 87,
+          "height": 87,
+          "rotation": -11,
+          "z": 5,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "h",
+          "type": "text",
+          "x": 60,
+          "y": 17,
+          "width": 470,
+          "height": 71,
+          "content": "临时开了一锅",
+          "font": "hand-xiaolai",
+          "fontSize": 44,
+          "rotation": -2,
+          "z": 8,
+          "color": "#493931",
+          "lineHeight": 1.32
+        },
+        {
+          "id": "body",
+          "type": "text",
+          "x": 85,
+          "y": 535,
+          "width": 421,
+          "height": 245,
+          "content": "本来想去周睿泽爸妈家吃他爸做的饭，还想让他多做点，带回来下周吃。结果周睿泽压根没跟爸妈说我们要回来，他爸妈没做饭！\n\n临时改吃火锅。后来倒是说好了，以后每周五晚上都过来吃。",
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "rotation": -4,
+          "z": 8,
+          "color": "#493931",
+          "lineHeight": 1.32
+        }
+      ]
+    },
+    {
+      "id": "evening",
+      "title": "想吃点有果味的",
+      "templateId": "free",
+      "pageNumber": false,
+      "paper": "cotton",
+      "palette": {
+        "sheet": "#e3dbe1",
+        "ink": "#493931"
+      },
+      "elements": [
+        {
+          "id": "list",
+          "type": "illustration",
+          "src": "@lavender-note",
+          "x": 28,
+          "y": 212,
+          "width": 314,
+          "height": 483,
+          "rotation": -3,
+          "z": 2,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "frame",
+          "type": "illustration",
+          "src": "@square-frame",
+          "x": 302,
+          "y": 295,
+          "width": 267,
+          "height": 352,
+          "rotation": 5,
+          "z": 3,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "tea-shot",
+          "type": "photo",
+          "src": "@tea",
+          "x": 318,
+          "y": 303,
+          "width": 229,
+          "height": 305,
+          "rotation": 5,
+          "z": 4,
+          "objectFit": "contain",
+          "alt": "白雾红尘热奶茶"
+        },
+        {
+          "id": "washi-top",
+          "type": "decoration",
+          "shape": "washi",
+          "x": 397,
+          "y": 288,
+          "width": 123,
+          "height": 29,
+          "rotation": -11,
+          "background": "#c6abc9",
+          "opacity": 0.75,
+          "z": 8
+        },
+        {
+          "id": "berry",
+          "type": "illustration",
+          "src": "@berry",
+          "x": 44,
+          "y": 112,
+          "width": 95,
+          "height": 103,
+          "rotation": -13,
+          "z": 4,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "star",
+          "type": "illustration",
+          "src": "@stars",
+          "x": 385,
+          "y": 113,
+          "width": 139,
+          "height": 142,
+          "rotation": 9,
+          "z": 2,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "h",
+          "type": "text",
+          "x": 34,
+          "y": 35,
+          "width": 520,
+          "height": 71,
+          "content": "想吃点有果味的",
+          "font": "hand-xiaolai",
+          "fontSize": 44,
+          "rotation": -2,
+          "z": 8,
+          "color": "#493931",
+          "lineHeight": 1.32
+        },
+        {
+          "id": "body",
+          "type": "text",
+          "x": 110,
+          "y": 322,
+          "width": 181,
+          "height": 340,
+          "content": "本来在葡萄、蓝莓和网纹瓜之间挑。果冻橙每回买都觉得也就那样，前两天的小金桔倒还行。想吃甜一点、又真有果味的，最好一洗就能吃，最后下单了红颜草莓。",
+          "font": "hand-xiaolai",
+          "fontSize": 22,
+          "rotation": -3,
+          "z": 8,
+          "color": "#493931",
+          "lineHeight": 1.32
+        },
+        {
+          "id": "caption",
+          "type": "text",
+          "x": 325,
+          "y": 668,
+          "width": 253,
+          "height": 89,
+          "content": "白雾红尘\n大杯，热的，微糖。",
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "rotation": 6,
+          "z": 8,
+          "color": "#493931",
+          "lineHeight": 1.32
+        }
+      ]
+    },
+    {
+      "id": "expenses",
+      "title": "今日花销",
+      "templateId": "free",
+      "pageNumber": false,
+      "paper": "cotton",
+      "palette": {
+        "sheet": "#e6e1d6",
+        "ink": "#493931"
+      },
+      "elements": [
+        {
+          "id": "base",
+          "type": "illustration",
+          "src": "@paper",
+          "x": 55,
+          "y": 108,
+          "width": 503,
+          "height": 650,
+          "rotation": -5,
+          "z": 1,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "list",
+          "type": "illustration",
+          "src": "@list-note",
+          "x": 99,
+          "y": 208,
+          "width": 377,
+          "height": 515,
+          "rotation": 2,
+          "z": 2,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "seal",
+          "type": "illustration",
+          "src": "@seal",
+          "x": 371,
+          "y": 97,
+          "width": 128,
+          "height": 128,
+          "rotation": 21,
+          "z": 6,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "h",
+          "type": "text",
+          "x": 76,
+          "y": 54,
+          "width": 390,
+          "height": 70,
+          "content": "今日花销",
+          "font": "hand-xiaolai",
+          "fontSize": 43,
+          "rotation": -4,
+          "z": 8,
+          "color": "#493931",
+          "lineHeight": 1.32
+        },
+        {
+          "id": "cost",
+          "type": "text",
+          "x": 147,
+          "y": 337,
+          "width": 305,
+          "height": 235,
+          "content": "早餐套餐　¥8.00\n早上地铁　¥4.50\n晚上地铁　¥5.40\n\n已知小计　¥17.90",
+          "font": "hand-xiaolai",
+          "fontSize": 28,
+          "rotation": 2,
+          "z": 8,
+          "color": "#493931",
+          "lineHeight": 1.32
+        },
+        {
+          "id": "note",
+          "type": "text",
+          "x": 145,
+          "y": 609,
+          "width": 295,
+          "height": 58,
+          "content": "晚上的骑车费用还没记。",
+          "font": "hand-xiaolai",
+          "fontSize": 20,
+          "rotation": 2,
+          "z": 8,
+          "color": "#493931",
+          "lineHeight": 1.32
+        },
+        {
+          "id": "quiet",
+          "type": "text",
+          "x": 111,
+          "y": 754,
+          "width": 250,
+          "height": 46,
+          "content": "今天还在。",
+          "font": "hand-xiaolai",
+          "fontSize": 20,
+          "rotation": -3,
+          "z": 8,
+          "color": "#493931",
+          "lineHeight": 1.32
+        }
+      ]
+    }
+  ]
+}
