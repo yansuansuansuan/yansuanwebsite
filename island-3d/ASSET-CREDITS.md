@@ -11,3 +11,7 @@
 只引入上述授权明确的素材及其模型加载器，不复制来源项目作者的个人资料、界面或未经授权的第三方资源。GLB 原始二进制以 base64 模块储存，供同源 GLTFLoader 解析，不依赖第三方 CDN。
 
 此版本保留原有角色控制、寻路、碰撞及室内场景；新增物件与树木位置采用独立对象。浏览器渲染与设备性能尚待实际验收。
+
+## V0.3 新增
+
+Kenney Furniture Kit 2.0（CC0 1.0），来自 https://github.com/Hidencod/tge-assets 的 packs/furniture-kit/，官方 https://kenney.nl/assets/furniture-kit 。新增 beddouble、desk、bookcaseopen、loungesofa、chaircushion、tableround、lamproundfloor、pottedplant、ruground、kitchencoffeemachine、kitchencabinet、sidetabledrawers 共12个原始GLB文件，以 furniture-v3.js 同源加载。地表纹理、庭院围栏、光影与水面由本项目制作。逻辑测试使用 Three.js 几何和 GLB 元数据的包围盒代理，不等同于实际 WebGL 渲染验收。
