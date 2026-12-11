@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import {OrbitControls} from './vendor/OrbitControls.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
+import {mergeGeometries} from './vendor/utils/BufferGeometryUtils.js';
 import furnitureURLs from './assets/furniture-v3.js';
 import decorURLs from './assets/decor-v4.js';
 import villageURLs from './assets/village-v4.js';
@@ -163,8 +164,9 @@ function resize(){const a=innerWidth/innerHeight,s=innerWidth<600?12:13;camera.l
 function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;const ox=pos.x,oz=pos.z,dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),dz=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup')),speed=keys.has('shift')?5.4:3.5;if(dx||dz){const f=new THREE.Vector3();camera.getWorldDirection(f);f.y=0;f.normalize();const right=new THREE.Vector3(-f.z,0,f.x);const v=right.multiplyScalar(dx).add(f.multiplyScalar(-dz)).normalize();step(v.x*speed*dt,v.z*speed*dt)}else if(route.length){const q=route[0],x=q.x-pos.x,z=q.z-pos.z,d=Math.hypot(x,z);if(d<.07){route.shift();if(!route.length&&arrival){const fn=arrival;arrival=null;fn()}}else{const l=Math.min(d,speed*dt);step(x/d*l,z/d*l);if(Math.hypot(pos.x-ox,pos.z-oz)<1e-5&&dt>0){route=[];arrival=null}}}
 water.map.offset.y=now*.000012;water.map.offset.x=Math.sin(now*.00015)*.02;
 const delta=Math.hypot(pos.x-ox,pos.z-oz);if(delta>.002){body.rotation.y=Math.atan2(pos.x-ox,pos.z-oz);phase+=delta*10}legs.forEach((o,i)=>o.rotation.x=delta>.002?Math.sin(phase+i*Math.PI)*.65:0);arms.forEach((o,i)=>o.rotation.x=delta>.002?-Math.sin(phase+i*Math.PI)*.45:0);if(avatarMixer){let role=delta>.002?(speed>4?'run':'walk'):'idle';if(role!==avatarState){avatarActions[avatarState]?.fadeOut(.18);avatarActions[role]?.reset().fadeIn(.18).play();avatarState=role}avatarMixer.update(dt)}
-player.position.set(pos.x,mode==='out'&&Math.abs(pos.x-bx)<2.2&&Math.abs(pos.z-bridgeZ)<bridgeHalf?.24:.03,pos.z);ripples.forEach(({o,z,phase})=>{o.position.z=z+.25*Math.sin(now*.0007+phase);o.material.opacity=.23+.18*Math.sin(now*.0015+phase)});if(follow){const target=new THREE.Vector3(pos.x,0,pos.z),shift=target.sub(ctl.target).multiplyScalar(Math.min(1,dt*4));ctl.target.add(shift);camera.position.add(shift)}ctl.update();const n=nearest();$('act').textContent=n?n.name+' · E':'互动 E';renderer.render(scene,camera);requestAnimationFrame(frame)}
-window.__islandQA={pass,plan,get furnitureCount(){return furniture.size},get roomActions(){return roomActions.slice()},get assetStatus(){return {...assetStatus}},get pos(){return {...pos}},get route(){return route.slice()},get mode(){return mode},landmarks,room,exitRoom,renderer};$('loading').textContent='正在加载独立3D美术模型…';requestAnimationFrame(frame);
+player.position.set(pos.x,mode==='out'&&Math.abs(pos.x-bx)<2.2&&Math.abs(pos.z-bridgeZ)<bridgeHalf?.24:.03,pos.z);ripples.forEach(({o,z,phase})=>{o.position.z=z+.25*Math.sin(now*.0007+phase);o.material.opacity=.23+.18*Math.sin(now*.0015+phase)});if(follow){const target=new THREE.Vector3(pos.x,0,pos.z),shift=target.sub(ctl.target).multiplyScalar(Math.min(1,dt*4));ctl.target.add(shift);camera.position.add(shift)}ctl.update();const n=nearest();$('act').textContent=n?n.name+' · E':'互动 E';if(!qaPaused)renderer.render(scene,camera);requestAnimationFrame(frame)}
+let qaPaused=false;
+window.__islandQA={pass,plan,capture(){qaPaused=true;renderer.render(scene,camera);return renderer.domElement.toDataURL('image/png')},resume(){qaPaused=false},get furnitureCount(){return furniture.size},get roomActions(){return roomActions.slice()},get assetStatus(){return {...assetStatus}},get pos(){return {...pos}},get route(){return route.slice()},get mode(){return mode},landmarks,room,exitRoom,renderer};$('loading').textContent='正在加载独立3D美术模型…';requestAnimationFrame(frame);
 // Actual CC0 authored geometry; assets live locally as binary data modules.
 // Keep existing usable geometry until each imported asset is ready.
 const loader=new GLTFLoader();
@@ -172,11 +174,40 @@ const loadModel=async name=>{try{const {default:url}=await import('./assets/'+na
 function fitted(gltf,height){const source=gltf.scene.clone(true);source.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(source),sz=b.getSize(new THREE.Vector3()),center=b.getCenter(new THREE.Vector3());if(sz.y<.001)throw Error('empty model');const f=height/sz.y,holder=new THREE.Group();source.scale.multiplyScalar(f);source.position.add(new THREE.Vector3(-center.x*f,-b.min.y*f,-center.z*f));holder.add(source);source.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});return holder}
 function instantiate(gltf,placements){const result=[];for(const p of placements){const g=fitted(gltf,p.h);g.position.set(p.x,0,p.z);g.rotation.y=p.yaw??0;outside.add(g);result.push(g)}return result}
 
+
+function batchScenery(){
+ // Merge only static scenery, preserving independent landmark objects and collision records.
+ const excluded=new Set([riverMesh,...landmarks.map(d=>d.g),...ripples.map(d=>d.o)]),groups=new Map();
+ outside.updateMatrixWorld(true);
+ function visit(o){
+  if(excluded.has(o))return;
+  if(o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&o.visible&&o.geometry&&!Array.isArray(o.material)&&o.material&&!o.material.transparent&&!o.material.vertexColors&&!o.material.isShaderMaterial&&o.geometry.attributes.position){
+   const m=o.material;
+   const attrs=Object.keys(o.geometry.attributes).sort().join(',');
+   const key=[m.type,m.name,m.color?.getHexString(),m.map?.uuid,m.normalMap?.uuid,m.bumpMap?.uuid,m.roughnessMap?.uuid,m.metalnessMap?.uuid,m.roughness,m.metalness,m.side,m.alphaTest,m.emissive?.getHexString(),m.emissiveIntensity,m.opacity,o.castShadow,o.receiveShadow,attrs].join('|');
+   if(!groups.has(key))groups.set(key,[]);groups.get(key).push(o);
+  }
+  for(const child of o.children)visit(child)
+ }
+ visit(outside);
+ const inv=outside.matrixWorld.clone().invert();let reduced=0;
+ for(const list of groups.values()){
+  if(list.length<3)continue;
+  const gs=[];
+  for(const o of list){const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(inv.clone().multiply(o.matrixWorld));gs.push(g)}
+  let merged=null;try{merged=mergeGeometries(gs,false)}catch(e){console.warn('static batch skipped',e)}
+  gs.forEach(g=>g.dispose());if(!merged)continue;
+  const mesh=new THREE.Mesh(merged,list[0].material);mesh.castShadow=list[0].castShadow;mesh.receiveShadow=list[0].receiveShadow;mesh.name='static-scenery-batch';outside.add(mesh);for(const o of list)o.visible=false;reduced+=list.length-1
+ }
+ return reduced;
+}
+
 async function upgradeArt(){
  const loadSet=async(urls,map)=>Promise.all(Object.entries(urls).map(async([name,url])=>{try{map.set(name,await loader.loadAsync(url));assetStatus[name]='loaded'}catch(e){assetStatus[name]='failed';console.warn('Model '+name,e)}}));
  const extras=['tree1','tree3','bush','avatar','stall-green','fountain-round-detail','stall-bench'];
  await Promise.all([loadSet(villageURLs,art),loadSet(gardenURLs,garden),loadSet(furnitureURLs,furniture),loadSet(decorURLs,furniture),...extras.map(async n=>{const m=await loadModel(n);if(m)art.set(n,m)})]);
  buildVillage();
+ const reduced=batchScenery();console.info('Static scenery draw calls reduced',reduced);
  const avatar=art.get('avatar');if(avatar){const root=avatar.scene;root.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(root),sz=b.getSize(new THREE.Vector3()),cc=b.getCenter(new THREE.Vector3());if(sz.y>.001){const f=1.30/sz.y;root.scale.multiplyScalar(f);root.position.add(new THREE.Vector3(-cc.x*f,-b.min.y*f,-cc.z*f));root.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});body.children.forEach(o=>o.visible=false);body.add(root);avatarRoot=root;avatarMixer=new THREE.AnimationMixer(root);for(const [role,pattern] of [['idle',/^Idle$/i],['walk',/^Walking_A$/i],['run',/^Running_A$/i]]){let clip=avatar.animations.find(a=>pattern.test(a.name));if(clip)avatarActions[role]=avatarMixer.clipAction(clip)}avatarActions.idle?.play();avatarState='idle'}}
  $('place').title=Object.entries(assetStatus).map(([k,v])=>k+': '+v).join(', ');
 }
