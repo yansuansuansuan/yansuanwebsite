@@ -23,3 +23,7 @@ Kenney Furniture Kit 2.0（CC0 1.0），来自 https://github.com/Hidencod/tge-a
 - 不再使用 3Dviz 建筑工厂生成住宅外形，保留该项目 MIT 几何辅助方法和灯具。所有五栋新建筑采用独立作者模型及按真实包围盒计算的可通行入口。
 - 地形、布局、路径、互动与室内组合由本项目实现；银行/档案馆/工作室仍为本机实验入口，未迁移正式私有数据。
 - 新增真实 WebGL 验收工作流 island-browser-review，输出运行时截图及模型加载、五栋建筑和室内路线测试报告。
+
+## 春日河畔 V0.6
+
+Kenney Nature Kit（CC0 1.0），官方 https://kenney.nl/assets/nature-kit ，镜像 https://github.com/Hidencod/tge-assets/tree/main/packs/nature-kit 。新增树木、花卉、灌木及岩石10个 GLB；部分树冠改为本项目制作的分层曲面几何，保留原树干。海岸采用连续网格、砂岸材质和水面纹理；没有使用参考图充当背景。旧版五个功能建筑与本机存储键保持不变。
