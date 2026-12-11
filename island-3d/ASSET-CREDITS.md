@@ -15,3 +15,11 @@
 ## V0.3 新增
 
 Kenney Furniture Kit 2.0（CC0 1.0），来自 https://github.com/Hidencod/tge-assets 的 packs/furniture-kit/，官方 https://kenney.nl/assets/furniture-kit 。新增 beddouble、desk、bookcaseopen、loungesofa、chaircushion、tableround、lamproundfloor、pottedplant、ruground、kitchencoffeemachine、kitchencabinet、sidetabledrawers 共12个原始GLB文件，以 furniture-v3.js 同源加载。地表纹理、庭院围栏、光影与水面由本项目制作。逻辑测试使用 Three.js 几何和 GLB 元数据的包围盒代理，不等同于实际 WebGL 渲染验收。
+
+## V0.4 全地图重制
+
+- Quaternius Medieval Village Pack（CC0 1.0）：House_1、House_2、House_3、House_4、Inn、Gazebo、Well、Bench_1、Fence，共9份原始GLB。官方 https://quaternius.com/packs/medievalvillage.html ；镜像 https://github.com/trebeljahr/quaternius-showcase/tree/main/public/glb/medieval_village_pack ；逐包许可证 https://github.com/trebeljahr/quaternius-showcase/blob/main/LICENSES.md 。
+- Quaternius Ultimate Nature Pack（CC0 1.0）：Flowers、Grass_2、Willow_2、Rock_3、Lilypad、Plant_3，共6份原始GLB。官方 https://quaternius.com/packs/ultimatenature.html ；同镜像的 public/glb/nature_pack 。
+- 不再使用 3Dviz 建筑工厂生成住宅外形，保留该项目 MIT 几何辅助方法和灯具。所有五栋新建筑采用独立作者模型及按真实包围盒计算的可通行入口。
+- 地形、布局、路径、互动与室内组合由本项目实现；银行/档案馆/工作室仍为本机实验入口，未迁移正式私有数据。
+- 新增真实 WebGL 验收工作流 island-browser-review，输出运行时截图及模型加载、五栋建筑和室内路线测试报告。
