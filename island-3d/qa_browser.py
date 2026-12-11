@@ -1,4 +1,4 @@
-import asyncio, json, pathlib, subprocess, time
+import asyncio, json, pathlib, subprocess, time, base64
 from playwright.async_api import async_playwright
 
 async def main():
@@ -11,7 +11,7 @@ async def main():
             page=await browser.new_page(viewport={"width":1440,"height":900},device_scale_factor=1)
             errors=[]
             page.on("pageerror",lambda e:errors.append(str(e)))
-            await page.goto("http://127.0.0.1:8765/island-3d/",wait_until="networkidle",timeout=90000)
+            await page.goto("http://127.0.0.1:8765/island-3d/?review=1",wait_until="networkidle",timeout=90000)
             await page.wait_for_function("window.__islandQA && document.querySelector('#loading').hidden",timeout=90000)
             await page.wait_for_timeout(1200)
             report=await page.evaluate("""() => {const q=window.__islandQA;return {assets:q.assetStatus,landmarks:q.landmarks.map(x=>({name:x.name,door:x.door,valid:q.pass(x.door.x,x.door.z),reachable:q.plan(x.door.x,x.door.z)})),renderer:q.renderer.info.render}}""")
@@ -20,7 +20,10 @@ async def main():
             assert all(x=="loaded" for x in report["assets"].values()),report
             await page.click("#home")
             await page.wait_for_timeout(400)
-            await page.screenshot(path=str(out/"01-village.png"))
+            async def capture(filename):
+                url=await page.evaluate("()=>window.__islandQA.capture()")
+                (out/filename).write_bytes(base64.b64decode(url.split(",",1)[1]))
+            await capture("01-village.png")
             rooms=[]
             for name in ["HOME","CAFÉ","BANK","ARCHIVE","STUDIO"]:
                 await page.evaluate("(n)=>window.__islandQA.room(n)",name)
@@ -29,11 +32,11 @@ async def main():
                 rooms.append({"room":name,**detail})
                 assert detail["mode"]=="in" and detail["spawn"] and all(a["valid"] and a["reachable"] for a in detail["actions"]),detail
                 await page.evaluate("()=>{let q=window.__islandQA; q.plan(q.pos.x,q.pos.z)}")
-                await page.screenshot(path=str(out/("room-"+name.replace("É","E")+".png")))
+                await capture("room-"+name.replace("É","E")+".png")
                 await page.evaluate("()=>window.__islandQA.exitRoom()")
             await page.click("#night")
             await page.wait_for_timeout(400)
-            await page.screenshot(path=str(out/"02-night.png"))
+            await capture("02-night.png")
             report["rooms"]=rooms
             report["errors"]=errors
             (out/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
