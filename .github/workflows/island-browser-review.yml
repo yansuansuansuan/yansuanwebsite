@@ -27,3 +27,10 @@ jobs:
           name: island-browser-frames
           path: island-review/
           retention-days: 3
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-static-review-source
+          path: island-3d/
+          retention-days: 1
