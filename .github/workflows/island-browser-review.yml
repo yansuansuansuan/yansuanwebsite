@@ -1,0 +1,29 @@
+name: Island browser review
+on:
+  push:
+    branches: ['codex/journal-v0.1']
+    paths: ['island-3d/**', '.github/workflows/island-browser-review.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser test
+        run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+      - name: Check actual WebGL scene
+        run: python island-3d/qa_browser.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-browser-frames
+          path: island-review/
+          retention-days: 3
