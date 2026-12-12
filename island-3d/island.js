@@ -109,7 +109,11 @@ function buildVillage(){
   a.g.scale.multiply(new THREE.Vector3(...d.stretch));cozyPalette(a.g,d.roof,d.wall);a.bb=new THREE.Box3().setFromObject(a.g);a.size=a.bb.getSize(new THREE.Vector3());const center=a.bb.getCenter(new THREE.Vector3());collider(center.x,center.z,a.size.x*.95,a.size.z*.95);
   const south=d.yaw===0,door={x:d.x,z:south?a.bb.max.z+.64:a.bb.min.z-.64};landmarks.push({...d,g:a.g,door,kind:d.model});
   shadeGround(d.x,d.z,a.size.x+1.2,a.size.z+1.0);
-  signboard(names[d.name],d.x+(south?1:-1)*(a.size.x/2+.22),door.z+(south?.05:-.05),d.yaw);
+  // Planters flank the facade, leaving the walking approach unobstructed.
+  for(const side of [-1,1]){
+   const x=d.x+side*Math.min(a.size.x*.33,1.65),z=south?a.bb.max.z+.12:a.bb.min.z-.12;
+   if(pass(x,z,'out'))modelAt(furniture.get('pottedplant'),x,z,.50+side*.03,d.yaw,false,[.46,.46]);
+  }
  }
  road([[-14.6,1.25],[-11.1,.25],[-8.2,-.6],[-5.4,-.25],[-2.2,.5],[.8,.12],[4.4,1.55],[bx-half-.1,bridgeZ]],1.62,false);
  for(const d of landmarks){const south=d.yaw===0;const p=d.door;let junctionX=d.x,junctionZ= south?(d.x>1?1.1:0):.1;road([[p.x,p.z+(south?-.72:.72)],[p.x+(d.name==='BANK'?.6:-.38),p.z+(south?.65:-.65)],[junctionX,junctionZ]],1.06,false)}
@@ -123,7 +127,11 @@ function buildVillage(){
  // The cafe terrace has its own paved pocket and only one seating group.
  flatCircle(5.15,-2.05,1.22,plazaMat);
  road([[3.7,-3.4],[4.35,-2.5],[5.1,-2.05]],.82,false);
- if(art.has('Bench_1'))modelAt(art.get('Bench_1'),5.45,-2.65,.75,-Math.PI/2,true,[1.2,.75]);
+ // An actual furnished outdoor tea terrace, using the same authored furniture collection.
+ if(art.has('Bench_1'))modelAt(art.get('Bench_1'),5.7,-2.85,.72,-Math.PI/2,true,[1.15,.65]);
+ const teaTable=modelAt(furniture.get('tableround'),5.08,-2.04,.65,0,true,[.67,.67]);
+ if(teaTable){modelAt(furniture.get('chaircushion'),5.05,-1.35,.61,Math.PI,true,[.48,.49]);modelAt(furniture.get('plantsmall2'),5.08,-2.04,.20,0,false,[.20,.20],teaTable.bb.max.y);}
+
  // Small supported timber bridge, central walk surface and bank stones.
  for(let i=0;i<18;i++){const x=bx-2.1+i*.247;box(outside,wood,[x,.13,bridgeZ],[.235,.22,2.12],.025)}
  for(const side of [-1,1]){for(let i=0;i<5;i++){const x=bx-2+i;box(outside,dark,[x,.55,bridgeZ+side*1.08],[.15,.9,.15],.025);box(outside,cream,[x,1.01,bridgeZ+side*1.08],[.21,.09,.21],.02)}box(outside,dark,[bx,.82,bridgeZ+side*1.08],[4.3,.12,.12]);box(outside,wood,[bx,.38,bridgeZ+side*1.08],[4.25,.09,.10])}
@@ -166,9 +174,14 @@ function buildVillage(){
  }
  const grove=[[-4.5,-7.7,3.7,1],[-2.2,-8.8,3.3,0],[-5.7,-5.4,2.9,0],[.5,7.4,3.8,1],[2.8,8.6,3.4,0],[-.4,10,3.1,0],[-14.0,-8.4,4.1,1],[-12.5,-10.5,3.5,0],[-9.0,-10.2,4.0,0],[-7.0,-10.4,3.7,1],[-1.1,-10,4.3,0],[5.45,-9.3,4.0,1],[-14.1,5.8,3.65,0],[-13.4,9.6,3.8,1],[-7.0,10,3.6,0],[-4.2,9.9,3.2,1],[4.5,10.1,3.5,0],[12.5,-8.7,4.0,1],[14.7,-6.2,4.0,0],[13.5,-1.7,3.6,0],[15.1,10.2,3.4,1],[5.4,5.5,3.3,1],[-14.0,-3.1,3.0,0],[-7.8,-6.1,2.7,0],[-1.7,-5.6,3.1,0],[12.0,-5.5,3.0,0],[15.0,2.3,3.4,0]];
  grove.forEach(([x,z,h,p],i)=>treeAt(x,z,h,i,!!p));
+ // A pair of willow silhouettes defines the riverside instead of repeating round trees everywhere.
+ for(const [x,z,h,yaw] of [[6.1,-9.9,3.7,.7],[11.7,-.25,3.2,1.8]]){
+  if(clearGround(x,z,.42)&&garden.has('Willow_2')){const a=modelAt(garden.get('Willow_2'),x,z,h,yaw,false,[3.5,3.2]);if(a){tint(a.g,{leaf:'#88ad79'});shadeGround(x,z,2.8,2.1);collider(x,z,.56,.56)}}
+ }
+
  // Organic planting islands with defined soil, low limestone borders and tall/low layers.
  const beds=[[-4.2,-3.7,1.28,.7],[-1.2,-6.8,1.1,.8],[.6,6.0,1.3,.75],[2.4,5.7,.95,.6],[-13.2,-4.0,1.12,.75],[-8.7,-3.5,.95,.55],[-6.6,-4.9,.82,.65],[-2.3,-4.8,.92,.65],[.7,-3.6,.95,.58],[5.8,-5.4,.80,.82],[-12.8,3.7,1.1,.67],[-8.1,3.8,.82,.70],[-6.9,7.8,1.05,.65],[-1.9,8.4,1.0,.75],[3.7,7.2,.85,.65],[4.7,4.2,.95,.8],[12.4,-4.0,1.0,.7],[14.3,.2,.85,.7],[12.0,9.0,.9,.7]];
- const soil=mat('#96ae83'),edging=mat('#dfd3b7');
+ const soil=mat('#a1b58a'),edging=mat('#e0d6c2');
  for(let i=0;i<beds.length;i++){const [cx,cz,rx,rz]=beds[i];if(!clearGround(cx,cz,.65))continue;
   const shape=new THREE.Shape();for(let k=0;k<=48;k++){const a=k*6.283/48,x=Math.cos(a)*rx*(1+.07*Math.sin(a*3+i)),z=Math.sin(a)*rz*(1+.05*Math.cos(a*4+i));if(k===0)shape.moveTo(x,z);else shape.lineTo(x,z)}const patch=add(outside,new THREE.ShapeGeometry(shape,24),soil,[cx,.024,cz]);patch.rotation.x=-Math.PI/2;
   for(let k=0;k<5;k++){const a=k*6.283/5+i*.7,x=cx+Math.cos(a)*rx,z=cz+Math.sin(a)*rz;if(!clearGround(x,z,.12))continue;const stone=ell(outside,edging,[x,.065,z],[.15,.095,.11]);stone.rotation.y=a}
@@ -185,7 +198,7 @@ function buildVillage(){
   const proto=fitted(grassAsset,.13);proto.updateMatrixWorld(true);const mats=[],places=[];for(let i=0;i<(innerWidth<650?150:300);i++){const x=-15.7+rand()*31.4,z=-11+rand()*22;if(!clearGround(x,z,.42)||Math.sin(x*.8)*Math.cos(z*.7)<.08)continue;places.push({x,z,rot:rand()*6.28,s:.65+rand()*.9})}
   proto.traverse(o=>{if(!o.isMesh)return;const base=o.matrixWorld.clone(),inst=new THREE.InstancedMesh(o.geometry,o.material,places.length),dummy=new THREE.Object3D();places.forEach((p,i)=>{dummy.position.set(p.x,.014,p.z);dummy.rotation.set(0,p.rot,0);dummy.scale.setScalar(p.s);dummy.updateMatrix();inst.setMatrixAt(i,dummy.matrix.clone().multiply(base))});inst.receiveShadow=true;inst.instanceMatrix.needsUpdate=true;outside.add(inst)})
  }
- if(garden.has('Lilypad'))for(const z of [-8.7,-8.35,-7.8,7.8,8.25])modelAt(garden.get('Lilypad'),river(z)+.65,z,.075,rand()*6.28,false,[.5,.5],-.085);
+ if(garden.has('Lilypad'))for(const [z,offset,h] of [[-8.7,.68,.09],[-8.35,.86,.075],[-7.95,.53,.062],[7.8,-.64,.08],[8.17,-.82,.065],[8.46,-.56,.09]])modelAt(garden.get('Lilypad'),river(z)+offset,z,h,rand()*6.28,false,[.50,.50],-.082);
  // Three garden fence runs frame the house without enclosing its approach.
  if(art.has('Fence'))for(const [x,z,yaw] of [[-13.65,-6,Math.PI/2],[-13.65,-7.3,Math.PI/2],[-11,-9.0,0],[-9.7,-9,0]])if(clearGround(x,z,.2)){const f=modelAt(art.get('Fence'),x,z,.63,yaw,true,[1.25,1.25]);if(f)cozyPalette(f.g,'#bba58c','#e8d9bd')}
 }
@@ -279,7 +292,7 @@ function furnitureAt(name,x,z,height,yaw=0,solid=true,base=0,cap=null){
 function furnishRoom(name){
  // Replace the former placeholder furnishings with a coherent furnished cutaway.
  inside.clear();roomObstacles.length=0;roomActions.length=0;
- const warm=mat('#b08b67'), pale=mat('#c9a27e'), trim=mat('#9c765b'), wall=mat(({HOME:'#f3eadb',CAFÉ:'#f3e7d0',BANK:'#e8eadf',ARCHIVE:'#f1e4c9',STUDIO:'#efe4e6'})[name]||'#f2e7d2'), lower=mat(({HOME:'#a8bca7',CAFÉ:'#94b2a8',BANK:'#8ca1ad',ARCHIVE:'#b6a47d',STUDIO:'#c6a2b4'})[name]||'#a8bca7'), curtain=mat(name==='STUDIO'?'#e7c5cd':'#e9d2b4');
+ const warm=mat('#c09b78'), pale=mat('#cfad89'), trim=mat('#a68163'), wall=mat(({HOME:'#f3eadb',CAFÉ:'#f3e7d0',BANK:'#e8eadf',ARCHIVE:'#f1e4c9',STUDIO:'#efe4e6'})[name]||'#f2e7d2'), lower=mat(({HOME:'#a8bca7',CAFÉ:'#94b2a8',BANK:'#8ca1ad',ARCHIVE:'#b6a47d',STUDIO:'#c6a2b4'})[name]||'#a8bca7'), curtain=mat(name==='STUDIO'?'#e7c5cd':'#e9d2b4');
  box(inside,trim,[0,-.14,0],[8.14,.25,6.14],.07);
  for(let i=0;i<18;i++){const z=-2.84+i/3;for(let j=0;j<5;j++){const a=-4+j*1.8-(i%2)*.9,b=Math.min(4,a+1.8),l=Math.max(-4,a);if(b-l>.04)box(inside,(i+j)%5===0?pale:warm,[(b+l)/2,.006,z],[b-l-.018,.045,.32],.009)}}
  box(inside,wall,[0,1.22,-3],[8,2.44,.20]);box(inside,wall,[-4,1.22,0],[.20,2.44,6]);box(inside,lower,[0,.45,-2.87],[8,.9,.08]);box(inside,lower,[-3.87,.45,0],[.08,.9,6]);
@@ -294,7 +307,7 @@ function furnishRoom(name){
   rod(inside,trim,[x-.95,2.31,-2.61],[x+.95,2.31,-2.61],.035);
   for(const side of [-1,1])for(let i=0;i<5;i++)box(inside,curtain,[x+side*(.66+i*.05),1.72,-2.60+(i%2)*.025],[.07,1.10,.075],.026)
  }
- const lampLight=new THREE.PointLight('#ffe5c8',2.7,8,2);lampLight.position.set(-2,2.2,-.7);inside.add(lampLight);
+ const lampLight=new THREE.PointLight('#ffe5c8',2.2,8,2);lampLight.position.set(-2,2.2,-.7);inside.add(lampLight);
  function framedArt(x,y,z,side=false,variant=0){
   const c=document.createElement('canvas');c.width=192;c.height=224;const q=c.getContext('2d');q.fillStyle='#f8eed9';q.fillRect(0,0,192,224);
   const palettes=[['#799e8e','#d59aa9','#e7bb71'],['#7d9dad','#dab592','#8a9d76'],['#a48baf','#e5b6b4','#87aa8a']];const colors=palettes[variant%3];
