@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "owner": "day:2026-12-12",
+  "pageSize": {
+    "width": 600,
+    "height": 850
+  },
+  "assets": {
+    "noodles": "journal-media/ordinary/2026-12-12/noodles-and-tea.webp",
+    "wings": "journal-media/ordinary/2026-12-12/wings.webp",
+    "grid": "assets/journal/lizzzi/grid-note.png",
+    "book": "assets/journal/lizzzi/book-note.png",
+    "frame": "assets/journal/lizzzi/square-frame.png",
+    "torn": "journal-media/ordinary/2026-12-04/cost-slip.webp",
+    "stamp": "assets/journal/stickers/postmark.svg",
+    "sprig": "assets/journal/stickers/sprig.svg"
+  },
+  "record": {
+    "id": "dec12",
+    "date": "2026-12-12",
+    "title": "炒米粉加年糕",
+    "small": "中辣鸡肉炒米粉加年糕，配薄脆鸡翅根和昨晚剩的茶。",
+    "coverImage": "@noodles",
+    "events": [
+      {
+        "time": "12:50",
+        "title": "炒米粉加年糕",
+        "topic": "午饭",
+        "body": "中午想吃新疆炒米粉，点了中辣的酱香鸡肉，加年糕，芹菜和泡菜对半，整单 37 元。周睿泽点了肯德基薄脆鸡翅根，我吃了三个，又喝了他昨晚点的白雾红尘剩下的茶。他中午吃的是美猴王的生烫牛肉面。",
+        "src": "@noodles"
+      }
+    ],
+    "expenses": {
+      "currency": "CNY",
+      "asOf": "已知小计",
+      "total": 37,
+      "items": [
+        {
+          "name": "酱香鸡肉炒米粉外卖（含加料）",
+          "amount": 37
+        }
+      ]
+    },
+    "calendar": {
+      "caption": "新疆炒米粉加年糕，和昨晚剩的白雾红尘。",
+      "media": [
+        {
+          "src": "@noodles",
+          "alt": "炒米粉和茶",
+          "frame": "cutout"
+        },
+        {
+          "src": "@wings",
+          "alt": "薄脆鸡翅根",
+          "frame": "stamp"
+        }
+      ]
+    }
+  },
+  "pages": [
+    {
+      "id": "lunch",
+      "title": "炒米粉加年糕",
+      "templateId": "free",
+      "pageNumber": false,
+      "paper": "cotton",
+      "palette": {
+        "sheet": "#efe1d0",
+        "ink": "#553b2f"
+      },
+      "elements": [
+        {
+          "id": "paper-book",
+          "type": "illustration",
+          "src": "@book",
+          "x": 17,
+          "y": 448,
+          "width": 565,
+          "height": 367,
+          "rotation": 2,
+          "z": 0,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "paper-torn",
+          "type": "illustration",
+          "src": "@torn",
+          "x": 35,
+          "y": 116,
+          "width": 530,
+          "height": 401,
+          "rotation": -3,
+          "z": 1,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "noodles-picture",
+          "type": "photo",
+          "src": "@noodles",
+          "x": 46,
+          "y": 137,
+          "width": 497,
+          "height": 373,
+          "rotation": -3,
+          "z": 3,
+          "objectFit": "contain",
+          "alt": "新疆炒米粉和昨晚的白雾红尘"
+        },
+        {
+          "id": "photo-join",
+          "type": "decoration",
+          "shape": "washi",
+          "x": 72,
+          "y": 128,
+          "width": 102,
+          "height": 26,
+          "rotation": -8,
+          "background": "#a66b58",
+          "opacity": 0.82,
+          "z": 9
+        },
+        {
+          "id": "photo-edge",
+          "type": "decoration",
+          "shape": "washi",
+          "x": 438,
+          "y": 478,
+          "width": 95,
+          "height": 26,
+          "rotation": 3,
+          "background": "#d5a46c",
+          "opacity": 0.82,
+          "z": 9
+        },
+        {
+          "id": "grid-corner",
+          "type": "illustration",
+          "src": "@grid",
+          "x": 371,
+          "y": 526,
+          "width": 188,
+          "height": 238,
+          "rotation": 7,
+          "z": 2,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "wings-picture",
+          "type": "photo",
+          "src": "@wings",
+          "x": 392,
+          "y": 538,
+          "width": 151,
+          "height": 201,
+          "rotation": 7,
+          "z": 5,
+          "objectFit": "contain",
+          "alt": "肯德基薄脆鸡翅根"
+        },
+        {
+          "id": "photo-clip",
+          "type": "decoration",
+          "shape": "washi",
+          "x": 432,
+          "y": 532,
+          "width": 82,
+          "height": 26,
+          "rotation": -4,
+          "background": "#b68460",
+          "opacity": 0.82,
+          "z": 9
+        },
+        {
+          "id": "postal-mark",
+          "type": "illustration",
+          "src": "@stamp",
+          "x": 451,
+          "y": 53,
+          "width": 90,
+          "height": 90,
+          "rotation": 13,
+          "z": 3,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "leaf",
+          "type": "illustration",
+          "src": "@sprig",
+          "x": 23,
+          "y": 670,
+          "width": 86,
+          "height": 102,
+          "rotation": -19,
+          "z": 3,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "date",
+          "type": "text",
+          "x": 50,
+          "y": 44,
+          "width": 263,
+          "height": 34,
+          "content": "12.12  /  周六",
+          "font": "hand-xiaolai",
+          "fontSize": 19,
+          "rotation": 0,
+          "z": 10,
+          "color": "#8b5144",
+          "lineHeight": 1.35
+        },
+        {
+          "id": "title",
+          "type": "text",
+          "x": 45,
+          "y": 76,
+          "width": 399,
+          "height": 56,
+          "content": "炒米粉加年糕",
+          "font": "hand-xiaolai",
+          "fontSize": 42,
+          "rotation": -3,
+          "z": 10,
+          "color": "#553b2f",
+          "lineHeight": 1.35
+        },
+        {
+          "id": "text",
+          "type": "text",
+          "x": 52,
+          "y": 518,
+          "width": 324,
+          "height": 125,
+          "content": "中午吃酱香鸡肉炒米粉。\n中辣，加年糕，芹菜泡菜对半。\n这单一共 37 元。",
+          "font": "hand-xiaolai",
+          "fontSize": 22,
+          "rotation": 0,
+          "z": 10,
+          "color": "#553b2f",
+          "lineHeight": 1.35
+        },
+        {
+          "id": "tea-note",
+          "type": "text",
+          "x": 83,
+          "y": 654,
+          "width": 298,
+          "height": 120,
+          "content": "肯德基鸡翅根我吃了三个，和\n白雾红尘都是周睿泽点的。\n昨晚喝了半杯，中午接着喝。",
+          "font": "hand-xiaolai",
+          "fontSize": 21,
+          "rotation": 0,
+          "z": 10,
+          "color": "#553b2f",
+          "lineHeight": 1.35
+        },
+        {
+          "id": "other-lunch",
+          "type": "text",
+          "x": 174,
+          "y": 773,
+          "width": 380,
+          "height": 38,
+          "content": "他吃的是美猴王的生烫牛肉面。",
+          "font": "hand-xiaolai",
+          "fontSize": 18,
+          "rotation": -2,
+          "z": 10,
+          "color": "#845546",
+          "lineHeight": 1.35
+        }
+      ]
+    }
+  ]
+}
