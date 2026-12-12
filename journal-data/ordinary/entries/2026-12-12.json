@@ -13,13 +13,14 @@
     "frame": "assets/journal/lizzzi/square-frame.png",
     "torn": "journal-media/ordinary/2026-12-04/cost-slip.webp",
     "stamp": "assets/journal/stickers/postmark.svg",
-    "sprig": "assets/journal/stickers/sprig.svg"
+    "sprig": "assets/journal/stickers/sprig.svg",
+    "dinner": "journal-media/ordinary/2026-12-12/late-dinner.webp"
   },
   "record": {
     "id": "dec12",
     "date": "2026-12-12",
     "title": "炒米粉加年糕",
-    "small": "中辣鸡肉炒米粉加年糕，配薄脆鸡翅根和昨晚剩的茶。",
+    "small": "中午吃炒米粉，夜里吃了鸡柳和一桌菜，喝了牛奶兑酒酿。",
     "coverImage": "@noodles",
     "events": [
       {
@@ -28,16 +29,33 @@
         "topic": "午饭",
         "body": "中午想吃新疆炒米粉，点了中辣的酱香鸡肉，加年糕，芹菜和泡菜对半，整单 37 元。周睿泽点了肯德基薄脆鸡翅根，我吃了三个，又喝了他昨晚点的白雾红尘剩下的茶。他中午吃的是美猴王的生烫牛肉面。",
         "src": "@noodles"
+      },
+      {
+        "time": "22:00",
+        "title": "鸡柳大人",
+        "topic": "夜宵",
+        "body": "晚上十点左右吃了鸡柳。这单是我付的，实付 23.76 元。"
+      },
+      {
+        "time": "次日 00:00 后",
+        "title": "十二点多才吃上晚饭",
+        "topic": "晚饭",
+        "body": "十二点多才吃上晚饭，桌上排开了四盒菜，最边上是番茄炒蛋。那天喝了两杯 Owala 的水，还用之前在盒马买的酒酿兑牛奶，喝了大半个奶茶杯。",
+        "src": "@dinner"
       }
     ],
     "expenses": {
       "currency": "CNY",
       "asOf": "已知小计",
-      "total": 37,
+      "total": 60.76,
       "items": [
         {
           "name": "酱香鸡肉炒米粉外卖（含加料）",
           "amount": 37
+        },
+        {
+          "name": "鸡柳大人外卖",
+          "amount": 23.76
         }
       ]
     },
@@ -53,6 +71,11 @@
           "src": "@wings",
           "alt": "薄脆鸡翅根",
           "frame": "stamp"
+        },
+        {
+          "src": "@dinner",
+          "alt": "夜里吃的四盒菜",
+          "frame": "cutout"
         }
       ]
     }
@@ -236,7 +259,7 @@
           "y": 518,
           "width": 324,
           "height": 125,
-          "content": "中午吃酱香鸡肉炒米粉。\n中辣，加年糕，芹菜泡菜对半。\n今日花销：外卖 37 元。",
+          "content": "中午吃酱香鸡肉炒米粉。\n中辣，加年糕，芹菜泡菜对半。\n这单一共 37 元。",
           "font": "hand-xiaolai",
           "fontSize": 22,
           "rotation": 0,
@@ -273,6 +296,185 @@
           "z": 10,
           "color": "#845546",
           "lineHeight": 1.35
+        }
+      ]
+    },
+    {
+      "id": "late-dinner",
+      "title": "十二点多的晚饭",
+      "templateId": "free",
+      "pageNumber": false,
+      "paper": "cotton",
+      "palette": {
+        "sheet": "#e8dec9",
+        "ink": "#553b2f"
+      },
+      "elements": [
+        {
+          "id": "torn-paper",
+          "type": "illustration",
+          "src": "@torn",
+          "x": 11,
+          "y": 168,
+          "width": 579,
+          "height": 274,
+          "rotation": 2,
+          "z": 1,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "main-photo",
+          "type": "photo",
+          "src": "@dinner",
+          "x": 38,
+          "y": 189,
+          "width": 524,
+          "height": 208,
+          "rotation": 2,
+          "z": 3,
+          "objectFit": "contain",
+          "alt": "十二点多的晚饭，桌上四盒菜"
+        },
+        {
+          "id": "writing-sheet",
+          "type": "illustration",
+          "src": "@book",
+          "x": 21,
+          "y": 427,
+          "width": 390,
+          "height": 310,
+          "rotation": -3,
+          "z": 1,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "expense-paper",
+          "type": "illustration",
+          "src": "@grid",
+          "x": 205,
+          "y": 652,
+          "width": 335,
+          "height": 168,
+          "rotation": 4,
+          "z": 1,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "postal-stamp",
+          "type": "illustration",
+          "src": "@stamp",
+          "x": 477,
+          "y": 65,
+          "width": 70,
+          "height": 62,
+          "rotation": 11,
+          "z": 2,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "corner-leaf",
+          "type": "illustration",
+          "src": "@sprig",
+          "x": 486,
+          "y": 452,
+          "width": 65,
+          "height": 103,
+          "rotation": 19,
+          "z": 2,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "photo-washi",
+          "type": "decoration",
+          "shape": "washi",
+          "x": 117,
+          "y": 171,
+          "width": 109,
+          "height": 25,
+          "rotation": -5,
+          "z": 5,
+          "background": "#bc805d",
+          "opacity": 0.84
+        },
+        {
+          "id": "date",
+          "type": "text",
+          "x": 44,
+          "y": 47,
+          "width": 270,
+          "height": 30,
+          "content": "12.12  /  夜里",
+          "font": "hand-xiaolai",
+          "fontSize": 19,
+          "rotation": 0,
+          "color": "#8b5144",
+          "lineHeight": 1.35,
+          "z": 8
+        },
+        {
+          "id": "heading",
+          "type": "text",
+          "x": 45,
+          "y": 80,
+          "width": 453,
+          "height": 73,
+          "content": "十二点多的晚饭",
+          "font": "hand-xiaolai",
+          "fontSize": 40,
+          "rotation": -2,
+          "color": "#553b2f",
+          "lineHeight": 1.35,
+          "z": 8
+        },
+        {
+          "id": "body",
+          "type": "text",
+          "x": 60,
+          "y": 448,
+          "width": 370,
+          "height": 138,
+          "content": "十点左右先吃了鸡柳，\n过了十二点才吃晚饭。\n桌上摆了四盒菜，\n最边上那盒是番茄炒蛋。",
+          "font": "hand-xiaolai",
+          "fontSize": 24,
+          "rotation": -3,
+          "color": "#553b2f",
+          "lineHeight": 1.35,
+          "z": 8
+        },
+        {
+          "id": "drink",
+          "type": "text",
+          "x": 69,
+          "y": 584,
+          "width": 479,
+          "height": 69,
+          "content": "喝了两杯 Owala 的水。之前在盒马买的\n酒酿兑了牛奶，喝了大半个奶茶杯。",
+          "font": "hand-xiaolai",
+          "fontSize": 22,
+          "rotation": 0,
+          "color": "#553b2f",
+          "lineHeight": 1.35,
+          "z": 8
+        },
+        {
+          "id": "ledger",
+          "type": "text",
+          "x": 227,
+          "y": 686,
+          "width": 313,
+          "height": 108,
+          "content": "今日花销\n午餐外卖 37 元 ＋ 鸡柳 23.76 元\n已知小计 60.76 元",
+          "font": "hand-xiaolai",
+          "fontSize": 21,
+          "rotation": 4,
+          "color": "#553b2f",
+          "lineHeight": 1.35,
+          "z": 8
         }
       ]
     }
