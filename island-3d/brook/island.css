@@ -449,10 +449,12 @@ textarea {
 }
 
 /* Reading surfaces only: no change to 3D scene or HUD. */
-dialog.book-window{width:min(1280px,98vw);max-height:98dvh;border-radius:14px;padding:4px}
-dialog.book-window section{padding:6px;border-radius:12px}
-dialog.book-window h2{font-size:15px;margin:5px 0 10px}
-.book-frame iframe{width:100%;height:88dvh;border:0;border-radius:8px;display:block;background:#f8edda}
+/* The original book occupies the entire viewport without a second visible dialog. */
+dialog.book-window{position:fixed;inset:0;width:100%;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;overflow:hidden;background:#35364e}
+dialog.book-window section{width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0}
+dialog.book-window h2,dialog.book-window #close{display:none}
+#content.book-frame{width:100%;height:100%;display:block}
+.book-frame iframe{width:100%;height:100%;border:0;border-radius:0;display:block;background:#35364e}
 dialog.ledger-window{width:min(640px,94vw)}
 .dot-ledger .ledger-tabs{display:flex;gap:6px}
 .dot-ledger .ledger-tabs button{flex:1;justify-content:center}
@@ -465,4 +467,4 @@ dialog.ledger-window{width:min(640px,94vw)}
 .dot-ledger .ledger-category{display:grid;grid-template-columns:1fr auto;gap:3px 10px}
 .dot-ledger .ledger-category progress{grid-column:1/-1}
 .dot-ledger .ledger-list{display:grid;gap:6px}
-@media(max-width:600px){dialog.book-window{width:100vw;max-height:100dvh;border-radius:0}.book-frame iframe{height:91dvh}.dot-ledger .ledger-stats{grid-template-columns:1fr}}
+@media(max-width:600px){.dot-ledger .ledger-stats{grid-template-columns:1fr}}
