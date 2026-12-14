@@ -63,7 +63,7 @@ def click_text(name):
     page.get_by_text(name,exact=True).last.click()
 
 with sync_playwright() as p:
-    b=p.chromium.launch(executable_path=shutil.which("chromium"),
+    b=p.chromium.launch(executable_path=None if Path(p.chromium.executable_path).is_file() else shutil.which("chromium"),
         args=["--enable-unsafe-swiftshader","--use-gl=angle","--use-angle=swiftshader"])
     page=launch(b,1440,900)
     assert page.evaluate("qa.mode==='outside' ? !!qa.out.userData.occlusion : !!qa.current.g.userData.occlusion")
