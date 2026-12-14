@@ -59,6 +59,10 @@ def open_room(id,shot=None):
     page.evaluate("async()=>{await qa.current.ready;qa.draw()}")
     assert page.evaluate("qa.mode==='outside' ? !!qa.out.userData.occlusion : !!qa.current.g.userData.occlusion")
     check_routes()
+    if id=='home':
+        assert page.evaluate("qa.current.actions.some(a=>a.key==='archive'&&a.name==='翻阅历史手帐')")
+    if id=='bank':
+        assert page.evaluate("qa.current.actions.some(a=>a.key==='bank'&&a.name==='查看账本')")
     capture(shot or id)
 
 def click_text(name):
@@ -96,9 +100,14 @@ with sync_playwright() as p:
     page.locator("#content").get_by_text("等待 Dot 发布第一份私人账本。").wait_for()
     page.click("#close")
     page.click("#journal")
-    click_text("收藏")
-    page.locator("textarea").fill("test item")
-    click_text("保存")
+    click_text("历史手帐")
+    archive=page.frame_locator("#content iframe")
+    archive.locator("#journal-index").wait_for(state="visible")
+    archive.locator("#index-date").fill("2026-12-04")
+    archive.locator("#go-date").click()
+    archive.locator("#journal-index").wait_for(state="hidden")
+    assert archive.locator("#reader").is_visible()
+    page.click("#close")
     page.click("#journal")
     click_text("换装")
     page.get_by_label("莓果红").click()
@@ -107,7 +116,7 @@ with sync_playwright() as p:
     click_text("戴上贝雷帽")
     page.get_by_label("松石绿").click()
     click_text("穿好了")
-    assert page.evaluate("Object.keys(localStorage).every(k=>k.startsWith('brook-v1:'))")
+    assert page.evaluate("Object.keys(localStorage).every(k=>k.startsWith('brook-v1:')||k==='yansuan-journal:reader:v1')")
     page.wait_for_function("document.querySelector('#toast').hidden")
     page.evaluate("()=>{Object.assign(qa.pos,{x:-.47,z:2.26});qa.visitor.root.rotation.y=.07;qa.homeView();qa.refresh()}")
     page.click("#map")
