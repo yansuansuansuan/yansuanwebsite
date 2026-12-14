@@ -78,6 +78,7 @@
 <script type="module">
 import {mountJournal} from './journal/reader.js?v=0.9.10';
 import {localDateKey} from './journal/model.js?v=0.6';
+import {readJournalConfig} from './journal/external.js?v=0.9.9';
 const scene=document.getElementById('book-scene'),trigger=document.getElementById('open-book'),date=document.getElementById('choose-date');
 date.value=localDateKey();const reader=mountJournal({scene,trigger,getRoomDate:()=>date.value||localDateKey()});
 document.getElementById('reader-back').innerHTML='← 返回小岛';
@@ -87,8 +88,22 @@ document.getElementById('reader').addEventListener('close',closeIsland);
 // This shell is loaded only after the player explicitly opens the book in the island.
 const history=new URL(location.href).searchParams.get('view')==='history';
 async function openBook(){
-  await reader.openDate(date.value,trigger);
-  if(history&&document.getElementById('reader').open&&!document.getElementById('journal-index').open)document.getElementById('reader-index').click();
+  let initial=date.value;
+  // History opens the most recent earlier published day, never a forced directory.
+  if(history){
+    try{
+      const config=await readJournalConfig();
+      if(config.mode==='plain'){
+        const response=await fetch(new URL('journal-data/ordinary/index.json',document.baseURI),{cache:'no-store',credentials:'same-origin'});
+        if(response.ok){
+          const index=await response.json();
+          const previous=(Array.isArray(index.entries)?index.entries:[]).filter(x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}\.json$/.test(x)).map(x=>x.slice(0,10)).filter(x=>x<initial).sort().at(-1);
+          if(previous)initial=previous;
+        }
+      }
+    }catch{/* The original reader handles unavailable publication data. */}
+  }
+  await reader.openDate(initial,trigger);
 }
 if(parent!==window)void openBook();
 </script></body></html>
