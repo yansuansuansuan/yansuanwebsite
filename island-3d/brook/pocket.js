@@ -98,9 +98,6 @@ export function pocket({ sites, visitor, travel, overview, leave, act, stop, tog
     panel.close()
     notify(s)
   }
-  function local() {
-    add('small', '仅保存在此浏览器，与正式手帐独立。')
-  }
   function interact(key) {
     if (key === 'tea') {
       open('临水茶馆')
@@ -137,44 +134,17 @@ export function pocket({ sites, visitor, travel, overview, leave, act, stop, tog
       button('穿好了', () => panel.close(), null, 'primary')
     } else if (key === 'bank') {
       openDotLedger({open,body,panel})
-    } else if (key === 'note') {
-      open('我的手帐')
+    } else if (key === 'note' || key === 'archive') {
+      const history=key==='archive'
+      open(history?'历史手帐':'我的手帐')
       panel.classList.add('book-window')
       body.classList.add('book-frame')
       const frame=add('iframe')
-      frame.title='正式电子手帐'
-      frame.src='./official-journal.html?v=1'
+      frame.title=history?'历史手帐目录':'正式电子手帐'
+      frame.src='./official-journal.html?v=2&view='+(history?'history':'today')
       frame.referrerPolicy='no-referrer'
-    } else {
-      const note = key === 'note'
-      open(note ? '今日手帐' : '私人收藏')
-      let date = add('input')
-      date.type = 'date'
-      date.hidden = !note
-      date.value = today()
-      date.setAttribute('aria-label', '手帐日期')
-      let text = add('textarea')
-      text.placeholder = note ? '今天想留住什么？' : '喜欢的书、电影和旅行纪念品…'
-      const storage = () => (note ? 'note:' + date.value : 'collection')
-      text.value = read(storage())
-      let previous = storage()
-      date.onchange = () => {
-        if (!date.value) return
-        if (text.value !== read(previous) && !write(previous, text.value)) return
-        previous = storage()
-        text.value = read(previous)
-      }
-      local()
-      button(
-        '保存',
-        () => {
-          if (note && !date.value) return message('请选择日期')
-          if (write(storage(), text.value)) done('已存到本机')
-        },
-        null,
-        'primary',
-      )
     }
+
   }
   $('map').onclick = $('brand').onclick = () => {
     open('花溪小岛')
@@ -202,7 +172,7 @@ export function pocket({ sites, visitor, travel, overview, leave, act, stop, tog
     for (let [key, title, icon] of [
       ['note', '我的手帐', 'book'],
       ['bank', '账本', 'bank'],
-      ['archive', '收藏', 'archive'],
+      ['archive', '历史手帐', 'archive'],
       ['outfit', '换装', 'outfit'],
     ])
       button(title, () => interact(key), icon)
@@ -215,8 +185,7 @@ export function pocket({ sites, visitor, travel, overview, leave, act, stop, tog
     open('漫游指南')
     add('p', '轻点地面行走，点房屋即可走到门前并进入。也可以用方向键、WASD 或左下角的摇杆。')
     add('p', '拖动旋转视角，双指或滚轮缩放。点击右上角的人像重新跟随，地图可前往各处。')
-    add('p', '点家具或按 E 互动。随身手帐收录手帐、账本、收藏和换装。')
-    local()
+    add('p', '点书桌打开当天手帐，点书架查看历史手帐，银行柜台打开账本。随身手帐提供相同的快捷入口。')
   }
   return {
     interact,
