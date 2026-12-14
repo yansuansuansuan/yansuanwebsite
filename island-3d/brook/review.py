@@ -20,6 +20,8 @@ def launch(b, width, height, touch=False):
     page.set_default_timeout(120000)
     page.on("pageerror", lambda e: errors.append(e.stack))
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+    # Isolate tests from real private financial data, even after publishing.
+    page.route("**/ledger-data/snapshot.json", lambda route: route.fulfill(status=404, body=""))
     page.goto(url + "?review=1")
     page.wait_for_function("!!window.qa && document.querySelector('#loading').hidden")
     assert page.evaluate("!!qa.renderer.getContext()")
