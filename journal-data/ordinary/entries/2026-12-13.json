@@ -1,0 +1,177 @@
+{
+  "version": 1,
+  "owner": "day:2026-12-13",
+  "pageSize": {
+    "width": 600,
+    "height": 850
+  },
+  "assets": {
+    "dinner": "journal-media/ordinary/2026-12-13/dinner.webp",
+    "note": "assets/journal/lizzzi/book-note.png",
+    "stamp": "assets/journal/stickers/postmark.svg"
+  },
+  "record": {
+    "id": "dec13",
+    "date": "2026-12-13",
+    "title": "一盒饭，两小盒配菜",
+    "small": "周日晚饭",
+    "coverImage": "@dinner",
+    "events": [
+      {
+        "title": "晚饭",
+        "topic": "饮食",
+        "body": "晚饭是一盒米饭，铺了肉和青菜，旁边还有两小盒配菜。"
+      }
+    ],
+    "calendar": {
+      "caption": "周日晚饭",
+      "media": [
+        {
+          "src": "@dinner",
+          "alt": "周日晚饭",
+          "frame": "cutout"
+        }
+      ]
+    }
+  },
+  "pages": [
+    {
+      "id": "sunday-dinner",
+      "title": "一盒饭，两小盒配菜",
+      "templateId": "free",
+      "paper": "grain",
+      "pageNumber": false,
+      "palette": {
+        "sheet": "#f7ecdc",
+        "ink": "#493830",
+        "accent": "#886141"
+      },
+      "elements": [
+        {
+          "id": "note-paper",
+          "type": "photo",
+          "src": "@note",
+          "x": 328,
+          "y": 525,
+          "width": 216,
+          "height": 237,
+          "rotation": 5,
+          "z": 1,
+          "alt": "",
+          "frame": "plain",
+          "objectFit": "contain"
+        },
+        {
+          "id": "postmark",
+          "type": "photo",
+          "src": "@stamp",
+          "x": 460,
+          "y": 50,
+          "width": 83,
+          "height": 83,
+          "rotation": 12,
+          "z": 2,
+          "alt": "",
+          "frame": "plain",
+          "objectFit": "contain"
+        },
+        {
+          "id": "dinner",
+          "type": "photo",
+          "src": "@dinner",
+          "x": 43,
+          "y": 158,
+          "width": 514,
+          "height": 389,
+          "rotation": -3,
+          "z": 4,
+          "alt": "桌上的一盒米饭、肉和青菜，还有两盒小配菜",
+          "frame": "polaroid",
+          "objectFit": "contain"
+        },
+        {
+          "id": "left-washi",
+          "type": "decoration",
+          "shape": "washi",
+          "x": 79,
+          "y": 150,
+          "width": 92,
+          "height": 24,
+          "rotation": -10,
+          "background": "#bc8d60",
+          "opacity": 0.85,
+          "z": 6
+        },
+        {
+          "id": "right-washi",
+          "type": "decoration",
+          "shape": "washi",
+          "x": 445,
+          "y": 505,
+          "width": 92,
+          "height": 24,
+          "rotation": -8,
+          "background": "#acaf77",
+          "opacity": 0.85,
+          "z": 6
+        },
+        {
+          "id": "date",
+          "type": "text",
+          "x": 50,
+          "y": 47,
+          "width": 411,
+          "height": 27,
+          "content": "12/13  周日  ·  晚饭",
+          "font": "hand-xiaolai",
+          "fontSize": 20,
+          "lineHeight": 1.36,
+          "z": 9,
+          "color": "#8b5b43"
+        },
+        {
+          "id": "title",
+          "type": "text",
+          "x": 46,
+          "y": 84,
+          "width": 447,
+          "height": 65,
+          "content": "一盒饭，两小盒配菜",
+          "font": "hand-xiaolai",
+          "fontSize": 39,
+          "lineHeight": 1.36,
+          "z": 9,
+          "color": "#493830"
+        },
+        {
+          "id": "caption",
+          "type": "text",
+          "x": 57,
+          "y": 567,
+          "width": 442,
+          "height": 83,
+          "content": "晚饭是一盒米饭，铺了肉和青菜，旁边还有两小盒配菜。",
+          "font": "hand-xiaolai",
+          "fontSize": 24,
+          "lineHeight": 1.36,
+          "z": 9,
+          "color": "#493830"
+        },
+        {
+          "id": "cost",
+          "type": "text",
+          "x": 67,
+          "y": 716,
+          "width": 452,
+          "height": 37,
+          "content": "今日花销 · 暂无确认记录",
+          "font": "hand-xiaolai",
+          "fontSize": 20,
+          "lineHeight": 1.36,
+          "z": 9,
+          "color": "#816955"
+        }
+      ]
+    }
+  ]
+}
