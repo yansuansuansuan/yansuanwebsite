@@ -191,3 +191,26 @@ git push origin HEAD:codex/journal-v0.1
 - 优先记有回忆价值的变化和细节，不按聊天字数分配篇幅。操作命令、反复确认、技术参数和无关过程通常省略。做手帐网站可以写审美逐渐明确、制作过程和已核实的新进展，不把字体改动、旋转角度和上传步骤排成流水账；也不要把她举的示例或对理想结果的期待当成真实情绪或已经满意的证据。
 - 正文、短句、照片批注、清单都可以。不强制每段标题、总结、感想或温馨结尾。过了很久还能看懂的普通细节，比总结句更值钱。区分想做、实际做了、确认结果，缺失处不猜，不代替本人解释动机。
 - 在保留现有拼贴和美术质量的前提下，排版前以“几年后的我”通读一次：不翻聊天能不能看懂？有没有指代不明或只对当时有用的内容？新进展是否和前文接得上？语气自然吗？润色只改表达，不改事实或情绪。公开页面可按上述范围记录普通日常花销，不写私人财务数据或凭证。
+
+## 晴湾小岛 · 同步真实账本
+
+小岛书桌与随身手帐直接打开正式阅读器，沿用本说明的 ordinary 发布流程，不再为小岛单独制作日记。银行只读取独立的加密账本。主人在 Dot 对话中报账或更正时，Dot 应维护同一份仓库外私人完整台账并在核对后发布；不要求主人再次手工录入。
+
+账本源 JSON（以下为**虚构格式示例，不得发布**）：
+```json
+{"version":1,"updatedAt":"2026-12-01T00:00:00Z","coverage":"已核对的记录范围，缺失请注明","entries":[{"id":"stable-unique-id","date":"2026-12-01","type":"expense","amount":1250,"currency":"CNY","category":"餐饮","note":"午餐","scope":"personal"}],"budgets":{"2026-12":{"living":450000,"fixed":900000,"reserve":100000}}}
+```
+
+- amount 为整数最小货币单位，人民币、美元、港币等用分，日元、韩元用整数；仅使用 CNY/USD/HKD/JPY/KRW/EUR/GBP。type 为 expense/income/refund/transfer；scope 为 personal/company/excluded。公司备用金与报销用 company，不能算个人收入或消费。转账不计收支；仅实际人民币个人转存/取出储蓄的 transfer 记录可加 saving: fixed/reserve/fixed-out/reserve-out。
+- 稳定 ID 用于去重和修订；发布完整累计台账，不用当天记录覆盖历史。预算只填主人确认的数值。没有确认的金额、收入、退款、储蓄不猜测；缺项在 coverage 说明。夫妻个人消费边界按主人现有记账口径，不能重复记共同费用。
+- 不在公开手帐写入账户余额、收入、储蓄、预算、支付凭证或账本明细。源台账及私人资料留在授权的私密工作空间、仓库外。仅发布加密快照。无需知道或索取主人密码。
+- 先拉取发布分支 codex/journal-v0.1 最新提交，运行 Node 22+：
+```sh
+node scripts/ledger.mjs /outside-repo/ledger.json
+git add -- ledger-data/snapshot.json
+git diff --cached --name-only
+git commit -m 'Update encrypted personal ledger'
+git push origin HEAD:codex/journal-v0.1
+```
+- 默认使用原私人手帐 vault 的公钥；如主人另设账本密钥，可用 ledger-data/key.json（只有公钥和密码加密后的私钥）。不得替换既有密钥或把明文密码传给 Dot。若原密码遗忘，需要先由主人建立新密钥，再由 Dot 用保留的源台账重发。
+- 检查实际部署和银行打开状态，报告最新已发布时间及覆盖范围。未实际提交或部署成功不得声称已同步。禁止把虚构测试账单混入真实快照。
