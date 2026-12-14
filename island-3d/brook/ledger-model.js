@@ -7,7 +7,7 @@ export function validateLedger(d){
  const ok=(v,msg)=>{if(!v)throw Error(msg||'账本格式无效')};
  ok(d?.version===1&&typeof d.updatedAt==='string'&&Number.isFinite(Date.parse(d.updatedAt))&&Array.isArray(d.entries)&&d.entries.length<=50000,'账本版本或更新时间无效');
  const ids=new Set();
- for(const e of d.entries){ok(text(e.id,100)&&e.id.length&&!ids.has(e.id)&&date(e.date)&&types.includes(e.type)&&currency.test(e.currency)&&money(e.amount)&&e.amount>0&&text(e.category,60)&&text(e.note,300)&&['personal','company','excluded'].includes(e.scope)&&(!e.saving||['fixed','reserve','fixed-out','reserve-out'].includes(e.saving)&&e.type==='transfer'&&e.scope==='personal'&&e.currency==='CNY'),'存在无效或重复账单');ids.add(e.id)}
+ for(const e of d.entries){ok(text(e.id,100)&&e.id.length&&!ids.has(e.id)&&date(e.date)&&types.includes(e.type)&&['CNY','USD','HKD','JPY','KRW','EUR','GBP'].includes(e.currency)&&money(e.amount)&&e.amount>0&&text(e.category,60)&&text(e.note,300)&&['personal','company','excluded'].includes(e.scope)&&(!e.saving||['fixed','reserve','fixed-out','reserve-out'].includes(e.saving)&&e.type==='transfer'&&e.scope==='personal'&&e.currency==='CNY'),'存在无效或重复账单');ids.add(e.id)}
  ok(d.budgets&&typeof d.budgets==='object'&&!Array.isArray(d.budgets));for(const [m,b] of Object.entries(d.budgets)){ok(/^\d{4}-(0[1-9]|1[0-2])$/.test(m)&&b&&['living','fixed','reserve'].every(k=>money(b[k])),'预算格式无效')}
  ok(d.coverage===undefined||text(d.coverage,300),'记录范围无效');return d;
 }
