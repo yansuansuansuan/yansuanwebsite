@@ -447,3 +447,22 @@ textarea {
     height: 80px;
   }
 }
+
+/* Reading surfaces only: no change to 3D scene or HUD. */
+dialog.book-window{width:min(1280px,98vw);max-height:98dvh;border-radius:14px;padding:4px}
+dialog.book-window section{padding:6px;border-radius:12px}
+dialog.book-window h2{font-size:15px;margin:5px 0 10px}
+.book-frame iframe{width:100%;height:88dvh;border:0;border-radius:8px;display:block;background:#f8edda}
+dialog.ledger-window{width:min(640px,94vw)}
+.dot-ledger .ledger-tabs{display:flex;gap:6px}
+.dot-ledger .ledger-tabs button{flex:1;justify-content:center}
+.dot-ledger .ledger-tabs button[aria-pressed=true]{background:var(--tea)!important;color:var(--milk)}
+.dot-ledger label,.dot-ledger form{display:grid;gap:7px}
+.dot-ledger .ledger-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:8px}
+.dot-ledger .ledger-box,.dot-ledger .ledger-item{display:grid;gap:5px;background:#fffdf4;border:1px solid #e5d4af;border-radius:12px;padding:12px}
+.dot-ledger strong{font-size:25px;color:var(--tea);font-variant-numeric:tabular-nums}
+.dot-ledger progress{width:100%;height:9px;accent-color:var(--tea)}
+.dot-ledger .ledger-category{display:grid;grid-template-columns:1fr auto;gap:3px 10px}
+.dot-ledger .ledger-category progress{grid-column:1/-1}
+.dot-ledger .ledger-list{display:grid;gap:6px}
+@media(max-width:600px){dialog.book-window{width:100vw;max-height:100dvh;border-radius:0}.book-frame iframe{height:91dvh}.dot-ledger .ledger-stats{grid-template-columns:1fr}}
