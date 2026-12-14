@@ -1,0 +1,89 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><base href="../../"><title>晴湾 · 正式手帐</title><link rel="stylesheet" href="style.css?v=1.0.4"><link rel="stylesheet" href="journal/reader.css?v=0.9.7"><style>html,body{height:100%;margin:0;background:#f8edda;color:#644131;font-family:system-ui,sans-serif}#book-scene{position:fixed;inset:0;display:grid;place-content:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(ellipse,#fff9e9,#ead9ba)}#book-scene button{font:inherit;padding:12px 22px;border-radius:20px;border:1px solid #d4b68f;background:#fff9e9;color:#644131;cursor:pointer}#book-scene h1{font-size:25px;margin:0}#book-scene input{font:inherit;padding:10px;border:1px solid #d4b68f;border-radius:10px;background:#fff9e9}</style></head><body><div id="book-scene"><h1>我的手帐</h1><input id="choose-date" type="date" aria-label="手帐日期"><button id="open-book">打开手帐</button><button id="back-island">返回晴湾</button></div>  <dialog id="journal-access" class="panel" aria-labelledby="journal-access-title">
+    <header>
+      <h2 id="journal-access-title">私人手帐</h2>
+      <form method="dialog"><button class="close" aria-label="关闭">×</button></form>
+    </header>
+    <form id="journal-unlock">
+      <label for="journal-password">手帐密码</label>
+      <input id="journal-password" type="password" required autocomplete="current-password">
+      <button class="paper-button" type="submit">解锁</button>
+    </form>
+    <p id="journal-access-message" role="status"></p>
+  </dialog>
+
+  <dialog id="reader" class="reader" aria-label="电子手帐">
+    <div class="reader-chrome">
+      <button type="button" class="reader-tool" id="reader-back"><span aria-hidden="true">←</span> 房间</button>
+      <div class="reader-heading"><strong id="book-name"></strong><span id="book-section"></span></div>
+      <div class="reader-actions">
+        <button type="button" class="reader-tool" id="reader-layout" aria-label="切换单页或双页"></button>
+        <button type="button" class="reader-tool" id="reader-zoom" aria-label="放大页面" aria-pressed="false">⊕ <span>放大</span></button>
+        <button type="button" class="reader-tool directory-trigger" id="reader-index" aria-label="目录" aria-haspopup="dialog">☷ <span>目录</span></button>
+      </div>
+    </div>
+    <div class="book-viewport" id="book-viewport">
+      <div class="book-stage" id="book-stage">
+        <nav id="month-tabs" class="month-tabs" aria-label="月份书签"></nav>
+        <div class="bound-book" id="bound-book">
+          <div class="leaves" id="leaves"></div>
+          <button type="button" class="page-edge edge-back" id="edge-back" aria-label="从左边缘翻到上一页"></button>
+          <button type="button" class="page-edge edge-forward" id="edge-forward" aria-label="从右边缘翻到下一页"></button>
+        </div>
+        <div class="ribbon-bookmark" aria-hidden="true"></div>
+      </div>
+    </div>
+    <nav class="reader-pager" aria-label="手帐翻页">
+      <button type="button" class="reader-tool" id="previous" aria-label="上一页">‹</button>
+      <output id="page-number" aria-live="polite"></output>
+      <button type="button" class="reader-tool" id="next" aria-label="下一页">›</button>
+    </nav>
+    <div class="journal-print" id="journal-print" aria-hidden="true"></div>
+  </dialog>
+
+  <dialog id="journal-index" class="journal-index" aria-labelledby="journal-index-title">
+    <header class="index-header">
+      <h2 id="journal-index-title">时间目录</h2>
+      <form method="dialog"><button class="index-button index-close" aria-label="关闭目录">×</button></form>
+    </header>
+    <div class="index-fields">
+      <label>年份<input type="number" id="index-year" min="1900" max="2100" step="1" required></label>
+      <label>月份<select id="index-month"></select></label>
+      <label class="index-date">指定日期<input type="date" id="index-date" min="1900-01-01" max="2100-12-31" required></label>
+      <button type="button" class="index-button" id="go-date">打开日期</button>
+      <label class="index-date">自然周<select id="index-week"></select></label>
+      <div class="index-week-actions">
+        <button type="button" class="index-button" id="go-week">周总结</button>
+      </div>
+    </div>
+    <div class="index-links">
+      <button type="button" class="index-button" data-index-page="cover">年度封面</button>
+      <button type="button" class="index-button" data-index-page="overview">插画目录</button>
+      <button type="button" class="index-button" data-index-page="year-calendar">年历总览</button>
+      <button type="button" class="index-button" data-index-page="plan">年度计划</button>
+      <button type="button" class="index-button" data-index-page="divider">月份分隔页</button>
+      <button type="button" class="index-button" data-index-page="notes">自由笔记</button>
+      <button type="button" class="index-button" data-index-page="best">最佳回忆</button>
+      <button type="button" class="index-button" data-index-page="month">查看月历</button>
+      <button type="button" class="index-button" data-index-page="recap">月度回顾</button>
+      <button type="button" class="index-button" data-index-page="annual">年度总结</button>
+      <button type="button" class="index-button" data-index-page="back">封底</button>
+    </div>
+    <div class="index-shortcuts">
+      <button type="button" class="index-button" id="go-today">今天</button>
+      <button type="button" class="index-button" id="go-resume">上次阅读</button>
+
+      <button type="button" class="index-button" id="print-page">打印当前页</button>
+    </div>
+  </dialog>
+<script type="module">
+import {mountJournal} from './journal/reader.js?v=0.9.10';
+import {localDateKey} from './journal/model.js?v=0.6';
+const scene=document.getElementById('book-scene'),trigger=document.getElementById('open-book'),date=document.getElementById('choose-date');
+date.value=localDateKey();const reader=mountJournal({scene,trigger,getRoomDate:()=>date.value||localDateKey()});
+document.getElementById('reader-back').innerHTML='← 返回小岛';
+function closeIsland(){if(parent!==window)parent.postMessage({type:'brook-close-reader'},location.origin);else location.href=new URL('island-3d/brook/',document.baseURI).href}
+document.getElementById('back-island').onclick=closeIsland;
+document.getElementById('reader').addEventListener('close',closeIsland);
+// This shell is loaded only after the player explicitly opens the book in the island.
+if(parent!==window)void reader.openDate(date.value,trigger);
+</script></body></html>
