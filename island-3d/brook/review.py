@@ -74,9 +74,11 @@ with sync_playwright() as p:
     open_room("home")
     click_world(1.07,.93,-1.97)
     step(220)
-    assert page.locator("dialog h2").inner_text()=="今日手帐"
-    page.locator("textarea").fill("brook session test")
-    click_text("保存")
+    assert page.locator("dialog h2").inner_text()=="我的手帐"
+    frame=page.frame_locator("#content iframe")
+    frame.locator("#reader").wait_for(state="visible")
+    assert frame.locator("#book-name").inner_text().endswith("年手帐")
+    page.click("#close")
     page.click("#exit")
     for key,title in [("tea","临水茶馆"),("bank","小镇银行")]:
         page.click("#map")
@@ -84,14 +86,12 @@ with sync_playwright() as p:
         open_room(key)
         page.click("#exit")
     page.click("#journal")
-    click_text("写手帐")
-    assert page.locator("textarea").input_value()=="brook session test"
+    click_text("我的手帐")
+    page.frame_locator("#content iframe").locator("#reader").wait_for(state="visible")
     page.click("#close")
     page.click("#journal")
     click_text("账本")
-    page.locator('input[placeholder="金额（元）"]').fill("12.50")
-    click_text("记支出")
-    assert "-12.50" in page.locator("#content").inner_text()
+    page.locator("#content").get_by_text("等待 Dot 发布第一份私人账本。").wait_for()
     page.click("#close")
     page.click("#journal")
     click_text("收藏")
