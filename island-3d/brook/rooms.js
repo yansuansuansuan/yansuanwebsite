@@ -1,0 +1,503 @@
+import * as T from 'three'
+import {
+  sin,
+  cos,
+  PI,
+  abs,
+  max,
+  tau,
+  clamp,
+  smooth,
+  tint,
+  blend,
+  reset,
+  rand,
+  pick,
+  group,
+  glass,
+  obj,
+  box,
+  oval,
+  lathe,
+  pipe,
+  line,
+  ring,
+  grid,
+  pack,
+  shade,
+  brass,
+  cream,
+  oak,
+  ink,
+} from './studio.js'
+import { flower, books, cup, pot, roundel, casement } from './joinery.js'
+import { clear } from './valley.js'
+import { occlusion } from './ambience.js'
+
+const walnut = 0x713d33,
+  honey = 0xc87741,
+  turquoise = 0x307b73,
+  rose = 0xe76c63,
+  linen = 0xfff1d5
+function shell(p, base, accent) {
+  box(p, walnut, 0, -0.244, 0, 8.51, 0.33, 6.58, 0.081)
+  box(p, brass, 0, -0.158, 0, 8.55, 0.044, 6.63, 0.025)
+  box(p, oak, 0, -0.084, 0, 8.62, 0.118, 6.67, 0.047)
+  for (let j = 0; j < 16; j++) {
+    let left = -4.1
+    while (left < 4.08) {
+      let w = rand(1.24, 2.54)
+      if (left + w > 3.41) w = 4.1 - left
+      box(
+        p,
+        tint(0xe39859, rand(0.82, 1.22)),
+        left + w / 2,
+        -0.044,
+        j * 0.4 - 3,
+        w - 0.009,
+        0.087,
+        0.393,
+        0.008,
+      )
+      left += w
+    }
+  }
+  for (let edge of [false, true]) {
+    let g = edge ? group(p, -4.09, 0, 0, PI / 2) : group(p, 0, 0, -3.14)
+    let w = edge ? 6.47 : 8.44
+    box(g, base, 0, 1.66, 0, w, 3.32, 0.198)
+    box(g, blend(accent, 0x684134, 0.4), 0, 0.475, 0.102, w, 0.95, 0.059)
+    for (let j = 0; j < w / 0.33 - 1; j++) {
+      let x = -w / 2 + 0.228 + j * 0.33
+      box(g, accent, x, 0.48, 0.138, 0.319, 0.861, 0.056, 0.012)
+      box(g, blend(base, cream, 0.39), x, 2.05, 0.103, 0.149, 2.4, 0.012)
+      for (let i = 0; i < 5; i++) {
+        let m = box(g, blend(base, accent, 0.26), x, 1.224 + i * 0.43, 0.114, 0.063, 0.063, 0.009)
+        m.rotation.z = 0.785
+      }
+    }
+    for (let y of [0.09, 0.91, 1, 3.21, 3.32])
+      box(
+        g,
+        y === 0.91 || y === 3.21 ? cream : walnut,
+        0,
+        y,
+        0.079,
+        w + 0.077,
+        y === 0.91 ? 0.058 : 0.113,
+        0.291,
+        0.02,
+      )
+    for (let d of [-1, 1]) box(g, oak, (w / 2 - 0.09) * d, 1.68, 0.084, 0.165, 3.43, 0.25, 0.025)
+  }
+}
+function windowSeat(g, x, color) {
+  let p = group(g, x, 0, -3)
+  casement(p, 0, 1.21, 0, 1.684, 1.729, oak, false)
+  pipe(p, walnut, [-1.18, 3.08, 0.42], [1.18, 3.08, 0.42], 0.038)
+  for (let d of [-1, 1]) {
+    oval(p, brass, 1.18 * d, 3.08, 0.42, 0.091, 0.091, 0.091)
+    let geo = grid(30, 12, (u, t) => {
+      let wave = cos(u * PI * 7),
+        pull = sin(t * PI) ** 2,
+        f = 0.67 - 0.37 * pull
+      return [
+        d * (0.761 + 0.16 * pull + (u - 0.5) * f),
+        1.01 + 2.05 * t + 0.035 * wave,
+        0.41 + 0.085 * wave + 0.096 * cos(t * tau),
+        tint(color, 1.23 + 0.21 * wave),
+      ]
+    })
+    obj(p, geo, 0xffffff)
+    oval(p, brass, d * 0.914, 2.022, 0.312, 0.191, 0.068, 0.174)
+    for (let j = 0; j < 3; j++)
+      ring(p, brass, d * (0.54 + 0.207 * j), 3.072, 0.406, 0.065, 0.012, 10).rotation.y = PI / 2
+  }
+}
+function rug(p, x, z, r, col1) {
+  const g = group(p, x, 0.015, z)
+  for (const [i, c] of [walnut, linen, col1, cream, col1, cream, col1].entries()) {
+    let radius = r * [1, 0.99, 0.971, 0.882, 0.864, 0.669, 0.646][i]
+    pipe(g, c, [0, 0, 0], [0, 0.007 + i * 0.003, 0], radius, radius, 72)
+  }
+  for (let i = 0; i < 42; i++) {
+    let a = (i * tau) / 42
+    let o = oval(g, cream, r * 1.007 * sin(a), 0.008, r * 1.007 * cos(a), 0.106, 0.012, 0.097, 8)
+    o.rotation.y = a
+    if (i % 2 === 0)
+      box(g, cream, r * 0.765 * sin(a), 0.027, r * 0.765 * cos(a), 0.132, 0.01, 0.132).rotation.y =
+        a + PI / 4
+    else oval(g, brass, r * 0.765 * sin(a), 0.029, r * 0.765 * cos(a), 0.034, 0.009, 0.034, 7)
+  }
+  for (let i = 0; i < 12; i++)
+    oval(
+      g,
+      blend(col1, cream, 0.54),
+      r * 0.288 * sin((i * PI) / 6),
+      0.027,
+      r * 0.288 * cos((i * PI) / 6),
+      0.101,
+      0.008,
+      r * 0.227,
+    ).rotation.y = (i * PI) / 6
+}
+function lamp(p, x, y, z, ht) {
+  lathe(
+    p,
+    oak,
+    x,
+    y,
+    z,
+    [
+      [0.22, 0],
+      [0.21, 0.037],
+      [0.066, 0.086],
+      [0.027, 0.165],
+      [0.024, ht - 0.12],
+      [0.112, ht],
+    ],
+    16,
+  )
+  const canopy = grid(48, 1, (u, t, i) => {
+    let a = u * tau,
+      r = (i % 2 ? 0.356 : 0.324) * (1 - t * 0.45)
+    return [r * sin(a), t * 0.39, r * cos(a), tint(0xffcd85, i % 2 ? 1 : 0.78)]
+  })
+  obj(p, canopy, 0xffffff, x, y + ht - 0.169, z, glass)
+  oval(p, brass, x, y + ht + 0.229, z, 0.054, 0.067, 0.054)
+}
+function painting(p, x, y, z, r, a = 0) {
+  let g = group(p, x, y, z, a)
+  box(g, oak, 0, 0, 0, r, r * 1.16, 0.081, 0.033)
+  box(g, cream, 0, 0, 0.046, r - 0.08, r * 1.16 - 0.08, 0.025)
+  box(g, 0x9ad1c8, 0, 0, 0.066, r - 0.18, r * 1.16 - 0.18, 0.022)
+  oval(g, 0xffc551, 0.13 * r, 0.18 * r, 0.083, r * 0.111, r * 0.111, 0.014)
+  for (let j = 0; j < 3; j++)
+    oval(
+      g,
+      [0x53887b, 0x679958, 0x41755f][j],
+      (j - 1) * r * 0.183,
+      -0.239 * r + j * 0.018,
+      0.091 + j * 0.02,
+      0.173 * r,
+      (j % 2 ? 0.156 : 0.21) * r,
+      0.019,
+    )
+}
+function bed(g) {
+  box(g, oak, 0, 0.263, 0, 1.97, 0.34, 2.51, 0.075)
+  box(g, walnut, 0, 0.711, -1.133, 2.024, 1.15, 0.17, 0.07)
+  box(g, honey, 0, 0.738, -1.044, 1.86, 0.927, 0.085, 0.042)
+  box(g, linen, 0, 0.504, 0, 1.925, 0.29, 2.25, 0.126)
+  for (let x of [-0.919, 0.919])
+    for (let z of [-1.146, 1.146]) {
+      let h = z < 0 ? 1.34 : 0.563
+      lathe(
+        g,
+        oak,
+        x,
+        0,
+        z,
+        [
+          [0.081, 0],
+          [0.092, 0.087],
+          [0.071, h - 0.089],
+          [0.108, h - 0.063],
+          [0.092, h],
+          [0, h],
+        ],
+        10,
+      )
+      oval(g, brass, x, h + 0.058, z, 0.096, 0.101, 0.096)
+    }
+  for (let x of [-0.452, 0.452]) {
+    box(g, 0xfff2db, x, 0.727, -0.698, 0.806, 0.229, 0.536, 0.114).rotation.x = 0.23
+    box(g, rose, x, 0.702, -0.448, 0.369, 0.273, 0.165, 0.081).rotation.z = x * 0.31
+  }
+  const quilt = grid(56, 39, (u, v) => {
+    u = 1 - u
+    let X = (u - 0.5) * 2.36,
+      x = clamp(X, -0.94, 0.94) + sin(clamp(abs(X) - 0.94, 0, 0.22) * 7) * Math.sign(X) * 0.094
+    let a = u * 7,
+      b = v * 5
+    let y =
+      0.707 -
+      1.19 * max(0, abs(X) - 0.94) +
+      0.038 * abs(sin(a * PI) * sin(b * PI)) -
+      0.145 * smooth(0.91, 1, v)
+    let color = (Math.floor(a) + Math.floor(b)) % 2 ? 0xf17560 : 0xffa980
+    return [x, y, -0.282 + 1.47 * v, color]
+  })
+  obj(g, quilt, 0xffffff)
+  for (let i = 0; i < 5; i++)
+    for (let j = 0; j < 5; j++) {
+      if ((i + j) % 2 === 0) flower(g, (j - 2) * 0.333, 0.754, -0.14 + 0.29 * i, 0.066, linen, 0, 5)
+    }
+  box(g, linen, 0, 0.741, -0.31, 1.98, 0.109, 0.231, 0.05)
+}
+function chair(g, c, large = false) {
+  let d = large ? 1.12 : 0.656,
+    h = large ? 0.548 : 0.494
+  for (let a of [-1, 1])
+    for (let b of [-1, 1])
+      pipe(g, walnut, [a * d * 0.386, 0.008, b * d * 0.413], [a * d * 0.32, h, b * d * 0.35], 0.048, 0.064)
+  box(g, walnut, 0, h - 0.154, 0, d, 0.138, d * 0.856, 0.051)
+  box(g, c, 0, h - 0.042, 0, d, 0.195, d * 0.89, 0.096)
+  box(g, tint(c, 0.86), 0, h + 0.25, -d * 0.381, d, 0.693, 0.187, 0.092).rotation.x = -0.151
+  if (large) {
+    for (let s of [-1, 1]) box(g, c, s * 0.525, h + 0.063, 0, 0.24, 0.397, 1.03, 0.108)
+    box(g, 0xffc65d, 0.169, h + 0.259, -0.154, 0.48, 0.46, 0.205, 0.095).rotation.set(-0.214, 0, 0.27)
+  }
+}
+function desk(p, x, z, w) {
+  let g = group(p, x, 0, z)
+  for (let a of [-1, 1])
+    for (let b of [-1, 1])
+      lathe(
+        g,
+        walnut,
+        a * (w / 2 - 0.111),
+        0,
+        b * 0.318,
+        [
+          [0.061, 0],
+          [0.077, 0.091],
+          [0.051, 0.184],
+          [0.054, 0.55],
+          [0.084, 0.61],
+          [0.08, 0.85],
+        ],
+        10,
+      )
+  box(g, oak, 0, 0.751, 0, w - 0.099, 0.245, 0.754, 0.034)
+  for (let d of [-1, 1]) {
+    box(g, honey, d * (w / 4 - 0.049), 0.738, 0.374, w / 2 - 0.104, 0.169, 0.064, 0.019)
+    oval(g, brass, d * (w / 4 - 0.049), 0.737, 0.419, 0.058, 0.058, 0.045)
+  }
+  box(g, honey, 0, 0.889, 0, w, 0.126, 0.966, 0.042)
+  let book = group(g, 0, 0.966, 0.054, -0.15)
+  box(book, 0x752c39, 0, 0, 0, 0.714, 0.065, 0.431, 0.017)
+  for (let d of [-1, 1]) {
+    box(book, linen, d * 0.169, 0.04, 0, 0.329, 0.041, 0.398, 0.009)
+    for (let j = 0; j < 5; j++)
+      box(book, 0x9d7656, 0.17 * d, 0.065, -0.115 + 0.048 * j, rand(0.127, 0.232), 0.008, 0.01)
+  }
+  cup(g, 0.663, 0.967, 0.161, 0.094, turquoise)
+  books(g, -0.97, 0.951, -0.226)
+  return g
+}
+function shelf(g, w, closed) {
+  box(g, walnut, 0, 1.164, -0.242, w, 2.33, 0.096)
+  for (let d of [-1, 1]) box(g, oak, (w / 2 - 0.055) * d, 1.151, 0, 0.11, 2.3, 0.568, 0.024)
+  for (let j = 0; j <= 5; j++) {
+    box(g, honey, 0, 0.121 + 0.434 * j, 0, w, 0.067, 0.543, 0.018)
+    if (!closed && j < 5) books(g, -w / 2 + 0.127, 0.157 + j * 0.434, 0.152, Math.floor((w - 0.29) * 10))
+  }
+  box(g, oak, 0, 2.39, 0, w + 0.139, 0.177, 0.71, 0.046)
+  if (closed)
+    for (let j of [-1, 1]) {
+      box(g, honey, j * w * 0.209, 1.18, 0.241, w * 0.398, 2.08, 0.118, 0.036)
+      box(g, turquoise, j * w * 0.209, 1.18, 0.316, w * 0.343, 1.917, 0.072, 0.036)
+      oval(g, brass, j * 0.113, 1.093, 0.389, 0.061, 0.061, 0.062)
+      flower(g, j * w * 0.209, 1.81, 0.376, 0.143, cream, PI / 2)
+    }
+  pot(g, -0.186, 2.489, 0.034, 0.14, false)
+}
+export function room(id) {
+  reset(771)
+  const g = new T.Group(),
+    obstacles = [],
+    actions = [],
+    lamps = []
+  const home = id === 'home',
+    tea = id === 'tea',
+    accent = home ? 0x5b9988 : tea ? 0x90af54 : 0x447488
+  shell(g, home ? 0xffdaa1 : tea ? 0xffd895 : 0xa4c7bc, accent)
+  function item(x, z, w, d, a = 0) {
+    obstacles.push({ x, z, w, d })
+    return group(g, x, 0, z, a)
+  }
+  function action(key, name, o, x, z) {
+    actions.push({ key, name, model: pack(o), door: { x, z } })
+  }
+  for (let x of [-2.2, 1.71]) windowSeat(g, x, tea ? turquoise : rose)
+  roundel(g, -0.267, 2.375, -2.821, 0.381, true)
+  painting(g, -3.88, 2.12, -0.84, 0.85, PI / 2)
+  painting(g, -3.88, 2.3, 0.213, 0.73, PI / 2)
+  const string = []
+  for (let i = 0; i < 17; i++) {
+    let x = i * 0.468 - 3.79,
+      y = 3.24 - 0.27 * abs(sin((i * PI) / 8))
+    string.push([x, y, -2.401])
+    oval(g, 0xffb95a, x, y - 0.075, -2.4, 0.046, 0.064, 0.046, 9).material = glass
+  }
+  line(g, walnut, string, 0.014, 32)
+  rug(g, 0.04, 0.627, 1.791, home ? turquoise : tea ? 0xad4844 : 0x395678)
+  if (home) {
+    bed(item(-2.536, -1.4, 2.02, 2.5))
+    let nightstand = item(-1.038, -2.143, 0.714, 0.725)
+    box(nightstand, oak, 0, 0.34, 0, 0.706, 0.664, 0.736, 0.04)
+    for (let j = 0; j < 2; j++) {
+      box(nightstand, honey, 0, 0.192 + j * 0.302, 0.371, 0.62, 0.253, 0.072, 0.026)
+      oval(nightstand, brass, 0, 0.205 + j * 0.302, 0.421, 0.053, 0.053, 0.051)
+    }
+    lamp(g, -1.05, 0.671, -2.13, 0.435)
+    lamps.push([-1.05, 1.1, -2.13])
+    const writing = item(1.61, -2.071, 2.29, 0.913)
+    desk(writing, 0, 0, 2.31)
+    pot(writing, 0.834, 0.959, -0.198, 0.138)
+    chair(item(1.667, -1.168, 0.631, 0.54, PI - 0.29), turquoise)
+    action('note', '写手帐', writing, 0.76, -0.928)
+    let closet = item(3.168, -0.379, 1.372, 1.143, -0.565)
+    shelf(closet, 1.392, true)
+    action('outfit', '换装', closet, 2.241, 0.454)
+    let cabinet = item(-3.477, 2.01, 0.61, 1.54, PI / 2)
+    shelf(cabinet, 1.529, false)
+    action('archive', '收藏', cabinet, -2.502, 2.09)
+    chair(item(-2.46, 0.692, 1.186, 1.119, 1.12), 0xe67955, true)
+    let teaTable = item(-1.196, 1.02, 0.72, 0.72)
+    lathe(
+      teaTable,
+      honey,
+      0,
+      0,
+      0,
+      [
+        [0.259, 0.046],
+        [0.218, 0.104],
+        [0.081, 0.163],
+        [0.093, 0.355],
+        [0.416, 0.384],
+        [0.416, 0.469],
+        [0, 0.469],
+      ],
+      30,
+    )
+    cup(g, -1.147, 0.471, 0.984, 0.112, linen)
+    lamp(g, -3.417, 0, 0.63, 1.56)
+    lamps.push([-3.417, 1.56, 0.63], [1.81, 1.9, -2.1])
+    pot(item(3.14, 1.663, 0.54, 0.58), 0, 0, 0, 0.33, false)
+  } else if (tea) {
+    let counter = item(-0.084, -1.409, 4.96, 1)
+    box(counter, oak, 0, 0.521, 0, 4.96, 1.052, 0.914, 0.06)
+    box(counter, honey, 0, 1.045, 0, 5.08, 0.146, 1.037, 0.054)
+    for (let i = -4; i <= 4; i++) {
+      box(counter, turquoise, i * 0.535, 0.556, 0.477, 0.502, 0.748, 0.055, 0.024)
+      if (i % 2 === 0) cup(counter, i * 0.535, 1.126, 0.123, 0.107)
+      else
+        lathe(
+          counter,
+          pick([rose, cream, brass]),
+          i * 0.535,
+          1.12,
+          -0.103,
+          [
+            [0.112, 0],
+            [0.168, 0.162],
+            [0.146, 0.291],
+            [0.093, 0.299],
+            [0.124, 0.33],
+            [0, 0.339],
+          ],
+          16,
+        )
+    }
+    // Brass pastry stands, glazed teapot and tiers of macarons.
+    for (let j of [-1, 1]) {
+      let x = 1.381 * j
+      for (let k = 0; k < 2; k++) {
+        let r = 0.257 - 0.056 * k
+        pipe(counter, cream, [x, 1.14 + k * 0.205, 0.266], [x, 1.171 + k * 0.205, 0.266], r * 0.94, r, 20)
+        for (let i = 0; i < 4; i++) {
+          let c = [0xff8674, 0xffbf4e, 0x9bc353, 0xcb805a][i],
+            a = (i * PI) / 2
+          for (let l = 0; l < 3; l++)
+            oval(
+              counter,
+              l === 1 ? linen : c,
+              x + sin(a) * r * 0.61,
+              1.19 + k * 0.205 + l * 0.029,
+              0.266 + cos(a) * r * 0.61,
+              0.076,
+              0.028,
+              0.076,
+            )
+        }
+      }
+      pipe(counter, brass, [x, 1.117, 0.266], [x, 1.597, 0.266], 0.018)
+      ring(counter, brass, x, 1.645, 0.266, 0.058, 0.014, 10)
+    }
+    oval(counter, cream, 0, 1.322, -0.196, 0.246, 0.197, 0.198, 16)
+    oval(counter, turquoise, 0, 1.505, -0.196, 0.166, 0.038, 0.166, 14)
+    oval(counter, brass, 0, 1.579, -0.196, 0.056, 0.046, 0.056)
+    ring(counter, turquoise, 0.213, 1.33, -0.194, 0.137, 0.029)
+    pipe(counter, cream, [-0.173, 1.276, -0.193], [-0.367, 1.524, -0.193], 0.093, 0.063, 12)
+    action('tea', '今日茶单', counter, 0, -0.463)
+    for (let x of [-2.12, 1.95]) {
+      let table = item(x, 0.957, 0.984, 0.984)
+      lathe(
+        table,
+        honey,
+        0,
+        0,
+        0,
+        [
+          [0.333, 0.024],
+          [0.363, 0.063],
+          [0.079, 0.249],
+          [0.099, 0.681],
+          [0.612, 0.712],
+          [0.61, 0.799],
+          [0, 0.799],
+        ],
+        24,
+      )
+      pot(table, 0, 0.8, 0, 0.107)
+      for (let d of [-1, 1]) {
+        cup(table, 0, 0.8, d * 0.4, 0.094)
+        chair(item(x, 0.957 + d * 0.958, 0.6, 0.6, d < 0 ? 0 : PI), rose)
+      }
+    }
+    shelf(item(-3.393, -1.61, 0.6, 1.33, PI / 2), 1.36, false)
+    pot(item(3.316, -1.88, 0.612, 0.612), 0, 0, 0, 0.41, false)
+    lamps.push([-2, 2, -1], [2, 2, -1])
+  } else {
+    let deskGroup = item(0.23, -1.305, 2.728, 0.941)
+    desk(deskGroup, 0, 0, 2.74)
+    lamp(deskGroup, 1.012, 0.956, -0.075, 0.466)
+    for (let i = 0; i < 5; i++) {
+      let x = -0.89 + i * 0.178
+      for (let j = 0; j <= i; j++)
+        pipe(
+          deskGroup,
+          0xffc543,
+          [x, 0.951 + j * 0.035, 0.26],
+          [x, 0.982 + j * 0.035, 0.26],
+          0.086,
+          0.086,
+          14,
+        )
+    }
+    lamp(g, -2.768, 1.967, -1.806, 0.51)
+    action('bank', '记账', deskGroup, 0.43, -0.362)
+    let safe = item(-2.587, -1.862, 1.446, 1.12)
+    box(safe, ink, 0, 0.977, 0, 1.55, 1.935, 1.162, 0.09)
+    box(safe, turquoise, 0, 0.977, 0.58, 1.341, 1.726, 0.152, 0.061)
+    ring(safe, brass, 0, 1, 0.696, 0.546, 0.041)
+    ring(safe, ink, 0, 1, 0.752, 0.331, 0.058)
+    for (let i = 0; i < 3; i++) box(safe, brass, 0, 1, 0.775, 0.061, 0.787, 0.05).rotation.z = (i * PI) / 3
+    chair(item(-2.711, 0.441, 1.14, 1.071, 1.12), turquoise, true)
+    shelf(item(3.073, -1.691, 1.56, 1.432, -0.713), 1.78, false)
+    pot(item(-2.866, 1.623, 0.643, 0.64), 0, 0, 0, 0.33, false)
+    lamps.push([1.24, 1.47, -1.382], [-2, 1.8, -2])
+  }
+  // Keep interaction surfaces separate from the surrounding static set.
+  const movable = actions.map((a) => a.model)
+  movable.forEach((o) => g.remove(o))
+  pack(g)
+  g.add(...movable)
+  for (let o of obstacles) shade(g, o.x, 0.012, o.z, o.w * 1.69 + 0.3, o.d * 1.79 + 0.29, 0.57)
+  shade(g, 0, -0.451, 0, 13.1, 10.31, 0.5)
+  const ready = occlusion(g, id, lamps)
+  return { g, actions, ready, pass: (x, z) => abs(x) < 3.75 && abs(z) < 2.79 && clear(x, z, obstacles) }
+}

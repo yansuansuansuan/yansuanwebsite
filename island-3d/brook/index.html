@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>花溪小岛 · 晴湾</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./island.css" />
+    <script type="importmap">
+      { "imports": { "three": "../vendor/three.module.min.js" } }
+    </script>
+  </head>
+  <body>
+    <div id="hud" hidden>
+      <header>
+        <button id="brand" aria-label="环岛地图">
+          <svg viewBox="0 0 64 64" fill="#fff1bf" aria-hidden="true">
+            <clipPath id="disc"><circle cx="32" cy="32" r="29" /></clipPath>
+            <g clip-path="url(#disc)">
+              <rect width="64" height="64" fill="#9ee2e0" />
+              <circle cx="43" cy="17" r="9" fill="#fffab8" />
+              <path d="M0 38Q17 9 32 30Q48 13 65 31V70H0" fill="#6ca67b" />
+              <path d="M0 38Q18 33 32 39T68 33V70H0" fill="#a9c65e" />
+              <path d="M38 39Q59 42 34 48T51 62H18Q5 53 32 47T38 39" fill="#fff3c5" />
+              <path d="M17 40V28L28 17L38 28V40Z" stroke="#955436" stroke-width="2" />
+              <path
+                d="m13 29 14-15 15 15"
+                fill="#f98349"
+                stroke="#ba4f32"
+                stroke-width="4"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+              />
+              <path d="M24 40V34a4 4 0 018 0V40" fill="#328782" />
+              <circle cx="46" cy="41" r="2" fill="#fff" />
+              <circle cx="12" cy="45" r="2" fill="#ffeec9" />
+            </g>
+            <circle cx="32" cy="32" r="29" fill="none" stroke="#fff6dd" stroke-width="3" />
+          </svg>
+          <span><b id="place">花溪小岛</b><small id="date"></small></span>
+        </button>
+        <div class="tools">
+          <button class="round" data-icon="map" aria-label="小岛地图" title="小岛地图" id="map"></button>
+          <button
+            class="round"
+            data-icon="focus"
+            aria-label="跟随人物"
+            title="跟随人物"
+            id="follow"
+          ></button>
+          <button class="round" data-icon="moon" aria-label="切换昼夜" title="切换昼夜" id="night"></button>
+        </div>
+      </header>
+      <div id="stick"><i></i></div>
+      <div id="foot">
+        <button id="help" aria-label="操作说明">?</button>
+        <span id="tips">点击行走　·　拖动视角　·　滚轮缩放</span>
+      </div>
+      <div id="actions">
+        <button id="exit" hidden>出门</button>
+        <button id="action" hidden></button>
+        <button id="journal" class="round" aria-label="随身手帐" title="随身手帐" data-icon="book"></button>
+      </div>
+      <div role="status" id="toast" hidden></div>
+    </div>
+    <dialog id="panel">
+      <section>
+        <button id="close" aria-label="关闭">×</button>
+        <h2></h2>
+        <div id="content"></div>
+      </section>
+    </dialog>
+    <div id="loading"><span>花溪小岛</span><small>正在沿着溪流回家…</small></div>
+    <script type="module">
+      import('./game.js').catch((error) => {
+        document.querySelector('#loading small').textContent =
+          '暂时无法进入，请确认已开启 WebGL 2 并刷新页面。'
+        console.error(error)
+      })
+    </script>
+  </body>
+</html>
