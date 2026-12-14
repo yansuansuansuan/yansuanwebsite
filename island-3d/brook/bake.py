@@ -14,7 +14,7 @@ def export(page, key):
       root.updateMatrixWorld(true)
       let meshes=[]
       root.traverse(o=>{
-        if(o.isMesh&&o.material===qa.paint){
+        if(o.isMesh&&o.material===qa.paint&&o.geometry.attributes.spill){
           let g=o.geometry.clone().applyMatrix4(o.matrixWorld)
           meshes.push([g.attributes.position.array,g.attributes.normal.array,new Uint32Array(g.index.array)])
         }

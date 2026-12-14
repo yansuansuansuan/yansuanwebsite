@@ -106,12 +106,17 @@ export async function occlusion(root, name, lights) {
     const data = await fetch(new URL(name + '.ao', import.meta.url))
     if (!data.ok) return
     const ao = new Uint8Array(await data.arrayBuffer())
-    if (ao.length !== meshes.reduce((a, m) => a + m.geometry.attributes.color.count, 0)) return
+    if (ao.length !== meshes.reduce((a, m) => a + m.geometry.attributes.color.count, 0)) {
+      console.warn('Lighting data needs to be baked again', name)
+      return
+    }
+    root.userData.occlusion = ao.length
     let j = 0
     for (const m of meshes) {
       const c = m.geometry.attributes.color
       for (let i = 0; i < c.count; i++) {
-        const a = ao[j++] / 255
+        const weight = ao[j++] / 255
+        const a = name === 'village' ? 0.3 + 0.7 * weight : weight
         c.setXYZ(i, c.getX(i) * a, c.getY(i) * a, c.getZ(i) * (0.092 + 0.908 * a))
       }
       c.needsUpdate = true

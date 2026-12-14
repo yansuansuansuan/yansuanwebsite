@@ -55,6 +55,7 @@ def open_room(id,shot=None):
     step(650)
     assert page.evaluate("qa.mode")==id
     page.evaluate("async()=>{await qa.current.ready;qa.draw()}")
+    assert page.evaluate("qa.mode==='outside' ? !!qa.out.userData.occlusion : !!qa.current.g.userData.occlusion")
     check_routes()
     capture(shot or id)
 
@@ -65,6 +66,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(executable_path=shutil.which("chromium"),
         args=["--enable-unsafe-swiftshader","--use-gl=angle","--use-angle=swiftshader"])
     page=launch(b,1440,900)
+    assert page.evaluate("qa.mode==='outside' ? !!qa.out.userData.occlusion : !!qa.current.g.userData.occlusion")
     check_routes()
     capture("garden")
     # Real pointer event on the house, then on the desk.
