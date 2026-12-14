@@ -1,5 +1,5 @@
 import { brookLife } from './guests.js'
-import { pocket, notify, $ } from './pocket.js?v=dot-life1'
+import { pocket, notify, $ } from './pocket.js?v=dot-life2'
 import { horizon } from './sky.js'
 import { route, visible } from './walk.js'
 import { walkable, onBridge, deck } from './valley.js'
