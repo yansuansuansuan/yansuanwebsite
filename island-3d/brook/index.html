@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="robots" content="noindex" />
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="./island.css" />
+    <link rel="stylesheet" href="./island.css?v=life2" />
     <script type="importmap">
       { "imports": { "three": "../vendor/three.module.min.js" } }
     </script>
@@ -73,7 +73,7 @@
     </dialog>
     <div id="loading"><span>花溪小岛</span><small>正在沿着溪流回家…</small></div>
     <script type="module">
-      import('./game.js').catch((error) => {
+      import('./game.js?v=life2').catch((error) => {
         document.querySelector('#loading small').textContent =
           '暂时无法进入，请确认已开启 WebGL 2 并刷新页面。'
         console.error(error)
