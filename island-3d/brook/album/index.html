@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>花溪小岛 · 试玩相册</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body {
+        margin: 0 auto;
+        width: min(1240px, 92vw);
+        color: #604332;
+        background: #fcf6e7;
+        font:
+          16px system-ui,
+          "PingFang SC",
+          sans-serif;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 2em 0;
+      }
+      header a {
+        color: #fffbe5;
+        background: #286c5a;
+        border-radius: 28px;
+        text-decoration: none;
+        padding: 0.8em 1.15em;
+        font-weight: 600;
+        flex-shrink: 0;
+      }
+      h1 {
+        margin: 0;
+        letter-spacing: 0.06em;
+        font-size: clamp(22px, 3vw, 34px);
+      }
+      p {
+        margin: 0.4em 0 0;
+        color: #8a664b;
+        font-size: 14px;
+      }
+      main {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 26px;
+        padding-bottom: 60px;
+      }
+      figure {
+        margin: 0;
+      }
+      img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px #58220a20;
+      }
+      figcaption {
+        margin: 0.8em 0 0;
+        font-size: 15px;
+      }
+      figure:nth-child(1),
+      figure:nth-child(2) {
+        grid-column: 1/-1;
+      }
+      figure:nth-last-child(-n + 2) {
+        max-width: 393px;
+        justify-self: center;
+      }
+      @media (max-width: 720px) {
+        main {
+          grid-template-columns: 100%;
+          gap: 24px;
+        }
+        header {
+          margin: 1.25em 0;
+          gap: 12px;
+        }
+        p {
+          font-size: 12px;
+        }
+        header a {
+          font-size: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>花溪小岛 · 试玩相册</h1>
+        <p>Chromium 实机截图，含手机视口模拟。轻点可查看原图。</p>
+      </div>
+      <a href="../">回到小岛</a>
+    </header>
+    <main>
+      <figure id="garden">
+        <a href="garden.jpg"
+          ><img src="garden.jpg" width="1440" height="900" alt="从家门口出发"
+        /></a>
+        <figcaption>从家门口出发</figcaption>
+      </figure>
+      <figure id="island">
+        <a href="island.jpg"
+          ><img src="island.jpg" width="1440" height="900" alt="小岛全景"
+        /></a>
+        <figcaption>小岛全景</figcaption>
+      </figure>
+      <figure id="cottage">
+        <a href="cottage.jpg"
+          ><img
+            src="cottage.jpg"
+            width="1440"
+            height="900"
+            loading="lazy"
+            alt="塔楼与门廊"
+        /></a>
+        <figcaption>塔楼与门廊</figcaption>
+      </figure>
+      <figure id="blossoms">
+        <a href="blossoms.jpg"
+          ><img
+            src="blossoms.jpg"
+            width="1440"
+            height="900"
+            loading="lazy"
+            alt="树荫与花境"
+        /></a>
+        <figcaption>树荫与花境</figcaption>
+      </figure>
+      <figure id="brook">
+        <a href="brook.jpg"
+          ><img
+            src="brook.jpg"
+            width="1440"
+            height="900"
+            loading="lazy"
+            alt="晴湾桥与浅滩"
+        /></a>
+        <figcaption>晴湾桥与浅滩</figcaption>
+      </figure>
+      <figure id="walk">
+        <a href="walk.jpg"
+          ><img
+            src="walk.jpg"
+            width="1440"
+            height="900"
+            loading="lazy"
+            alt="走向河边"
+        /></a>
+        <figcaption>走向河边</figcaption>
+      </figure>
+      <figure id="night">
+        <a href="night.jpg"
+          ><img
+            src="night.jpg"
+            width="1440"
+            height="900"
+            loading="lazy"
+            alt="夜里的家"
+        /></a>
+        <figcaption>夜里的家</figcaption>
+      </figure>
+      <figure id="home">
+        <a href="home.jpg"
+          ><img
+            src="home.jpg"
+            width="1440"
+            height="900"
+            loading="lazy"
+            alt="卧室与手帐桌"
+        /></a>
+        <figcaption>卧室与手帐桌</figcaption>
+      </figure>
+      <figure id="tea">
+        <a href="tea.jpg"
+          ><img
+            src="tea.jpg"
+            width="1440"
+            height="900"
+            loading="lazy"
+            alt="临水茶馆"
+        /></a>
+        <figcaption>临水茶馆</figcaption>
+      </figure>
+      <figure id="bank">
+        <a href="bank.jpg"
+          ><img
+            src="bank.jpg"
+            width="1440"
+            height="900"
+            loading="lazy"
+            alt="小镇银行"
+        /></a>
+        <figcaption>小镇银行</figcaption>
+      </figure>
+      <figure id="mobile">
+        <a href="mobile.jpg"
+          ><img
+            src="mobile.jpg"
+            width="786"
+            height="1704"
+            loading="lazy"
+            alt="手机竖屏 · 庭院"
+        /></a>
+        <figcaption>手机竖屏 · 庭院</figcaption>
+      </figure>
+      <figure id="mobile-room">
+        <a href="mobile-room.jpg"
+          ><img
+            src="mobile-room.jpg"
+            width="786"
+            height="1704"
+            loading="lazy"
+            alt="手机竖屏 · 室内"
+        /></a>
+        <figcaption>手机竖屏 · 室内</figcaption>
+      </figure>
+    </main>
+  </body>
+</html>
