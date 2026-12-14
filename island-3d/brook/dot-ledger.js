@@ -1,0 +1,30 @@
+import {unlockKey,unseal,decodeJson} from '../../journal/vault-crypto.js';
+import {validateLedger,totals,formatMoney as money,labels} from './ledger-model.js';
+const root=new URL('../../',import.meta.url);
+async function get(path,optional=false){const r=await fetch(new URL(path,root),{cache:'no-store',credentials:'same-origin',redirect:'error'});if(optional&&r.status===404)return null;if(!r.ok)throw Error('读取失败（HTTP '+r.status+'）');return r.json()}
+const monthNow=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+export function openDotLedger({open,body,panel}){
+ let alive=true,data=null,busy=false,yearly=false,month=monthNow();
+ panel.addEventListener('close',()=>{alive=false;data=null;body.replaceChildren()},{once:true});
+ function el(tag,t,p=body){const n=document.createElement(tag);if(t!==undefined)n.textContent=t;p.append(n);return n}
+ function button(t,fn,p=body){const b=el('button',t,p);b.type='button';b.onclick=fn;return b}
+ function reset(){open('小镇银行 · 账本');panel.classList.add('ledger-window');body.classList.add('dot-ledger')}
+ function status(e){const n=body.querySelector('[role=status]')||el('small','');n.setAttribute('role','status');n.textContent=e?.name==='OperationError'?'密码不正确或加密文件损坏。':e.message||String(e)}
+ async function load(){reset();el('p','正在读取 Dot 发布的账本…');try{const env=await get('ledger-data/snapshot.json',true);if(!alive)return;if(!env){reset();el('p','等待 Dot 发布第一份私人账本。');el('small','这里将显示真实收支和总结，无需重复记账。');button('重新读取',load);return}
+ const cfg=await get('ledger-data/key.json',true)||await get('journal-data/vault/key.json');if(!alive)return;reset();el('p','输入私人账本密码');const form=el('form'),lab=el('label','账本密码',form),pass=el('input',undefined,lab);pass.type='password';pass.autocomplete='current-password';pass.required=true;const submit=el('button','解锁账本',form);submit.type='submit';submit.className='primary';
+ form.onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;submit.disabled=true;const password=pass.value;pass.value='';try{const key=await unlockKey(cfg,password),bytes=new Uint8Array(await unseal(env,key,cfg.keyId,'entry',env.id));try{if(alive){data=validateLedger(decodeJson(bytes));render()}}finally{bytes.fill(0)}}catch(e){if(alive)status(e)}finally{busy=false;submit.disabled=false}};el('small','关闭账本即锁定，不在本机保存财务明文。')
+ }catch(e){if(alive){reset();status(e);button('重试',load)}}}
+ function render(){if(!alive||!data)return;reset();const tabs=el('div');tabs.className='ledger-tabs';for(const [v,t] of [[false,'月度'],[true,'年度']]){const b=button(t,()=>{yearly=v;render()},tabs);b.setAttribute('aria-pressed',String(v===yearly))}
+ const l=el('label',yearly?'年份':'月份'),p=el('input',undefined,l);p.type=yearly?'number':'month';p.value=yearly?month.slice(0,4):month;if(yearly){p.min='1900';p.max='2100'}p.onchange=()=>{if(yearly&&/^\d{4}$/.test(p.value)&&+p.value>=1900&&+p.value<=2100){month=p.value+month.slice(4);render()}else if(!yearly&&/^\d{4}-(0[1-9]|1[0-2])$/.test(p.value)){month=p.value;render()}};
+ const prefix=yearly?month.slice(0,4):month,s=totals(data.entries,prefix),stats=el('div');stats.className='ledger-stats';
+ if(!Object.keys(s.groups).length)el('p','本期暂无个人账单。',stats);
+ for(const [c,t] of Object.entries(s.groups)){const box=el('div',undefined,stats);box.className='ledger-box';el('small',c+' 净支出',box);el('strong',money(t.expense-t.refund,c),box);el('small','收入 '+money(t.income,c)+' · 退款 '+money(t.refund,c),box);el('small','收支差额 '+money(t.income-t.expense+t.refund,c),box)}
+ const b=yearly?Object.entries(data.budgets).filter(([k])=>k.startsWith(prefix)).reduce((a,[k,v])=>({living:a.living+v.living,fixed:a.fixed+v.fixed,reserve:a.reserve+v.reserve}),{living:0,fixed:0,reserve:0}):data.budgets[month];
+ const sum=el('div');sum.className='ledger-box';el('b',yearly?'年度总结':'月度总结',sum);el('p','已记录 '+s.days+' 天 · 公司款项及转账不计个人消费',sum);
+ if(b?.living){const net=(s.groups.CNY?.expense||0)-(s.groups.CNY?.refund||0),left=b.living-net;el('p','生活费预算 '+money(b.living)+' · 剩余 '+money(left),sum);if(!yearly&&month===monthNow()){const d=new Date(),days=new Date(d.getFullYear(),d.getMonth()+1,0).getDate()-d.getDate()+1;el('small','含今日平均每日可用 '+money(Math.floor(left/days)),sum)}}
+ for(const [k,t] of [['fixed','固定储蓄'],['reserve','备用金']])if(b?.[k]||s[k]){el('p',t+'净转入 '+money(s[k])+(b?.[k]?' / 目标 '+money(b[k]):''),sum);if(b?.[k]){const pr=el('progress',undefined,sum);pr.max=b[k];pr.value=Math.max(0,Math.min(b[k],s[k]))}}
+ const cats=Object.entries(s.cat).sort((a,b)=>b[1]-a[1]);if(cats.length){const box=el('div');box.className='ledger-box';el('b','人民币消费分类',box);const max=Math.max(1,...cats.map(x=>x[1]));for(const [k,v] of cats){const r=el('div',undefined,box);r.className='ledger-category';el('span',k,r);el('span',money(v),r);const pr=el('progress',undefined,r);pr.max=max;pr.value=Math.max(0,v)}}
+ el('b','收支明细');const list=el('div');list.className='ledger-list';const items=data.entries.filter(x=>x.date.startsWith(prefix)).sort((a,b)=>b.date.localeCompare(a.date));if(!items.length)el('small','暂无明细',list);for(const e of items){const r=el('div',undefined,list);r.className='ledger-item';el('b',labels[e.type]+' '+money(e.amount,e.currency),r);el('small',e.date+' · '+e.category+(e.scope==='company'?' · 公司':e.scope==='excluded'?' · 不计个人统计':'')+(e.note?' · '+e.note:''),r)}
+ el('small','Dot 更新时间：'+new Date(data.updatedAt).toLocaleString('zh-CN')+(data.coverage?' · '+data.coverage:''));button('锁定并刷新',()=>{data=null;load()});
+ }void load();
+}
