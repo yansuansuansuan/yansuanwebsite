@@ -1,9 +1,9 @@
 import { brookLife } from './guests.js'
-import { pocket, notify, $ } from './pocket.js?v=dot-life2'
+import { pocket, notify, $ } from './pocket.js?v=dot-life3'
 import { horizon } from './sky.js'
 import { route, visible } from './walk.js'
 import { walkable, onBridge, deck } from './valley.js'
-import { room } from './rooms.js'
+import { room } from './rooms.js?v=dot-life3'
 import * as T from 'three'
 import {
   sin,
