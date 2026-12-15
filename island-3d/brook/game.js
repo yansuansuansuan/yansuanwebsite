@@ -1,6 +1,8 @@
+import { dailyDecor, snowBuilder } from './memories.js?v=1'
+import {makeSeasonProp} from './season-props.js?v=1'
 import { createSnowTerrain } from './snow-terrain.js?v=1'
 import { weatherMoments } from './lived-weather.js?v=known1'
-import { knownPlaces } from './known-place.js?v=1'
+import { knownPlaces } from './known-place.js?v=2'
 import { surfaceSnowLevel, showSurfaceSnow, excludeSnowFromPicking } from './snow.js?v=lived1'
 import { brookLife } from './guests.js'
 import { pocket, notify, $ } from './pocket.js?v=homeflow1'
@@ -9,7 +11,7 @@ import { createTimeMailbox } from './time-mail.js?v=known1'
 import { horizon } from './sky.js?v=lived1'
 import { route, visible } from './walk.js'
 import { walkable, onBridge, deck } from './valley.js'
-import { room } from './rooms.js?v=homeflow1'
+import { room } from './rooms.js?v=hearth1'
 import * as T from 'three'
 import {
   sin,
@@ -90,7 +92,16 @@ seatProxy.rotation.y=benchAngle
 out.add(seatProxy)
 const bench={id:'bench',key:'bench',name:'在长椅坐下',model:seatProxy,
   door:{x:benchX+sin(benchAngle)*.96,z:benchZ+cos(benchAngle)*.96}}
-const outsideTargets=[...sites,timePost,bench]
+const snowman=snowBuilder(out,-2.56,2.36)
+const outsideTargets=[...sites,timePost,bench,snowman]
+const gift=makeSeasonProp(out,'christmas',2.81,0,.45,1)
+const party=makeSeasonProp(out,'birthday',-2.58,0,.66,.98)
+gift.rotation.y=.34;party.rotation.y=.47
+function littleOutdoorProp(model,key,name,dx,dz){
+  return {model,key,name,door:{x:dx,z:dz},enabled:()=>model.visible,effect:()=>{model.userData.boing=1}}
+}
+outsideTargets.push(littleOutdoorProp(gift,'xmas','碰一碰门口装饰',2.85,1.4),
+  littleOutdoorProp(party,'party','和庆生小熊打招呼',-2.55,1.48))
 reset(934)
 wild(out)
 reset(333)
@@ -150,6 +161,12 @@ const historyClock=createTimeMailbox({
   clear:()=>{if(liveState)setWuhan(liveState);else $('return-now').hidden=true},
 })
 $('return-now').onclick=()=>historyClock.now()
+let snowCanBuild=false, historicalDecor=false
+const decor=dailyDecor({onUpdate:theme=>{
+  gift.visible=theme.christmas;party.visible=theme.birthday
+  if(inside)inside.setDecor(theme)
+}})
+gift.visible=party.visible=snowman.model.visible=false
 let world = { phase: 'day', kind: 'unknown', strength: null, cover:'unknown', cloud:null, surfaceLevel:0, preview: false, look:null, timeKey:'' }
 const meadow=out.children.find(x=>x.name==='grass')?.children.find(m=>m.isMesh)
 const snowTerrain=createSnowTerrain({soil,meadow,path,bank})
@@ -218,6 +235,11 @@ function lighting(n) {
 function setWuhan(s) {
   const kind=s.weather?.kind||'unknown', phase=s.phase, strength=s.weather?.strength||null
   const cover=s.weather?.cover||'unknown', depth=s.weather?.depth, cloud=s.weather?.cloud??null
+  decor.setDate(s.local.key)
+  historicalDecor=!!s.historical
+  snowCanBuild=!s.preview&&!s.historical&&(kind==='snow'||cover==='settled'||cover==='deep'||depth>=1)
+  const showSnowGame=snowCanBuild||!s.preview&&(decor.snowStep()>0||s.historical&&(kind==='snow'||cover==='settled'||cover==='deep'))
+  snowman.show(showSnowGame,decor.snowStep())
   const date=$('date'), label=$('conditions'), cityButton=$('weather-city')
   const stamp=s.local.month+'月'+s.local.day+'日 '+s.local.hm+(s.preview?' · 预览':'')
   if(date.textContent!==stamp)date.textContent=stamp
@@ -386,6 +408,7 @@ function enter(site) {
   stop()
   if (!rooms.has(site.id)) rooms.set(site.id, room(site.id))
   inside = rooms.get(site.id)
+  inside.setDecor(decor.theme())
   active = site
   hovering = null
   $('action').hidden = true
@@ -430,6 +453,20 @@ function activate(o) {
     if(hypot(pos.x-bench.door.x,pos.z-bench.door.z)>.29)return go(bench.door,bench)
     seated=true;visitor.root.rotation.y=benchAngle;visitor.play('sit',clock);refresh();return
   }
+  if(o===snowman){
+    if(!snowman.model.visible)return
+    visitor.root.rotation.y=Math.atan2(o.model.position.x-pos.x,o.model.position.z-pos.z)
+    if(historicalDecor){visitor.play('wave',clock);return}
+    if(!snowCanBuild){notify('等下雪，就可以接着堆。');return}
+    visitor.play('reach',clock)
+    const stage=decor.addSnow()
+    snowman.show(true,stage);snowman.bounce();refresh();return
+  }
+  if(!active&&o.effect){if(!o.enabled?.())return
+    visitor.root.rotation.y=Math.atan2(o.model.position.x-pos.x,o.model.position.z-pos.z)
+    visitor.play(o.key==='party'?'wave':'reach',clock);o.effect();
+    const memory=o.key==='party'?decor.note('birthday'):'';if(memory)notify(memory);return
+  }
   if(!active){enter(o);return}
   if(o.key==='exit'){leave();return}
   if(rest?.target===o){standUp();refresh();return}
@@ -441,6 +478,7 @@ function activate(o) {
   visitor.root.rotation.y=Math.atan2(loc.x-pos.x,loc.z-pos.z)
   visitor.play(o.gesture||'reach',clock)
   o.effect?.()
+  const memory=decor.note(o.key);if(memory)notify(memory)
   if(o.screen){
     pending={time:clock+(o.gesture==='sip'?1.02:.43), target:o}
   }
@@ -487,8 +525,11 @@ function go(end, item = null, planned=null) {
   marker.position.set(end.x, active ? 0.07 : ground(end.x, end.z) + 0.042, end.z)
   return true
 }
+function sceneTargets(){
+  return (active?inside.actions:outsideTargets).filter(o=>o===snowman?o.model.visible:!o.enabled||o.enabled())
+}
 function refresh() {
-  const targets = active ? inside.actions : outsideTargets
+  const targets=sceneTargets()
   let close = targets
     .map(a=>[a,Math.min(...[a.door,...(a.alternate||[])].map(d=>hypot(pos.x-d.x,pos.z-d.z)))])
     .sort((a, b) => a[1] - b[1])[0]
@@ -498,7 +539,7 @@ function refresh() {
     hovering = next
     $('action').hidden = !next || !!active
     if (next) {
-      $('action').textContent = active || next===timePost || next===bench ? (next===bench&&seated?'起身':next.name) : next.id === 'home' ? '回家' : '进入' + next.name
+      $('action').textContent = active || next===timePost || next===bench || next===snowman || next.effect ? (next===bench&&seated?'起身':next.name) : next.id === 'home' ? '回家' : '进入' + next.name
       $('action').insertAdjacentHTML('beforeend', '<kbd>E</kbd>')
     }
   }
@@ -563,6 +604,16 @@ function advance(dt) {
   const dist = hypot(pos.x - ox, pos.z - oz)
   heading = dist > 0.0001 ? Math.atan2(pos.x - ox, pos.z - oz) : null
   visitor.step(dt, dist, clock, heading)
+  if(!active){
+    snowman.update(dt,walkHeight(snowman.model.position.x,snowman.model.position.z))
+    for(const model of [party,gift]){
+      let amount=model.userData.boing||0
+      amount=Math.max(0,amount-dt*2)
+      model.userData.boing=amount
+      model.position.y=walkHeight(model.position.x,model.position.z)+Math.sin(PI*amount)*.15
+      model.rotation.z=amount*.11*Math.sin((1-amount)*17)
+    }
+  }
   if(active){
     inside.step(dt)
     if(!arrival&&!journey.length&&dist>.001&&inside.withinExit(pos.x,pos.z)){
@@ -629,7 +680,7 @@ function tap(x, y) {
   const ray = new T.Raycaster(),
     ndc = new T.Vector2((2 * x) / innerWidth - 1, 1 - (2 * y) / innerHeight)
   ray.setFromCamera(ndc, active ? roomCamera : camera)
-  const targets = active ? inside.actions : outsideTargets
+  const targets=sceneTargets()
   const found = ray.intersectObjects(
     targets.filter((a) => active || a.model.parent.visible).map((a) => a.model),
     true,
@@ -734,12 +785,15 @@ resize()
 homeView()
 lighting(false)
 if (!review && !query.has('bake')) {
+  void decor.refresh()
+  setInterval(()=>{if(!document.hidden)void decor.refresh()},300_000)
   sync=startWuhanSync(s=>{liveState=s;moments.save(s);if(!historyClock.hasMoment())setWuhan(s)},{automatic:true})
-  places=knownPlaces({onPlace:city=>{
+  places=knownPlaces({onDecor:(days,notes)=>decor.privateDays(days,notes),onPlace:city=>{
     if(city)sync.setRecordedPlace(city)
     else sync.clearRecordedPlace()
   }})
 }
+decor.setDate(cityTime(new Date(),WUHAN).key)
 refresh()
 if (review) {
   window.qa = {
@@ -758,6 +812,10 @@ if (review) {
     tap,
     weather:setWuhan,
     snowTerrain,
+    decor,
+    snowman,
+    gift,
+    party,
     enter,
     leave,
     pass,

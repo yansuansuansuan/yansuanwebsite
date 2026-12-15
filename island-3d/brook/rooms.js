@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { makeSeasonProp } from './season-props.js?v=1'
 import {
   sin,
   cos,
@@ -314,7 +315,7 @@ export function room(id) {
   const g = new T.Group(),
     obstacles = [],
     actions = [],
-    lamps = [], updates=[]
+    lamps = [], updates=[], propGroups=[], themeUpdates=[]
   const home = id === 'home',
     tea = id === 'tea',
     accent = home ? 0x5b9988 : tea ? 0x90af54 : 0x447488
@@ -361,17 +362,6 @@ export function room(id) {
     light.position.add(lm.position);g.add(light)
     return a
   }
-  function plaque(model,label,x=0,y=.038,z=.20){
-    const c=document.createElement('canvas');c.width=256;c.height=96
-    const ctx=c.getContext('2d')
-    ctx.fillStyle='#f4e0af';ctx.fillRect(0,0,256,96)
-    ctx.strokeStyle='#956c42';ctx.lineWidth=7;ctx.strokeRect(3,3,250,90)
-    ctx.fillStyle='#61422e';ctx.font='bold 58px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,128,52)
-    const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace
-    const m=new T.Mesh(new T.PlaneGeometry(.59,.22),new T.MeshBasicMaterial({map:t,side:T.DoubleSide}))
-    m.position.set(x,y,z);m.rotation.x=-.31
-    model.add(m);return m
-  }
   function bookEffect(a,x,y,z){
     const page=group(a.model,x,y,z)
     box(page,linen,.154,0,0,.308,.012,.37,.006)
@@ -381,6 +371,26 @@ export function room(id) {
     a.pieces=[...(a.pieces||[]),page]
     updates.push(dt=>{time=Math.max(0,time-dt);page.visible=time>0;page.rotation.z=-PI*(1-time/.43)})
     return ()=>{time=.43;page.visible=true}
+  }
+  function addProp(kind,x,y,z,scale,opts={}){
+    const model=makeSeasonProp(g,kind,x,y,z,scale)
+    const {when=()=>true,gesture='reach',key=kind,name=kind,angle=.3,door=null}=opts
+    model.rotation.y=angle
+    let kick=0,elapsed=0
+    const a={key,name,model,door:door||{x,z:z+.7},gesture,
+      enabled:()=>model.visible,effect:()=>{kick=1}}
+    propGroups.push(model)
+    themeUpdates.push(theme=>model.visible=when(theme))
+    updates.push(dt=>{
+      elapsed+=dt
+      if(!model.visible)return
+      model.userData.step?.(dt,elapsed)
+      kick=Math.max(0,kick-dt*2.8)
+      model.position.y=y+Math.max(0,Math.sin(kick*PI))*.09
+      model.rotation.z=kick*.12*Math.sin((1-kick)*16)
+    })
+    if(opts.door)actions.push(a)
+    return model
   }
   const entrance=group(g,.1,.021,2.55)
   box(entrance,0x855241,0,.015,0,1.44,.045,.53,.06)
@@ -410,6 +420,8 @@ export function room(id) {
   rug(g, 0.04, 0.627, 1.791, home ? turquoise : tea ? 0xad4844 : 0x395678)
   if (home) {
     const bedModel=item(-2.536,-1.4,2.02,2.5);bed(bedModel)
+    addProp('bear',-1.98,.798,-1.87,.59,{angle:.44,door:{x:-1.24,z:-1.22},name:'碰碰眼镜熊',when:t=>!t.army})
+    addProp('army',-1.98,.798,-1.87,.59,{angle:.44,door:{x:-1.24,z:-1.22},name:'碰碰小军装玩偶',when:t=>t.army})
     action('bed','躺到床上',bedModel,-1.23,-.96,{pose:{x:-2.53,z:-.82,y:.76,angle:0,kind:'lie'}})
     let nightstand = item(-1.038, -2.143, 0.714, 0.725)
     box(nightstand, oak, 0, 0.34, 0, 0.706, 0.664, 0.736, 0.04)
@@ -461,7 +473,7 @@ export function room(id) {
       ],
       30,
     )
-    cup(teaTable,.049,.471,-.036,.112,linen)
+    addProp('cocoa',-1.146,.472,.984,.71,{angle:.53,door:{x:-1.19,z:1.77},name:'喝热可可',gesture:'sip'})
     action('sip','端起茶杯',teaTable,-1.19,1.77,{alternate:[{x:-.53,z:1.11}],gesture:'sip'})
     switchLamp(-3.417,0,.63,1.56,-2.42,1.58)
     lamps.push([-3.417, 1.56, 0.63], [1.81, 1.9, -2.1])
@@ -492,7 +504,7 @@ export function room(id) {
         )
     }
     // Brass pastry stands, glazed teapot and tiers of macarons.
-    for (let j of [-1, 1]) {
+    for (let j of [-1]) {
       let x = 1.381 * j
       for (let k = 0; k < 2; k++) {
         let r = 0.257 - 0.056 * k
@@ -528,16 +540,16 @@ export function room(id) {
     box(food,linen,.009,.043,0,.47,.042,.322,.02)
     box(food,0xdb7872,0,.073,0,.505,.033,.347,.021)
     for(let j=0;j<3;j++)box(food,cream,.055,.094,-.081+j*.068,.205,.01,.017,.004)
-    action('food','记饮食',food,-1.39,-.48,{screen:'food',pieces:[plaque(food,'饮食',0,.022,.25)]})
+    action('food','记饮食',food,-1.39,-.48,{screen:'food'})
     const water=group(g,0,1.122,-1.05)
     lathe(water,0x69b7cb,0,0,0,[[.105,0],[.125,.018],[.123,.295],[.083,.344],[.061,.373]],20)
     lathe(water,0x285b7a,0,.361,0,[[.068,0],[.075,.012],[.075,.084],[0,.084]],18)
     box(water,0xaee0df,0,.214,.103,.085,.16,.046,.019)
-    action('water','记喝水',water,0,-.48,{screen:'water',gesture:'sip',pieces:[plaque(water,'饮水',0,.027,.19)]})
+    action('water','记喝水',water,0,-.48,{screen:'water',gesture:'sip'})
     const gym=group(g,1.98,1.215,-1.025,.17)
     for(let i of [-1,1])box(gym,0x775989,0,0,i*.153,.20,.18,.105,.04)
     pipe(gym,0xd3a2cc,[0,0,-.16],[0,0,.16],.042,.042,12)
-    action('exercise','记锻炼',gym,1.33,-.48,{screen:'exercise',pieces:[plaque(gym,'锻炼',0,-.065,.29)]})
+    action('exercise','记锻炼',gym,1.33,-.48,{screen:'exercise'})
 
     for (let x of [-2.12, 1.95]) {
       let table = item(x, 0.957, 0.984, 0.984)
@@ -565,6 +577,7 @@ export function room(id) {
       }
       action('sip','在桌边喝水',table,x+(x<0?.99:-.99),.957,{gesture:'sip'})
     }
+    addProp('milk-tea',2.12,.802,1.035,.81,{angle:.5,door:{x:.98,z:.957},name:'端起奶茶',gesture:'sip',when:t=>t.milkTea})
     const shelfCafe=item(-3.393,-1.61,.6,1.33,PI/2)
     shelf(shelfCafe,1.36,false)
     action('read','在书架取一本书',shelfCafe,-3.05,-.65,{gesture:'read'})
@@ -610,18 +623,19 @@ export function room(id) {
     lamps.push([1.24, 1.47, -1.382], [-2, 1.8, -2])
   }
   // Keep interaction surfaces separate from the surrounding static set.
-  const movable=actions.map(a=>{
+  const movable=actions.filter(a=>!propGroups.includes(a.model)).map(a=>{
     const pieces=a.pieces||[]
     pieces.forEach(part=>{a.model.remove(part);if(part.isGroup)pack(part,false)})
     pack(a.model,false)
     if(pieces.length)a.model.add(...pieces)
     return a.model
   })
-  movable.forEach((o) => g.remove(o))
+  const separate=[...movable,...propGroups]
+  separate.forEach(o=>g.remove(o))
   pack(g)
-  g.add(...movable)
+  g.add(...separate)
   for (let o of obstacles) shade(g, o.x, 0.012, o.z, o.w * 1.69 + 0.3, o.d * 1.79 + 0.29, 0.57)
   shade(g, 0, -0.451, 0, 13.1, 10.31, 0.5)
   const ready = occlusion(g, id, lamps)
-  return { g, actions, ready, withinExit, step:dt=>updates.forEach(f=>f(dt)), pass: (x, z) => abs(x) < 3.75 && abs(z) < 2.79 && clear(x, z, obstacles) }
+  return { g, actions, ready, withinExit, setDecor:t=>themeUpdates.forEach(f=>f(t)), step:dt=>updates.forEach(f=>f(dt)), pass: (x, z) => abs(x) < 3.75 && abs(z) < 2.79 && clear(x, z, obstacles) }
 }

@@ -38,7 +38,7 @@ export function placeForDate(periods,date,minute){
 }
 export function knownPlaces({clock=()=>Date.now(),storage,page=globalThis.document,
   location=globalThis.location,history=globalThis.history,fetcher=globalThis.fetch,
-  setTimer=setInterval,onPlace=()=>{}}={}){
+  setTimer=setInterval,onPlace=()=>{},onDecor=()=>{}}={}){
   if(!storage)try{storage=globalThis.localStorage}catch{}
   let key='',periods=[],busy=false,last=-Infinity
   try{
@@ -59,7 +59,7 @@ export function knownPlaces({clock=()=>Date.now(),storage,page=globalThis.docume
   const apply=()=>onPlace(placeAt(periods,clock()))
   async function load(outer){
     if(!key)return false
-    try{const p=await decryptPlaceFeed(outer,key);if(!p)return false;periods=p.periods;apply();return true}catch{return false}
+    try{const p=await decryptPlaceFeed(outer,key);if(!p)return false;periods=p.periods;apply();onDecor(p.decor||{},p.decorNotes||{});return true}catch{return false}
   }
   async function refresh(){
     if(!key||busy||page?.hidden)return
