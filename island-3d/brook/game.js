@@ -1,5 +1,5 @@
 import {snowPal} from './snow-pal.js?v=1'
-import { dailyDecor, snowBuilder } from './memories.js?v=tuft2'
+import { dailyDecor, snowBuilder } from './memories.js?v=space2'
 import {makeSeasonProp} from './season-props.js?v=cloth1'
 import {createMat} from './mats.js?v=tuft2'
 import {homeTheme} from './textiles.js?v=cloth1'
@@ -14,7 +14,7 @@ import { createTimeMailbox } from './time-mail.js?v=known1'
 import { horizon } from './sky.js?v=lived1'
 import { route, visible } from './walk.js'
 import { walkable, onBridge, deck } from './valley.js'
-import { room } from './rooms.js?v=tuft2'
+import { room } from './rooms.js?v=space2'
 import * as T from 'three'
 import {
   sin,
@@ -36,8 +36,8 @@ import {
   glass,
 } from './studio.js'
 import { sites, land, ground, stream, level, bank, path } from './valley.js'
-import { nursery, plant, wild, crossing, yard } from './garden.js?v=lived1'
-import { build } from './cottages.js?v=lived1'
+import { nursery, plant, wild, crossing, yard, setWinterFlora } from './garden.js?v=flora2'
+import { build } from './cottages.js?v=flora2'
 import { atmosphere, lamps, occlusion } from './ambience.js?v=wuhan-live1'
 import { resident } from './visitor.js?v=homeflow1'
 
@@ -180,7 +180,7 @@ let world = { phase: 'day', kind: 'unknown', strength: null, cover:'unknown', cl
 const meadow=out.children.find(x=>x.name==='grass')?.children.find(m=>m.isMesh)
 const snowTerrain=createSnowTerrain({soil,meadow,path,bank})
 const walkHeight=(x,z)=>ground(x,z)+(onBridge(x,z)?0:snowTerrain.lift(x,z))
-let seated=false, rest=null, pending=null, closeEffect=null
+let seated=false,rest=null,egress=null,pending=null,closeEffect=null
 let locked = false,
   hovering = null,
   wide = false,
@@ -245,6 +245,11 @@ function setWuhan(s) {
   const kind=s.weather?.kind||'unknown', phase=s.phase, strength=s.weather?.strength||null
   const cover=s.weather?.cover||'unknown', depth=s.weather?.depth, cloud=s.weather?.cloud??null
   decorWeather={kind,cover,depth,phase,temperature:s.weather?.temperature}
+  const m=Number(s.local.month), temperature=s.weather?.temperature
+  const winter=kind==='snow'||['settled','deep'].includes(cover)||Number.isFinite(temperature)&&temperature<=2||
+    (m<=2||m>=11)&&(!Number.isFinite(temperature)||temperature<16)
+  setWinterFlora(out,winter)
+
   decor.setDate(s.local.key)
   const lookDecor=decor.theme()
   if(inside)inside.setDecor(lookDecor,decorWeather)
@@ -393,8 +398,8 @@ function positionCamera() {
 }
 const pass = (x, z) => (active ? inside.pass(x, z) : walkable(x, z))
 function standUp(){
+  if(rest){egress={from:rest,stamp:clock};rest=null}
   seated=false
-  rest=null
   visitor.clearAction()
 }
 function perform(name){
@@ -420,6 +425,7 @@ function stop() {
 function enter(site) {
   stop()
   if (!rooms.has(site.id)) rooms.set(site.id, room(site.id))
+  egress=null
   inside = rooms.get(site.id)
   inside.setDecor(decor.theme(),decorWeather)
   active = site
@@ -443,6 +449,7 @@ modal.addEventListener('close',()=>{closeEffect?.();closeEffect=null})
 function leave() {
   if (!active) return
   stop()
+  egress=null
   Object.assign(pos, active.door)
   visitor.root.rotation.y = 0.18
   active = inside = null
@@ -484,7 +491,8 @@ function activate(o) {
   if(o.key==='exit'){leave();return}
   if(rest?.target===o){standUp();refresh();return}
   if(o.pose){
-    rest={...o.pose,target:o};visitor.root.rotation.y=rest.angle
+    egress=null
+    rest={...o.pose,target:o,stamp:clock,from:{...pos,angle:visitor.root.rotation.y}}
     visitor.play(rest.kind,clock);refresh();return
   }
   const loc=o.model.position
@@ -656,7 +664,17 @@ function advance(dt) {
 function draw() {
   worldTime.value = clock
   landing.position.y=walkHeight(landing.position.x,landing.position.z)+.035
-  visitor.root.position.set(rest?.x??(seated?benchX:pos.x),rest?.y??(seated?level(benchX,benchZ):active?.id?0.052:walkHeight(pos.x,pos.z)+0.016),rest?.z??(seated?benchZ:pos.z))
+  const normalY=active?0.052:walkHeight(pos.x,pos.z)+.016
+  if(rest){
+    const t=clamp((clock-rest.stamp)/.34),q=t*t*(3-2*t)
+    const turn=Math.atan2(sin(rest.angle-rest.from.angle),cos(rest.angle-rest.from.angle))
+    visitor.root.rotation.y=rest.from.angle+turn*q
+    visitor.root.position.set(mix(rest.from.x,rest.x,q),mix(normalY,rest.y,q),mix(rest.from.z,rest.z,q))
+  }else if(egress&&active){
+    const t=clamp((clock-egress.stamp)/.25),q=t*t*(3-2*t)
+    visitor.root.position.set(mix(egress.from.x,pos.x,q),mix(egress.from.y,normalY,q),mix(egress.from.z,pos.z,q))
+    if(t===1)egress=null
+  }else visitor.root.position.set(seated?benchX:pos.x,seated?level(benchX,benchZ):normalY,seated?benchZ:pos.z)
   let current = positionCamera()
   marker.scale.setScalar(1 + 0.08 * sin(7 * clock))
   const precipitation=['snow','rain','storm'].includes(world.kind)

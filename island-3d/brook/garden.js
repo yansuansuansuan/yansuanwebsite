@@ -38,7 +38,22 @@ import treeA from '../assets/tree1.js'
 import treeB from '../assets/tree3.js'
 import hedge from '../assets/bush.js'
 import { level, bank, river, span, bridgeX, bridgeZ, deck, block, path, sites } from './valley.js'
-import { flower, light, pot, cup } from './joinery.js'
+import { flower, light, pot, cup, petal } from './joinery.js'
+
+// Season groups stay outside the geometry merges so replay can restore the original scene.
+function season(node, mode) {
+  node.userData.floraSeason = mode
+  node.visible = mode === 'warm'
+  return node
+}
+export function setWinterFlora(root, winter) {
+  if (root.userData.winterFlora === winter) return
+  root.userData.winterFlora = winter
+  root.traverse((node) => {
+    if (node.userData.floraSeason) node.visible = node.userData.floraSeason === (winter ? 'cold' : 'warm')
+    if (node.userData.floraGrass) node.userData.floraGrass.value = winter ? 1 : 0
+  })
+}
 
 const canopy = [
   [-4.82, -0.98, 6.41, 2],
@@ -140,6 +155,7 @@ export async function nursery() {
         mesh.castShadow = true
         mesh.receiveShadow = true
         mesh.userData.kind = k
+        mesh.userData.leaf = leaf
         result.add(mesh)
       }
     })
@@ -153,7 +169,26 @@ export function plant(root, library) {
     const y = level(x, z),
       g = group(root, x, y - 0.069, z, rand(0, tau))
     g.scale.set(w, h, w)
-    for (let m of library[i].children) if (m.userData.kind === k) g.add(m.clone())
+    for (let m of library[i].children) {
+      if (m.userData.kind === k) {
+        const copy = m.clone()
+        if (k === 2 && m.userData.leaf) season(copy, 'warm')
+        g.add(copy)
+      }
+    }
+    // Cherry trees enter dormancy; their trunks/branches stay exactly where they were planted.
+    if (k === 2 && i !== 2) {
+      const bare = season(group(g), 'cold')
+      for (let j = 0; j < 6; j++) {
+        const a = j * 2.39996, by = .37 + j * .057, r = i === 0 ? .24 : .16
+        const tip = [sin(a) * r, by + .22 + j * .013, cos(a) * r]
+        const fork = [tip[0] * .59, by + .126, tip[2] * .59]
+        pipe(bare, 0x896857, [0, by, 0], tip, .013 - j * .0011, .0035, 6)
+        for (const side of [-1, 1])
+          pipe(bare, 0x9d7b60, fork, [tip[0] * .83 + side * cos(a) * .073, tip[1] + .047, tip[2] * .83 - side * sin(a) * .073], .0052, .0013, 5)
+      }
+      pack(bare)
+    }
     if (i !== 2) {
       block(x, z, 0.115 * h)
       trees.push({ x, z, h, y, g, r: w * 0.32 })
@@ -377,7 +412,15 @@ export function yard(root) {
   snowCap(tea,3,-.34,.798,.20,.20,.28,.063)
   cup(tea, 0.197, 0.815, 0.288, 0.094)
   cup(tea, -0.26, 0.815, -0.15, 0.094)
-  pot(tea, 0, 0.818, 0, 0.098)
+  const tabletop = group(tea)
+  pot(tabletop, 0, 0.818, 0, 0.098)
+  const tabletopFlowers = group(tabletop), tabletopGreens = group(tabletop)
+  // The first two children are the terracotta pot and its soil.
+  tabletop.children.slice(2, -2).forEach((item) => tabletopFlowers.add(item))
+  for (let j = 0; j < 6; j++) {
+    const a = j * 2.4
+    petal(tabletopGreens, j % 2 ? 0x668565 : 0x496e56, sin(a)*.042, .985, cos(a)*.042, .058, a, -.53)
+  }
   for (let z of [-0.91, 0.91])
     lathe(
       tea,
@@ -397,13 +440,21 @@ export function yard(root) {
       12,
     )
   block(7.296, 1.07, 1.26, 2.36)
+  // These groups follow the outdoor table, without merging into the static geometry.
+  p.updateWorldMatrix(true, true)
+  root.attach(tabletopFlowers)
+  root.attach(tabletopGreens)
   pack(p)
+  season(pack(tabletopFlowers), 'warm')
+  season(pack(tabletopGreens), 'cold')
   return timeMailbox
 }
 export function wild(root) {
   const rocks = group(root),
     meadow = group(root),
-    bouquets = group(root)
+    bouquets = group(root),
+    pond = group(root),
+    stubble = group(root)
   // One bent blade surface per leaf. Mottling and tufts track soil moisture and path borders.
   function blade(x, y, z, h, w, a, c, bend) {
     let lean = h * bend
@@ -485,8 +536,8 @@ export function wild(root) {
       if (bank(X, Z) > -0.17) continue
       let g = new T.CircleGeometry(r, 16, 0.1, 5.97)
       g.rotateX(-PI / 2)
-      obj(rocks, g, pick([0x7cbe63, 0x478e64, 0xa8cc43]), X, 0.02 + j * 0.003, Z)
-      if (j === 1 || j === 4) flower(rocks, X, 0.069, Z, 0.127, 0xff93ae, 0.05, 8)
+      obj(pond, g, pick([0x7cbe63, 0x478e64, 0xa8cc43]), X, 0.02 + j * 0.003, Z)
+      if (j === 1 || j === 4) flower(pond, X, 0.069, Z, 0.127, 0xff93ae, 0.05, 8)
     }
   }
   // Perennial drifts planted by the gate, under trees and along the stream.
@@ -521,6 +572,11 @@ export function wild(root) {
         h = rand(0.161, 0.445),
         r = rand(0.061, 0.122),
         c = pick(blooms)
+      if (i % 5 === 0) {
+        const lean = (i % 3 - 1)*.05
+        pipe(stubble, 0x8c7559, [x, y-.028, z], [x+lean, y+h*.83, z+.038], .010, .004, 5)
+        oval(stubble, 0x9c846b, x+lean, y+h*.83, z+.038, .023, .040, .021, 6)
+      }
       pipe(bouquets, 0x497731, [x, y - 0.046, z], [x, y + h, z], 0.012, 0.009, 4)
       let a = rand(0, tau)
       for (let j = 0; j < 4; j++)
@@ -544,5 +600,27 @@ export function wild(root) {
   }
   pack(rocks)
   pack(meadow, false).name = 'grass'
-  pack(bouquets).name = 'flowers'
+  // Tint live blades without replacing their position/color buffers: snow-terrain still owns those.
+  for (const bladeMesh of meadow.children) {
+    const old = bladeMesh.material
+    const material = bladeMesh.material = old.clone()
+    const winter = bladeMesh.userData.floraGrass = { value: 0 }
+    material.onBeforeCompile = function (shader, renderer) {
+      old.onBeforeCompile(shader, renderer)
+      shader.uniforms.dormantGrass = winter
+      shader.fragmentShader = 'uniform float dormantGrass;\n' + shader.fragmentShader.replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+          vec3 blade = diffuseColor.rgb;
+          float green = max(0., blade.g - blade.b);
+          float chroma = smoothstep(.024,.19,green);
+          float lightness = dot(blade,vec3(.28,.62,.1));
+          diffuseColor.rgb = mix(blade, lightness*vec3(1.13,.92,.58), dormantGrass * chroma * .73);`,
+      )
+    }
+    material.customProgramCacheKey = () => old.customProgramCacheKey() + ':dormant-grass-1'
+  }
+  season(pack(bouquets), 'warm').name = 'flowers'
+  season(pack(pond), 'warm').name = 'water-lilies'
+  season(pack(stubble), 'cold').name = 'winter-stubble' 
 }

@@ -2,7 +2,7 @@ import * as T from 'three'
 import {group,oval,box,lathe,line,pipe,pack,cream} from './studio.js'
 const localSnow='brook-v1:snow-building'
 const ymd=/^\d{4}-\d{2}-\d{2}$/
-const kinds=new Set(['milk-tea','birthday','bear','cocoa','snowfriend'])
+const kinds=new Set(['milk-tea','birthday','bear','cocoa','snowfriend','guest'])
 const initialPublic=Object.freeze({'2026-12-15':['milk-tea']})
 function getStorage(){try{return globalThis.localStorage}catch{return null}}
 function snowStore(storage){
@@ -17,7 +17,7 @@ export function dailyDecor({storage=getStorage(),fetcher=globalThis.fetch,onUpda
       .slice(-500).map(([d,a])=>[d,[...new Set(a.filter(k=>kinds.has(k)))]]))
   }
   function theme(){return {
-    key:day,milkTea:events().includes('milk-tea'),birthday:events().includes('birthday'),snowFriend:events().includes('snowfriend'),
+    key:day,milkTea:events().includes('milk-tea'),birthday:events().includes('birthday'),snowFriend:events().includes('snowfriend'),guest:events().includes('guest'),
     christmas:day.slice(5)>='12-20'&&day.slice(5)<='12-26', army:day.slice(5)==='08-01'
   }}
   function events(){return [...new Set([...(publicDays[day]||[]),...(privateDays[day]||[])])]}

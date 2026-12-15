@@ -134,6 +134,39 @@ function entry(g, color) {
     box(g, 0xffd9a1, 0, 0.1 + j * 0.097, 0.77 - j * 0.22, 2.0 - j * 0.13, 0.058, 0.51, 0.023)
   }
 }
+function season(parent, mode) {
+  const g = group(parent)
+  g.userData.floraSeason = mode
+  g.visible = mode === 'warm'
+  return g
+}
+function windowBox(p, x, y, z, w, h, trim, sill = true) {
+  casement(p, x, y, z, w, h, trim, sill)
+  if (!sill) return
+  const window = p.children.at(-1)
+  // Each of the seven original planter bunches is one leaf mesh and one flower group.
+  const plants = window.children.slice(-14)
+  const warm = season(window, 'warm'), cold = season(window, 'cold')
+  plants.forEach((item) => warm.add(item))
+  for (let j = 0; j < 7; j++) {
+    const px = w * (j / 6 - .5)
+    petal(cold, j % 2 ? 0x5d7960 : 0x435f52, px, .015, .38, .103, j * 2.4, -1.14)
+    if (j % 2 === 0)
+      pipe(cold, 0x948263, [px,-.025,.36], [px+.035,.144,.40], .009, .005, 5)
+  }
+}
+function planter(p, x, y, z, r) {
+  const detail = group(p)
+  pot(detail, x, y, z, r)
+  // Keep the common terracotta and soil; switch only living details.
+  const stems = detail.children.slice(2)
+  const warm = season(detail, 'warm'), cold = season(detail, 'cold')
+  stems.forEach((item) => warm.add(item))
+  for (let j = 0; j < 9; j++) {
+    const a = j * 2.4, d = sqrt(j/9)*r*.68
+    petal(cold, j % 2 ? 0x648263 : 0x415f4f, x+sin(a)*d, y+r*(1.83-.21*d/r), z+cos(a)*d, r*.58, a, -.65-j*.11)
+  }
+}
 function turreting(p, x, z, y, r, height, palette, clock) {
   let g = group(p, x, 0, z)
   lathe(
@@ -157,7 +190,7 @@ function turreting(p, x, z, y, r, height, palette, clock) {
   }
   for (let i of [-1, 0, 1, 2]) {
     let panel = group(g, 0, 0, 0, (i * PI) / 2)
-    casement(panel, 0, 0.96, r * 0.94, 0.79, 1.23, timbers, i === 0)
+    windowBox(panel, 0, 0.96, r * 0.94, 0.79, 1.23, timbers, i === 0)
     roundel(panel, 0, y - 0.98, r * 0.98, clock ? 0.47 : 0.29, clock)
   }
   const R = (t) => r * (1.3 * pow(1 - t, 1.76) + 0.054)
@@ -250,13 +283,14 @@ function chimney(g, x, z, y) {
     )
 }
 function vine(p, x, y, z, n) {
+  const warm = season(p, 'warm'), cold = season(p, 'cold')
   const path = []
   for (let i = 0; i < n; i++) {
     let a = x + sin(i * 0.65) * 0.13,
       b = y + i * 0.099
     path.push([a, b, z])
     petal(
-      p,
+      warm,
       pick([0x34774b, 0x669c43, 0x8ab348]),
       a + rand(-0.08, 0.08),
       b,
@@ -267,7 +301,7 @@ function vine(p, x, y, z, n) {
     )
     if (rand() > 0.57)
       flower(
-        p,
+        warm,
         a + rand(-0.12, 0.12),
         b,
         z + 0.16,
@@ -276,7 +310,12 @@ function vine(p, x, y, z, n) {
         1.34,
       )
   }
-  line(p, 0x58642c, path, 0.017)
+  line(warm, 0x58642c, path, 0.017)
+  line(cold, 0x88624d, path, .017)
+  for (let j = 2; j < path.length; j += 3) {
+    const [x,y,z] = path[j], d = j % 2 ? 1 : -1
+    pipe(cold, 0x997761, [x,y,z], [x+.084*d,y+.092,z+.04], .009, .0035, 5)
+  }
 }
 function awning(p, x, y, z, w, c) {
   snowPatch(p,2,32,12,(u,b)=>{
@@ -368,7 +407,7 @@ export function build(root, s) {
     block(s.x + s.dx, s.z + D + 0.4, 1.96, 0.8)
     turreting(g, -2.12, 1.43, 4.38, 0.894, 2.19, slate, false)
     block(s.x - 2.05, s.z + 1.15, 1.84, 2.32)
-    casement(g, 1.47, 0.97, D, 1.31, 1.49, trim)
+    windowBox(g, 1.47, 0.97, D, 1.31, 1.49, trim)
     let dormer = group(g, 1.31, 0, 0.99)
     box(dormer, wall, 0, 3.16, 0, 1.08, 1.19, 1.19)
     gable(dormer, 0.55, 0.61, 3.73, 0.802, tile)
@@ -377,11 +416,11 @@ export function build(root, s) {
     vine(g, 2.26, 0.46, D + 0.16, 23)
     vine(g, 0.42, 0.4, D + 0.84, 21)
     vine(g, -1.464, 0.61, D + 0.79, 17)
-    pot(g, -1.71, 0.02, 3.04, 0.246)
+    planter(g, -1.71, 0.02, 3.04, 0.246)
   } else {
     if (tea) entry(group(g, 0, 0, D), 0xb84a34)
     for (const d of [-1, 1]) {
-      casement(g, d * 1.515, 0.92, D, 1.126, 1.44, trim)
+      windowBox(g, d * 1.515, 0.92, D, 1.126, 1.44, trim)
       if (tea) awning(g, 1.515 * d, 2.58, D + 0.06, 1.5, 0xe44f41)
       else {
         for (let x of [0.862, 2.253])
@@ -428,7 +467,13 @@ export function build(root, s) {
   light(g, lx, 1.986, lz, 0.138)
   lanternSnow(g,lx,1.986,lz,.138)
   s.door = { x: s.x + s.dx, z: s.z + s.front + 1.06 }
+  // Move the seasonal detail beside the static cottage, retaining its local placement.
+  const plants = []
+  g.traverse((child) => { if (child.userData.floraSeason) plants.push(child) })
+  all.updateWorldMatrix(true, true)
+  for (const detail of plants) all.attach(detail)
   s.model = pack(g)
+  for (const detail of plants) pack(detail)
   s.model.name = s.id
   for (let d of [-1, 1]) shade(all, d * 1.51, 0.019, D + 0.37, 2, 1.46)
   shade(all, s.dx, 0.014, s.front + 0.51, 2.9, 1.68)
