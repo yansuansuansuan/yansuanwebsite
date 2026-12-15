@@ -2,7 +2,7 @@ import * as T from 'three'
 import { sin, cos, abs, tau, blend, reset, dusk, obj, grid } from './studio.js'
 
 // A soft band of distant wooded headlands hides the finite edge of the playable sea.
-export function horizon(out) {
+export function horizon(out, cloud = { value: 0 }) {
   reset(772)
   let geo = grid(684, 8, (u, t) => {
     let a = u * tau,
@@ -35,15 +35,16 @@ export function horizon(out) {
     new T.ShaderMaterial({
       side: T.BackSide,
       depthWrite: false,
-      uniforms: { night: dusk },
+      uniforms: { night: dusk, cloud },
       vertexShader: `varying vec3 ray;
     void main(){ray=position;gl_Position=(projectionMatrix*modelViewMatrix*vec4(position,1.)).xyww;}`,
-      fragmentShader: `varying vec3 ray;uniform float night;
+      fragmentShader: `varying vec3 ray;uniform float night;uniform float cloud;
     void main(){
      vec3 v=normalize(ray);
      float u=smoothstep(0.,.42,v.y);
      vec3 c=mix(vec3(1.,.863,.68),vec3(.19,.685,.995),u);
      c=mix(c,mix(vec3(.034,.053,.195),vec3(.019,.021,.105),u),night);
+     c=mix(c,mix(mix(vec3(.84,.86,.88),vec3(.51,.58,.65),u),vec3(.09,.12,.20),night),cloud);
      gl_FragColor=vec4(c,1.);
      #include <colorspace_fragment>
     }`,

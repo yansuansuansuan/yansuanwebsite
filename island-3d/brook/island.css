@@ -468,3 +468,15 @@ dialog.ledger-window{width:min(640px,94vw)}
 .dot-ledger .ledger-category progress{grid-column:1/-1}
 .dot-ledger .ledger-list{display:grid;gap:6px}
 @media(max-width:600px){.dot-ledger .ledger-stats{grid-template-columns:1fr}}
+
+/* Live weather is an outside-only, non-interactive layer over the island. */
+#weather-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#weather-layer i{position:absolute;top:-9vh;left:var(--x);animation:brook-precip var(--duration) linear var(--delay) infinite;will-change:transform;opacity:.58}
+[data-wuhan-weather="snow"] #weather-layer i{--drift:12vw;width:var(--size);height:var(--size);border-radius:50%;background:#faffff;box-shadow:0 0 3px #ecfbff}
+[data-wuhan-weather="rain"] #weather-layer i,[data-wuhan-weather="storm"] #weather-layer i{--drift:-16vw;--slope:9deg;width:1px;height:20px;background:linear-gradient(transparent,#d5edff);border-radius:2px}
+[data-wuhan-weather="storm"] #weather-layer i{height:27px;opacity:.76}
+#conditions{display:block;color:#705940;font-size:11px;line-height:1.18;white-space:nowrap}
+#brand #date{line-height:1.17;white-space:nowrap}
+@keyframes brook-precip{to{transform:translate(var(--drift),116vh) rotate(var(--slope,0deg))}}
+@media(prefers-reduced-motion:reduce){#weather-layer i{animation:none;will-change:auto;top:var(--x);opacity:.33}}
+@media(max-width:375px){#conditions{font-size:9px}}

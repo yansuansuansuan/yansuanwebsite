@@ -61,18 +61,8 @@ export function notify(s) {
   $('toast').textContent = s
   timer = setTimeout(() => ($('toast').hidden = true), 2300)
 }
-const pad = (n) => String(n).padStart(2, '0')
-function today() {
-  const date = new Date(),
-    m = date.getMonth() + 1,
-    d = date.getDate()
-  $('date').textContent = m + ' 月 ' + d + ' 日 · 周' + '日一二三四五六'[date.getDay()]
-  return date.getFullYear() + '-' + pad(m) + '-' + pad(d)
-}
 export function pocket({ sites, visitor, travel, overview, leave, act, stop, toggle, follow }) {
   for (const el of document.querySelectorAll('[data-icon]')) el.innerHTML = svg(el.dataset.icon)
-  today()
-  setInterval(today, 60000)
   const colors = ['#208681', '#c64345', '#985590', '#385b98', '#e48a31']
   const dresses = ['松石绿', '莓果红', '紫丁香', '雾海蓝', '蜜橘黄']
   const wear = (i) => {
@@ -186,11 +176,20 @@ export function pocket({ sites, visitor, travel, overview, leave, act, stop, tog
     add('p', '轻点地面行走，点房屋即可走到门前并进入。也可以用方向键、WASD 或左下角的摇杆。')
     add('p', '拖动旋转视角，双指或滚轮缩放。点击右上角的人像重新跟随，地图可前往各处。')
     add('p', '点书桌打开当天手帐，点书架查看历史手帐，银行柜台打开账本。随身手帐提供相同的快捷入口。')
+    add('p', '晴湾按武汉时间和市区天气自动变化。右上角可预览昼夜，再点就恢复自动。')
+    const source = add('a', '武汉天气数据：Open-Meteo')
+    source.href = 'https://open-meteo.com/'
+    source.target = '_blank'
+    source.rel = 'noopener noreferrer'
   }
   return {
     interact,
-    showNight: (n) => {
-      $('night').innerHTML = svg(n ? 'sun' : 'moon')
+    showNight: (n, preview = false) => {
+      const control=$('night'), action=preview?'恢复武汉时间':'临时预览'+(n?'白天':'夜晚')
+      control.innerHTML = svg(n ? 'sun' : 'moon')
+      control.setAttribute('aria-pressed',String(preview))
+      control.setAttribute('aria-label',action)
+      control.title=action
     },
   }
 }

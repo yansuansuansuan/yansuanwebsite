@@ -1,6 +1,7 @@
 import { brookLife } from './guests.js'
-import { pocket, notify, $ } from './pocket.js?v=journal-direct1'
-import { horizon } from './sky.js'
+import { pocket, notify, $ } from './pocket.js?v=wuhan-live1'
+import { startWuhanSync } from './wuhan-weather.js?v=1'
+import { horizon } from './sky.js?v=wuhan-live1'
 import { route, visible } from './walk.js'
 import { walkable, onBridge, deck } from './valley.js'
 import { room } from './rooms.js?v=dot-life3'
@@ -27,7 +28,7 @@ import {
 import { sites, land, ground, stream } from './valley.js'
 import { nursery, plant, wild, crossing, yard } from './garden.js'
 import { build } from './cottages.js'
-import { atmosphere, lamps, occlusion } from './ambience.js'
+import { atmosphere, lamps, occlusion } from './ambience.js?v=wuhan-live1'
 import { resident } from './visitor.js'
 
 const query = new URLSearchParams(location.search),
@@ -86,9 +87,11 @@ out.traverse((m) => {
   if (m.isMesh && ['grass', 'flowers', 'gravel'].includes(m.parent.name)) m.layers.set(1)
 })
 camera.layers.enable(1)
-const weather = atmosphere(out)
+const atmosphereFx = atmosphere(out),
+  skyCloud = { value: 0 },
+  effects = $('weather-layer')
 const swim = brookLife(out),
-  hills = horizon(out),
+  hills = horizon(out, skyCloud),
   roomCamera = new T.OrthographicCamera(-5, 5, 4, -4, 0.1, 90)
 const rooms = new Map(),
   keys = new Set(),
@@ -103,10 +106,12 @@ const ui = pocket({
   leave,
   act,
   stop,
-  toggle: () => lighting(!dusk.value),
+  toggle: () => sync ? sync.preview() : lighting(!dusk.value),
   follow: followPlayer,
 })
 const compact = () => innerWidth / innerHeight < 0.89
+let sync = null,
+  world = { phase: 'day', kind: 'unknown', preview: false }
 let locked = false,
   hovering = null,
   wide = false,
@@ -140,14 +145,48 @@ function lighting(n) {
   night = !!n
   dusk.value = +night
   sun.color.set(n ? 0x96c7ff : 0xffeed5)
-  sun.intensity = n ? 0.95 : 2.12
+  const twilight=world.phase==='dawn'||world.phase==='sunset'
+  const cloud={cloud:.45,fog:.68,rain:.56,snow:.48,storm:.75}[world.kind] || 0
+  skyCloud.value=cloud
+  if(!n && twilight) sun.color.set(world.phase==='dawn' ? 0xffc59e : 0xffb47f)
+  sun.intensity = n ? 0.95 : (twilight ? 1.55 : 2.12)*(1-cloud*.6)
   hemi.color.set(n ? 0x9fb8ff : 0xe6f3ff)
   hemi.groundColor.set(n ? 0xbda0c9 : 0xffc0b5)
   hemi.intensity = n ? 0.86 : 1.84
-  scene.fog.color.set(n ? 0x34417a : 0xffefd7)
+  scene.fog.color.set(n ? 0x34417a : cloud ? 0xc7d2d6 : twilight ? 0xffdec7 : 0xffefd7)
+  scene.fog.near = world.kind==='fog'? 5 : 15
+  scene.fog.far = world.kind==='fog'? 24 : 40
   glass.emissiveIntensity = n ? 1.21 : 0.129
   renderer.shadowMap.needsUpdate = true
-  ui.showNight(n)
+  ui.showNight(n, world.preview)
+}
+function setWuhan(s) {
+  const kind=s.weather?.kind||'unknown', phase=s.phase
+  const date=$('date'), label=$('conditions')
+  date.textContent=s.local.month+'月'+s.local.day+'日 '+s.local.hm+(s.preview?' · 预览':'')
+  date.title='武汉时间 · 星期'+s.local.weekday
+  label.textContent='武汉 · '+(s.weather ? s.weather.label+(s.weather.temperature==null?'':' '+s.weather.temperature+'°')+(s.source==='snapshot'?'（快照）':''):'天气暂未同步')
+  label.title=s.source==='live'?'Open-Meteo 武汉市区天气':s.source==='snapshot'?'今日天气快照，不是实况':'暂未取得武汉天气'
+  document.body.dataset.wuhanWeather=kind
+  document.body.dataset.wuhanPhase=phase
+  document.body.dataset.wuhanSource=s.source
+  if(world.kind!==kind){
+    effects.replaceChildren()
+    if(['snow','rain','storm'].includes(kind)){
+      for(let i=0;i<30;i++){
+        const flake=document.createElement('i')
+        flake.style.setProperty('--x',((i*23)%101)+'%')
+        flake.style.setProperty('--delay',(-i*.57)+'s')
+        flake.style.setProperty('--duration',(kind==='snow'?6+i%5: .72+(i%8)*.09)+'s')
+        flake.style.setProperty('--size',(1.7+i%4)+'px')
+        effects.append(flake)
+      }
+    }
+  }
+  if(world.phase!==phase||world.kind!==kind||world.preview!==s.preview){
+    world={phase,kind,preview:s.preview}
+    lighting(s.night)
+  }
 }
 function resize() {
   camera.aspect = innerWidth / innerHeight
@@ -422,8 +461,11 @@ function draw() {
   visitor.root.position.set(pos.x, active ? 0.052 : ground(pos.x, pos.z) + 0.016, pos.z)
   let current = positionCamera()
   marker.scale.setScalar(1 + 0.08 * sin(7 * clock))
+  const precipitation=['snow','rain','storm'].includes(world.kind)
+  const hideEffects=!!active||!precipitation
+  if(effects.hidden!==hideEffects)effects.hidden=hideEffects
   if (!active) {
-    weather(clock, dusk.value)
+    atmosphereFx(clock, dusk.value, precipitation)
     swim(clock)
     reflect(renderer, scene, camera, focus)
   }
@@ -554,6 +596,7 @@ addEventListener('resize', resize)
 resize()
 homeView()
 lighting(false)
+if (!review && !query.has('bake')) sync=startWuhanSync(setWuhan)
 refresh()
 if (review) {
   window.qa = {

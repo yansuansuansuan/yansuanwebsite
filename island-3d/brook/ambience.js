@@ -62,9 +62,9 @@ export function atmosphere(scene) {
     nightlights.add(s)
     petals.push({ x: rand(-12, 12), z: rand(-6, 6), y: rand(0, 7), m, s })
   }
-  return (t, n) => {
+  return (t, n, precipitation = false) => {
     nightlights.visible = !!n
-    particles.visible = !n
+    particles.visible = !n && !precipitation
     for (let { x, y, z, m, s } of petals) {
       if (n) {
         s.position.set(x + sin(t + y), 1.41 + 0.52 * cos(t + y * z), z + cos(t + x))

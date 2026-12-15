@@ -6,12 +6,13 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="robots" content="noindex" />
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="./island.css?v=dot-life4" />
+    <link rel="stylesheet" href="./island.css?v=wuhan-live1" />
     <script type="importmap">
       { "imports": { "three": "../vendor/three.module.min.js" } }
     </script>
   </head>
   <body>
+    <div id="weather-layer" aria-hidden="true" hidden></div>
     <div id="hud" hidden>
       <header>
         <button id="brand" aria-label="环岛地图">
@@ -38,7 +39,7 @@
             </g>
             <circle cx="32" cy="32" r="29" fill="none" stroke="#fff6dd" stroke-width="3" />
           </svg>
-          <span><b id="place">花溪小岛</b><small id="date"></small></span>
+          <span><b id="place">花溪小岛</b><small id="date"></small><small id="conditions">武汉天气读取中</small></span>
         </button>
         <div class="tools">
           <button class="round" data-icon="map" aria-label="小岛地图" title="小岛地图" id="map"></button>
@@ -49,7 +50,7 @@
             title="跟随人物"
             id="follow"
           ></button>
-          <button class="round" data-icon="moon" aria-label="切换昼夜" title="切换昼夜" id="night"></button>
+          <button class="round" data-icon="moon" aria-label="预览昼夜" title="预览昼夜" id="night"></button>
         </div>
       </header>
       <div id="stick"><i></i></div>
@@ -73,7 +74,7 @@
     </dialog>
     <div id="loading"><span>花溪小岛</span><small>正在沿着溪流回家…</small></div>
     <script type="module">
-      import('./game.js?v=journal-direct1').catch((error) => {
+      import('./game.js?v=wuhan-live1').catch((error) => {
         document.querySelector('#loading small').textContent =
           '暂时无法进入，请确认已开启 WebGL 2 并刷新页面。'
         console.error(error)
