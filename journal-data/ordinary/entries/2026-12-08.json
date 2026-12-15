@@ -667,21 +667,6 @@
           "color": "#403730"
         },
         {
-          "id": "pending",
-          "type": "text",
-          "content": "耳塞和挂绳夹片按下单日记。晚饭买菜实付待核。",
-          "x": 101,
-          "y": 565,
-          "width": 410,
-          "height": 85,
-          "rotation": -3,
-          "z": 7,
-          "font": "hand-xiaolai",
-          "fontSize": 21,
-          "lineHeight": 1.4,
-          "color": "#403730"
-        },
-        {
           "id": "foot-paper",
           "type": "illustration",
           "src": "@book-note",
