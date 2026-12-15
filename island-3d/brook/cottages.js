@@ -1,3 +1,4 @@
+import { snowPatch, snowCap } from './snow.js?v=1'
 import * as T from 'three'
 import {
   sin,
@@ -86,6 +87,17 @@ function gable(g, w, d, h, rise, palette, plaster = wall) {
         obj(g, geo, 0xffffff)
       }
     }
+    const edge = (i, a) => [0,.34,.76,1.035][i] + (i===1?.076:i===2?.089:i===3?.018:0) *
+      (.68*sin(a*15+side*.7)+.32*cos(a*28))
+    for(let i=0;i<3;i++) snowPatch(g,i+1,55,22,(a,b)=>{
+      const t=mix(edge(i,a),edge(i+1,a),b), x=W*t
+      const z=(2*a-1)*(D+.004)+.028*sin(t*12+a*3)*(2*a-1)
+      const shingle=roof(t)+.106+.02*sin(z*6+t*8)**2
+      const peak=H+.056+sqrt(max(0,.144**2-x*x))
+      const top=x<.17?max(shingle,mix(peak,shingle,min(1,(x/.17)**3))):shingle
+      const feather=.56+.4*sin(a*12+t*8)**2
+      return [side*x,top+.012+(.044+.022*(2-i))*feather,z]
+    })
     for (let z of [D, -D]) {
       line(g, timbers, pts(z), 0.126, 16, 9)
       line(g, cream, pts(z + Math.sign(z) * 0.103), 0.043, 16)
@@ -167,6 +179,15 @@ function turreting(p, x, z, y, r, height, palette, clock) {
     })
     obj(g, geo, 0xffffff)
   }
+  // Follow the curved tower tiles instead of hiding the turret in a white cone.
+  for(let band=0;band<3;band++) snowPatch(g,band+1,64,22,(u,b)=>{
+    const a=u*tau
+    const wobble=.034*sin(7*a)+.021*cos(11*a)
+    const lo=[.60+wobble,.32+wobble,.035+wobble*.42][band],
+      hi=[.985,.60+wobble,.32+wobble][band]
+    const t=mix(lo,hi,b), rad=R(t)+.104+.026*sin(8*a+t*9)**2
+    return [sin(a)*rad,y+t*height+.028,cos(a)*rad]
+  })
   const top = y + height
   lathe(
     g,
@@ -208,6 +229,7 @@ function chimney(g, x, z, y) {
         )
   box(g, timbers, x, y - 0.09, z, 0.77, 0.14, 0.78, 0.037)
   box(g, cream, x, y + 0.04, z, 0.81, 0.16, 0.82, 0.043)
+  for (let i of [-1, 1]) snowCap(g,2,x,y+.124,z+i*.30,.36,.095,.056)
   for (let i of [-1, 1])
     lathe(
       g,
@@ -256,6 +278,10 @@ function vine(p, x, y, z, n) {
   line(p, 0x58642c, path, 0.017)
 }
 function awning(p, x, y, z, w, c) {
+  snowPatch(p,2,32,12,(u,b)=>{
+    const t=b*(.7+.17*sin(u*16)**2)
+    return [x+w*(u-.5),y-.47*t*t+.031+.034*sin(u*PI)*sin(b*PI),z+.82*sin(t*1.57)]
+  })
   for (let j = 0; j < 9; j++) {
     let color = j % 2 ? cream : c,
       mid = x + w * ((j + 0.5) / 9 - 0.5)

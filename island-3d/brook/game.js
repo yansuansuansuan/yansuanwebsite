@@ -1,3 +1,4 @@
+import { surfaceSnowLevel, showSurfaceSnow, excludeSnowFromPicking } from './snow.js?v=1'
 import { brookLife } from './guests.js'
 import { pocket, notify, $ } from './pocket.js?v=time-mail1'
 import { startWuhanSync, PHASE_LABELS, cityTime, WUHAN } from './wuhan-weather.js?v=3'
@@ -27,8 +28,8 @@ import {
   glass,
 } from './studio.js'
 import { sites, land, ground, stream } from './valley.js'
-import { nursery, plant, wild, crossing, yard } from './garden.js?v=time-mail1'
-import { build } from './cottages.js'
+import { nursery, plant, wild, crossing, yard } from './garden.js?v=roof-snow1'
+import { build } from './cottages.js?v=roof-snow1'
 import { atmosphere, lamps, occlusion } from './ambience.js?v=wuhan-live1'
 import { resident } from './visitor.js'
 
@@ -83,6 +84,7 @@ wild(out)
 reset(333)
 const soil = land(out),
   reflect = stream(out)
+excludeSnowFromPicking(out)
 await occlusion(out, 'village', lamps)
 // Only large silhouettes materially contribute to water reflections.
 out.traverse((m) => {
@@ -126,7 +128,7 @@ const historyClock=createTimeMailbox({
   clear:()=>{if(liveState)setWuhan(liveState);else $('return-now').hidden=true},
 })
 $('return-now').onclick=()=>historyClock.now()
-let world = { phase: 'day', kind: 'unknown', strength: null, cover:'unknown', preview: false, look:null, timeKey:'' },
+let world = { phase: 'day', kind: 'unknown', strength: null, cover:'unknown', surfaceLevel:0, preview: false, look:null, timeKey:'' },
   groundOriginal = soil.geometry.getAttribute('color').array.slice()
 let locked = false,
   hovering = null,
@@ -223,6 +225,8 @@ function setWuhan(s) {
   document.body.dataset.precipitation=strength||'normal'
   document.body.dataset.snowCover=cover
   if(world.cover!==cover)paintSnow(cover)
+  const surfaceLevel=surfaceSnowLevel(cover,kind,s.weather?.temperature)
+  if(world.surfaceLevel!==surfaceLevel)showSurfaceSnow(surfaceLevel)
   if(world.kind!==kind||world.strength!==strength){
     effects.replaceChildren()
     if(['snow','rain','storm'].includes(kind)){
@@ -239,8 +243,8 @@ function setWuhan(s) {
     }
   }
   const timeKey=s.city.id+':'+s.local.key+':'+s.local.minute+':'+(s.look?.elevation?.toFixed(2)||'preview')
-  if(world.phase!==phase||world.kind!==kind||world.preview!==s.preview||world.strength!==strength||world.cover!==cover||world.timeKey!==timeKey){
-    world={phase,kind,strength,cover,preview:s.preview,look:s.look,timeKey}
+  if(world.phase!==phase||world.kind!==kind||world.preview!==s.preview||world.strength!==strength||world.cover!==cover||world.surfaceLevel!==surfaceLevel||world.timeKey!==timeKey){
+    world={phase,kind,strength,cover,surfaceLevel,preview:s.preview,look:s.look,timeKey}
     lighting(s.night)
   }
 }
