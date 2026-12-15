@@ -3,7 +3,7 @@ import { weatherMoments } from './lived-weather.js?v=known1'
 import { knownPlaces } from './known-place.js?v=1'
 import { surfaceSnowLevel, showSurfaceSnow, excludeSnowFromPicking } from './snow.js?v=lived1'
 import { brookLife } from './guests.js'
-import { pocket, notify, $ } from './pocket.js?v=boutique1'
+import { pocket, notify, $ } from './pocket.js?v=catknit1'
 import { startWuhanSync, PHASE_LABELS, cityTime, WUHAN } from './wuhan-weather.js?v=known1'
 import { createTimeMailbox } from './time-mail.js?v=known1'
 import { horizon } from './sky.js?v=lived1'
@@ -34,7 +34,7 @@ import { sites, land, ground, stream, level, bank, path } from './valley.js'
 import { nursery, plant, wild, crossing, yard } from './garden.js?v=lived1'
 import { build } from './cottages.js?v=lived1'
 import { atmosphere, lamps, occlusion } from './ambience.js?v=wuhan-live1'
-import { resident } from './visitor.js?v=boutique1'
+import { resident } from './visitor.js?v=catknit1'
 
 const query = new URLSearchParams(location.search),
   review = query.has('review')

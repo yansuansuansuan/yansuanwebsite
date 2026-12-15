@@ -1,4 +1,4 @@
-import {dressUp,putOn,shades,styles} from './closet.js?v=1'
+import {dressUp,putOn,shades,styles} from './closet.js?v=catknit1'
 import {openDotLedger} from './dot-ledger.js?v=2'
 const icons = {
   map: '<path fill="#e7b562" d="m2 8 11-4 12 4 12-4v27l-11 5-13-5-11 5z"/><path fill="#8fb971" d="m2 8 11-4v27L2 36zm23 0 12-4v27l-12 5z"/><path stroke="#fff8d6" stroke-width="3" d="M4 27q12-13 16-3t15-2"/><path fill="#e96846" d="M12 13a8 8 0 1116 0q0 5-8 13-8-8-8-13Z"/><circle cx="20" cy="13" r="3" fill="#fff7ca"/>',

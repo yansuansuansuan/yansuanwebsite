@@ -106,25 +106,25 @@ export function resident(parent) {
   box(suit, 0xdf803f, 0, 0.267, -0.275, 0.286, 0.136, 0.053, 0.025)
   oval(suit, brass, 0, 0.221, -0.315, 0.036, 0.036, 0.016)
   // Real-life winter outfit, simplified into the island's proportions. No photos or logos in the model.
-  const parka=0x252833, piping=0x484b56, blackPants=0x252630, snowBoot=0x473e40
-  oval(puffer,0xeee2d6,0,.234,.01,.193,.236,.163,18)
-  lathe(puffer,0x803143,0,.384,.022,[[.113,0],[.157,.011],[.15,.078],[.116,.095]],24)
+  const parka=0x252833, piping=0x484b56, blackPants=0x252630, snowBoot=0xc9aa82
   for(let j=0;j<6;j++){
     const bottom=-.224+j*.108
     const width=[.238,.246,.25,.251,.247,.226][j]
-    const gap=[.22,.24,.25,.28,.38,.57][j]
-    obj(puffer,grid(38,8,(u,v)=>{
-      const a=gap+u*(tau-2*gap), pill=.92+.115*sin(PI*v)
+    obj(puffer,grid(44,8,(u,v)=>{
+      const a=u*tau, pill=.92+.115*sin(PI*v)
       const lift=j===5?.053*Math.abs(cos(a))**4:0
       return [width*pill*sin(a),bottom+v*.113+lift, width*pill*.83*cos(a)-.022,
         tint(parka,.80+.50*sin(PI*v)+.13*cos(a*3+j*.45))]
     }),0xffffff)
   }
+  // Closed coat: tall collar and narrow center placket over the quilted front.
+  lathe(puffer,parka,0,.398,-.009,[[.187,0],[.177,.029],[.163,.098],[.144,.108]],30)
+  line(puffer,0x303441,[[0,-.220,.166],[0,-.104,.183],[0,.1,.198],[0,.31,.179],[0,.414,.171],[0,.487,.149]],.017,20)
+  line(puffer,0x696d78,[[0,.441,.181],[0,.492,.156]],.004,5)
+  box(puffer,0x858792,.003,.471,.177,.018,.028,.011,.004)
   for(const i of [-1,1]){
-    line(puffer,piping,[[i*.052,-.218,.168],[i*.063,-.01,.184],[i*.082,.22,.176],[i*.137,.417,.138]],.014,11)
     oval(puffer,0x343644,i*.173,.374,-.088,.094,.132,.118,16)
-    for(const y of [-.16,.03,.24])oval(puffer,0x777984,i*.072,y,.208,.012,.014,.009,8)
-    box(puffer,0x373a46,i*.171,.089,.136,.105,.027,.031,.012).rotation.z=i*-.32
+    box(puffer,piping,i*.171,.089,.136,.105,.027,.031,.012).rotation.z=i*-.32
   }
   oval(puffer,0x333641,0,.386,-.153,.203,.105,.096,18)
   oval(face, skin, 0, 0, 0.025, 0.389, 0.368, 0.361, 32)
@@ -154,9 +154,9 @@ export function resident(parent) {
     // Cropped black trousers, a visible bare ankle, then a low-cut snow boot.
     pipe(boot,skin,[0,-.145,0],[0,-.076,0],.064,.068,12)
     oval(boot,snowBoot,0,-.179,.031,.105,.073,.14,16)
-    oval(boot,0x312c31,0,-.220,.032,.108,.037,.143,16)
-    oval(boot,0x79686a,0,-.132,.007,.074,.019,.077,14)
-    box(boot,0x9c8885,0,-.15,.091,.098,.026,.032,.012)
+    oval(boot,0x82694f,0,-.220,.032,.108,.037,.143,16)
+    oval(boot,0xe9d1ad,0,-.132,.007,.074,.019,.077,14)
+    box(boot,0xdbbf99,0,-.15,.091,.098,.026,.032,.012)
     darkLegs.push(darkTop,darkBottom,boot)
     oval(bareArm, skin, i*.020, -.046, 0, .058, .094, .061, 12)
     oval(bareArm, skin, i*.036, -.13, .013, .068, .079, .07, 12)
@@ -284,7 +284,7 @@ export function resident(parent) {
   }
   const yarn=0xf0acb2, rib=0xf7bbc1, bit=0xefd5ba
   pink.rotation.z=-.018
-  lathe(pink,yarn,0,.157,-.009,[[.411,0],[.465,.014],[.459,.151],[.42,.272],[.339,.366],[.207,.426],[.063,.49],[0,.49]],38)
+  lathe(pink,yarn,0,.157,-.009,[[.411,0],[.465,.014],[.459,.151],[.42,.272],[.36,.337],[.246,.367],[.12,.385],[0,.386]],38)
   lathe(pink,rib,0,.102,.008,[[.398,.002],[.459,.015],[.479,.091],[.461,.157],[.447,.168]],38)
   lathe(pink,bit,0,.354,-.009,[[.435,0],[.431,.087],[.409,.111]],36)
   for(let i=0;i<34;i++){
@@ -295,7 +295,15 @@ export function resident(parent) {
       p.rotation.y=a
     }
   }
+  // Knit corners with rounded, gently outward tips, not separate animal ears.
   for(const i of [-1,1]){
+    obj(pink,grid(26,14,(u,v)=>{
+      const a=u*tau, taper=(1-v)**.76
+      return [i*(.277+.147*v)+.153*taper*cos(a),
+        .437+.195*v+.027*sin(PI*v),
+        .032-.017*v+.152*taper*sin(a),
+        tint(yarn,.97+.06*sin(a)+.04*v)]
+    }),0xffffff)
     oval(pink,yarn,i*.404,.099,.042,.104,.192,.118,15).rotation.z=-i*.22
     line(pink,rib,[[i*.422,-.048,.143],[i*.383,-.24,.197],[i*.338,-.45,.20],[i*.286,-.635,.249]],.027,16,8)
     oval(pink,rib,i*.286,-.634,.249,.031,.047,.028,8)

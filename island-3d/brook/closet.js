@@ -1,8 +1,8 @@
 import * as T from 'three'
-import {resident} from './visitor.js?v=boutique1'
+import {resident} from './visitor.js?v=catknit1'
 
 export const styles=[
-  {id:'snowday',name:'雪天 OOTD',desc:'粉色毛线帽、长羽绒服、黑裤和短靴',tone:'#323846'},
+  {id:'snowday',name:'雪天 OOTD',desc:'粉色猫耳帽、拉好拉链的黑羽绒服、黑裤和浅卡其短靴',tone:'#323846'},
   {id:'dress',name:'花溪连衣裙',desc:'小翻领和花边',tone:'#208681'},
   {id:'coat',name:'莓红冬大衣',desc:'绒领、牛角扣、厚袖',tone:'#c95e5b'},
   {id:'overalls',name:'丹宁背带裤',desc:'姜黄内搭和翻边裤脚',tone:'#507f96'}
@@ -101,7 +101,7 @@ export function dressUp(container,starting,commit,cancel){
         b.style.background=c;states(b,draft.color===c);b.onclick=()=>{draft.color=c;update()}
       }
     } else {
-      for(const [id,name] of [['beret','花朵贝雷帽'],['knit','绒球针织帽'],['pink','粉色护耳毛线帽'],['none','不戴帽子']])
+      for(const [id,name] of [['beret','花朵贝雷帽'],['knit','绒球针织帽'],['pink','粉色猫耳毛线帽'],['none','不戴帽子']])
         choose(name,'',draft.hat===id,()=>{draft.hat=id})
       choose('蜂蜜色围巾','可和任意一套搭配',draft.scarf,()=>{draft.scarf=!draft.scarf})
     }
