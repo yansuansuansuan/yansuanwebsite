@@ -115,6 +115,7 @@ export function readSnapshot(json, key) {
 
 
 const CITY_KEY='brook-weather-city-v1'
+const TRIP_KEY='brook-weather-trip-v1'
 const saved = [
  ['beijing','北京',39.90,116.40,'Asia/Shanghai','中国','Beijing'],
  ['shanghai','上海',31.23,121.47,'Asia/Shanghai','中国','Shanghai'],
@@ -157,6 +158,16 @@ export function quickCities(query=''){
   if(!q)return quick.filter(x=>['wuhan','beijing','shanghai','chengdu','hongkong','tokyo','reykjavik'].includes(x.id)).map(normalizeCity)
   return quick.filter(x=>[x.name,x.aliases].some(s=>clean(s).includes(q))).map(normalizeCity)
 }
+export function readTravelLink(hash, now=Date.now()){
+  const params=new URLSearchParams(String(hash).replace(/^#/,''))
+  if(!params.has('weather-trip'))return null
+  try{
+    const data=JSON.parse(params.get('weather-trip'))
+    const city=normalizeCity(data.city), until=data.until
+    if(!city||!Number.isSafeInteger(until)||until<=now||until>now+45*86_400_000)return null
+    return {city,until}
+  }catch{return null}
+}
 export async function searchCities(query,fetcher=globalThis.fetch){
   const name=String(query).trim().slice(0,80)
   const local=quickCities(name)
@@ -173,10 +184,27 @@ export async function searchCities(query,fetcher=globalThis.fetch){
 export function startWuhanSync(onUpdate, {
   clock=()=>new Date(),fetcher=globalThis.fetch,page=document,storage,
   timer=setInterval,fallbackBase=new URL('../../room-data/days/',import.meta.url),
+  location=globalThis.location, history=globalThis.history,
 }={}){
   if(!storage)try{storage=globalThis.localStorage}catch{}
-  let city=WUHAN,livePayload,snapshot=null,lastKey='',attempt=0,busy=false,preview=null,generation=0
+  let city=WUHAN,livePayload,snapshot=null,lastKey='',attempt=0,busy=false,preview=null,generation=0,tripUntil=0
   try{city=normalizeCity(JSON.parse(storage.getItem(CITY_KEY)||'null'))||WUHAN}catch{}
+  const hash=location?.hash||'', trip=readTravelLink(hash,clock().getTime())
+  let previousTrip
+  try{previousTrip=JSON.parse(storage.getItem(TRIP_KEY)||'null')}catch{}
+  if(trip){
+    city=trip.city;tripUntil=trip.until
+    try{storage.setItem(TRIP_KEY,JSON.stringify(trip))}catch{}
+  }else if(previousTrip?.until>clock().getTime()){
+    city=normalizeCity(previousTrip.city)||city
+    if(city.id!=='wuhan')tripUntil=previousTrip.until
+  }else if(previousTrip){
+    city=WUHAN
+    try{storage.removeItem(TRIP_KEY);storage.removeItem(CITY_KEY)}catch{}
+  }
+  if(new URLSearchParams(hash.replace(/^#/,'')).has('weather-trip')){
+    try {const safe=new URL(location.href);safe.hash='';history.replaceState(null,'',safe.href)}catch{}
+  }
   const cacheKey=()=>STORAGE+':'+city.id+':'+city.lat+','+city.lon
   function loadCache(){try{livePayload=JSON.parse(storage.getItem(cacheKey())||'null')}catch{livePayload=null}}
   loadCache()
@@ -206,7 +234,14 @@ export function startWuhanSync(onUpdate, {
     }).catch(()=>{})
     try{await Promise.all([snapshotTask,liveTask])}finally{if(token===generation)busy=false}
   }
-  const tick=()=>{emit();if(!page.hidden)void refresh()}
+  const tick=()=>{
+    if(tripUntil&&clock().getTime()>=tripUntil){
+      generation++;city=WUHAN;preview=null;tripUntil=0;snapshot=null;lastKey='';busy=false
+      try{storage.removeItem(TRIP_KEY);storage.removeItem(CITY_KEY)}catch{}
+      loadCache()
+    }
+    emit();if(!page.hidden)void refresh()
+  }
   page.addEventListener('visibilitychange',()=>{if(!page.hidden)tick()})
   timer(tick,15_000)
   tick()
@@ -216,8 +251,8 @@ export function startWuhanSync(onUpdate, {
     selectCity(next){
       const chosen=normalizeCity(next)
       if(!chosen)return false
-      generation++;city=chosen;preview=null;snapshot=null;lastKey='';busy=false
-      try{storage.setItem(CITY_KEY,JSON.stringify(city))}catch{}
+      generation++;city=chosen;preview=null;snapshot=null;lastKey='';busy=false;tripUntil=0
+      try{storage.removeItem(TRIP_KEY);storage.setItem(CITY_KEY,JSON.stringify(city))}catch{}
       loadCache();tick();return true
     }
   }

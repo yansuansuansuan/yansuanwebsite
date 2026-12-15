@@ -1,6 +1,6 @@
 import { brookLife } from './guests.js'
-import { pocket, notify, $ } from './pocket.js?v=travel-weather2'
-import { startWuhanSync, PHASE_LABELS } from './wuhan-weather.js?v=2'
+import { pocket, notify, $ } from './pocket.js?v=travel-weather3'
+import { startWuhanSync, PHASE_LABELS } from './wuhan-weather.js?v=3'
 import { horizon } from './sky.js?v=travel-weather2'
 import { route, visible } from './walk.js'
 import { walkable, onBridge, deck } from './valley.js'
