@@ -321,6 +321,14 @@ export function resident(parent) {
   cup(mug,0,0,0,.063)
   pack(mug,false)
   mug.visible=false
+  const readingBook=group(elbows[1],-.044,-.187,.099)
+  box(readingBook,0x9b624d,0,0,0,.223,.164,.035,.015)
+  for(const d of [-1,1]){
+    const paper=box(readingBook,0xffe8b7,d*.055,0,.023,.108,.14,.022,.009)
+    paper.rotation.y=-d*.14
+    for(let j=0;j<4;j++)box(readingBook,0x92745a,d*.054,-.045+j*.025,.038,.064,.006,.003,.001)
+  }
+  readingBook.rotation.x=.91;pack(readingBook,false);readingBook.visible=false
   const shadeGround=shade(root, 0, .028, 0, .94, .689, .67)
   const clothPaint=paint.clone()
   cloth.children[0].material=clothPaint
@@ -343,13 +351,13 @@ export function resident(parent) {
   }
   function setScarf(on){scarfOn=!!on;scarf.visible=scarfOn}
   dress(0x287f80);wear('dress');headwear('beret');setScarf(false)
-  const actions={wave:1.52,jump:1.0,twirl:1.57,sip:2.55,sit:Infinity}
+  const actions={wave:1.52,jump:1.0,twirl:1.57,sip:2.55,sit:Infinity,lie:Infinity,reach:.72,read:1.8}
   function play(name,time){
     if(!Object.hasOwn(actions,name))return false
     action={name,time}
     return true
   }
-  function clearAction(){action=null;mug.visible=false;shadeGround.visible=true}
+  function clearAction(){action=null;mug.visible=false;readingBook.visible=false;shadeGround.visible=true}
   function step(dt,dist,t,heading){
     if(dist>.00008)clearAction()
     phase += dist * 6.35
@@ -359,7 +367,7 @@ export function resident(parent) {
     head.position.set(0,.641,0)
     head.rotation.set(0,0,.044*sin(t*1.6)+.045*gait)
     eyes.scale.y=t%4.6<.12?.08:1
-    mug.visible=false;shadeGround.visible=action?.name!=='sit'
+    mug.visible=false;readingBook.visible=false;shadeGround.visible=!['sit','lie'].includes(action?.name)
     legs.forEach((leg,i)=>{
       const sign=i?1:-1
       leg.rotation.set(sign*gait*(outfit==='snowday'?.51:.735),0,0)
@@ -394,6 +402,14 @@ export function resident(parent) {
       head.position.y-=.041*sip
       mug.rotation.x=.96*b+.65*sip
       mug.visible=age>.15&&age<2.35
+    }else if(action.name==='reach'||action.name==='read'){
+      arms[1].rotation.x=-1.17*b;elbows[1].rotation.x=-.34*b
+      hips.rotation.x=.14*b;head.rotation.x=.15*b
+      if(action.name==='read'){arms[0].rotation.x=-.78*b;elbows[0].rotation.x=-.81*b;readingBook.visible=age>.23&&age<1.56;head.rotation.x=.27*b}
+    }else if(action.name==='lie'){
+      hips.position.y=mix(.437,.105,b);hips.rotation.x=-PI/2*b
+      head.rotation.set(.06*b,0,.06*b);eyes.scale.y=1-.91*b
+      legs.forEach((l,i)=>{l.rotation.x=-.17*b;knees[i].rotation.x=.24*b;arms[i].rotation.z=(i?.49:-.49)*b})
     }else if(action.name==='sit'){
       hips.position.y=mix(.437,.532,b)
       hips.rotation.x=-.075*b;head.rotation.z=.046*sin(age*1.35)

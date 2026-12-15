@@ -3,13 +3,13 @@ import { weatherMoments } from './lived-weather.js?v=known1'
 import { knownPlaces } from './known-place.js?v=1'
 import { surfaceSnowLevel, showSurfaceSnow, excludeSnowFromPicking } from './snow.js?v=lived1'
 import { brookLife } from './guests.js'
-import { pocket, notify, $ } from './pocket.js?v=catknit1'
+import { pocket, notify, $ } from './pocket.js?v=homeflow1'
 import { startWuhanSync, PHASE_LABELS, cityTime, WUHAN } from './wuhan-weather.js?v=known1'
 import { createTimeMailbox } from './time-mail.js?v=known1'
 import { horizon } from './sky.js?v=lived1'
 import { route, visible } from './walk.js'
 import { walkable, onBridge, deck } from './valley.js'
-import { room } from './rooms.js?v=dot-life3'
+import { room } from './rooms.js?v=homeflow1'
 import * as T from 'three'
 import {
   sin,
@@ -34,8 +34,9 @@ import { sites, land, ground, stream, level, bank, path } from './valley.js'
 import { nursery, plant, wild, crossing, yard } from './garden.js?v=lived1'
 import { build } from './cottages.js?v=lived1'
 import { atmosphere, lamps, occlusion } from './ambience.js?v=wuhan-live1'
-import { resident } from './visitor.js?v=catknit1'
+import { resident } from './visitor.js?v=homeflow1'
 
+sites.find(s=>s.id==='tea').name='晴湾生活咖啡馆'
 const query = new URLSearchParams(location.search),
   review = query.has('review')
 const renderer = new T.WebGLRenderer({
@@ -153,7 +154,7 @@ let world = { phase: 'day', kind: 'unknown', strength: null, cover:'unknown', cl
 const meadow=out.children.find(x=>x.name==='grass')?.children.find(m=>m.isMesh)
 const snowTerrain=createSnowTerrain({soil,meadow,path,bank})
 const walkHeight=(x,z)=>ground(x,z)+(onBridge(x,z)?0:snowTerrain.lift(x,z))
-let seated=false
+let seated=false, rest=null, pending=null, closeEffect=null
 let locked = false,
   hovering = null,
   wide = false,
@@ -358,6 +359,7 @@ function positionCamera() {
 const pass = (x, z) => (active ? inside.pass(x, z) : walkable(x, z))
 function standUp(){
   seated=false
+  rest=null
   visitor.clearAction()
 }
 function perform(name){
@@ -372,6 +374,7 @@ function perform(name){
 }
 function stop() {
   standUp()
+  pending=null
   journey = []
   arrival = null
   keys.clear()
@@ -395,11 +398,12 @@ function enter(site) {
   visitor.root.rotation.y = 0.36
   roomAngle = 0.475
   roomZoom = 1
-  $('exit').hidden = false
+  $('exit').hidden = true
   $('tips').hidden = true
   sun.position.set(5, 13, 7)
   lighting(night)
 }
+modal.addEventListener('close',()=>{closeEffect?.();closeEffect=null})
 function leave() {
   if (!active) return
   stop()
@@ -417,7 +421,7 @@ function leave() {
   refresh()
 }
 function act() {
-  if (hovering) activate(hovering)
+  if (hovering) active?interactTarget(hovering):activate(hovering)
 }
 function activate(o) {
   if(o===timePost){ui.interact(o.key);return}
@@ -426,17 +430,39 @@ function activate(o) {
     if(hypot(pos.x-bench.door.x,pos.z-bench.door.z)>.29)return go(bench.door,bench)
     seated=true;visitor.root.rotation.y=benchAngle;visitor.play('sit',clock);refresh();return
   }
-  if (active) ui.interact(o.key)
-  else enter(o)
+  if(!active){enter(o);return}
+  if(o.key==='exit'){leave();return}
+  if(rest?.target===o){standUp();refresh();return}
+  if(o.pose){
+    rest={...o.pose,target:o};visitor.root.rotation.y=rest.angle
+    visitor.play(rest.kind,clock);refresh();return
+  }
+  const loc=o.model.position
+  visitor.root.rotation.y=Math.atan2(loc.x-pos.x,loc.z-pos.z)
+  visitor.play(o.gesture||'reach',clock)
+  o.effect?.()
+  if(o.screen){
+    pending={time:clock+(o.gesture==='sip'?1.02:.43), target:o}
+  }
 }
 function travel(site) {
   if (active === site) return
   if (active) leave()
   go(site.door, site)
 }
-function go(end, item = null) {
+function interactTarget(o){
+  if(o.instant)return activate(o)
+  if((rest?.target===o)||(o===bench&&seated)){activate(o);return true}
+  const doors=[o.door,...(o.alternate||[])]
+  if(doors.some(d=>hypot(pos.x-d.x,pos.z-d.z)<.25)){activate(o);return true}
+  const choices=doors.map(d=>({d,r:route(pos,d,pass)})).filter(x=>x.r)
+  choices.sort((a,b)=>a.r.length-b.r.length||hypot(pos.x-a.d.x,pos.z-a.d.z)-hypot(pos.x-b.d.x,pos.z-b.d.z))
+  if(!choices.length){notify('从另一边靠近试试。');return false}
+  return go(choices[0].d,o,choices[0].r)
+}
+function go(end, item = null, planned=null) {
   stop()
-  let result = route(pos, end, pass)
+  let result = planned||route(pos, end, pass)
   if (!result) {
     notify('这里走不到，试试旁边的小路。')
     return false
@@ -464,13 +490,13 @@ function go(end, item = null) {
 function refresh() {
   const targets = active ? inside.actions : outsideTargets
   let close = targets
-    .map((a) => [a, hypot(pos.x - a.door.x, pos.z - a.door.z)])
+    .map(a=>[a,Math.min(...[a.door,...(a.alternate||[])].map(d=>hypot(pos.x-d.x,pos.z-d.z)))])
     .sort((a, b) => a[1] - b[1])[0]
   let next = close[1] < (active ? 1.02 : 1.156) && !journey.length && !wide ? close[0] : null
   if (next !== hovering || (next===bench&&$('action').dataset.seated!==String(seated))) {
     $('action').dataset.seated=String(seated)
     hovering = next
-    $('action').hidden = !next
+    $('action').hidden = !next || !!active
     if (next) {
       $('action').textContent = active || next===timePost || next===bench ? (next===bench&&seated?'起身':next.name) : next.id === 'home' ? '回家' : '进入' + next.name
       $('action').insertAdjacentHTML('beforeend', '<kbd>E</kbd>')
@@ -483,7 +509,7 @@ function refresh() {
       : onBridge(pos.x, pos.z)
         ? '晴湾桥'
         : pos.x > 6
-          ? '临水茶馆'
+          ? '晴湾生活咖啡馆'
           : pos.x < -7
             ? '钟楼小径'
             : '花溪小岛'
@@ -501,7 +527,8 @@ function advance(dt) {
     stickY + Number(keys.has('s') || keys.has('arrowdown')) - Number(keys.has('w') || keys.has('arrowup'))
   let left = dt * (active ? 2.11 : keys.has('shift') ? 5 : 3.14)
   if (dx || dz) {
-    if(seated)standUp()
+    if(seated||rest)standUp()
+    pending=null
     journey = []
     arrival = null
     marker.visible = false
@@ -536,6 +563,17 @@ function advance(dt) {
   const dist = hypot(pos.x - ox, pos.z - oz)
   heading = dist > 0.0001 ? Math.atan2(pos.x - ox, pos.z - oz) : null
   visitor.step(dt, dist, clock, heading)
+  if(active){
+    inside.step(dt)
+    if(!arrival&&!journey.length&&dist>.001&&inside.withinExit(pos.x,pos.z)){
+      leave();return
+    }
+    if(pending&&clock>=pending.time){
+      const {target}=pending;pending=null
+      closeEffect=target.after||null
+      ui.interact(target.screen)
+    }
+  }
   if (!journey.length) {
     marker.visible = false
     if (arrival) {
@@ -553,7 +591,7 @@ function advance(dt) {
 }
 function draw() {
   worldTime.value = clock
-  visitor.root.position.set(seated?benchX:pos.x,seated?level(benchX,benchZ):active?.id?0.052:walkHeight(pos.x,pos.z)+0.016,seated?benchZ:pos.z)
+  visitor.root.position.set(rest?.x??(seated?benchX:pos.x),rest?.y??(seated?level(benchX,benchZ):active?.id?0.052:walkHeight(pos.x,pos.z)+0.016),rest?.z??(seated?benchZ:pos.z))
   let current = positionCamera()
   marker.scale.setScalar(1 + 0.08 * sin(7 * clock))
   const precipitation=['snow','rain','storm'].includes(world.kind)
@@ -602,7 +640,7 @@ function tap(x, y) {
       return false
     })
     if(item===timePost)return activate(item)
-    if (item) return go(item.door, item)
+    if(item)return interactTarget(item)
   }
   let p = v()
   if (active) ray.ray.intersectPlane(new T.Plane(v(0, 1, 0), 0), p)
@@ -724,6 +762,8 @@ if (review) {
     leave,
     pass,
     go,
+    interactTarget,
+    get resting(){return rest?.kind||null},
     travel,
     advance,
     refresh,

@@ -284,6 +284,7 @@ function desk(p, x, z, w) {
   }
   cup(g, 0.663, 0.967, 0.161, 0.094, turquoise)
   books(g, -0.97, 0.951, -0.226)
+  g.userData.bookSpot=[0,.995,.054]
   return g
 }
 function shelf(g, w, closed) {
@@ -294,21 +295,26 @@ function shelf(g, w, closed) {
     if (!closed && j < 5) books(g, -w / 2 + 0.127, 0.157 + j * 0.434, 0.152, Math.floor((w - 0.29) * 10))
   }
   box(g, oak, 0, 2.39, 0, w + 0.139, 0.177, 0.71, 0.046)
+  const hinges=[]
   if (closed)
     for (let j of [-1, 1]) {
-      box(g, honey, j * w * 0.209, 1.18, 0.241, w * 0.398, 2.08, 0.118, 0.036)
-      box(g, turquoise, j * w * 0.209, 1.18, 0.316, w * 0.343, 1.917, 0.072, 0.036)
-      oval(g, brass, j * 0.113, 1.093, 0.389, 0.061, 0.061, 0.062)
-      flower(g, j * w * 0.209, 1.81, 0.376, 0.143, cream, PI / 2)
+      const hinge=group(g,j*w*.406,0,.29)
+      hinges.push(hinge)
+      let door=group(hinge,-j*w*.197,0,-.29)
+      box(door, honey, 0, 1.18, 0.241, w * 0.398, 2.08, 0.118, 0.036)
+      box(door, turquoise, 0, 1.18, 0.316, w * 0.343, 1.917, 0.072, 0.036)
+      oval(door, brass, j * (0.113-w*.209), 1.093, 0.389, 0.061, 0.061, 0.062)
+      flower(door, 0, 1.81, 0.376, 0.143, cream, PI / 2)
     }
   pot(g, -0.186, 2.489, 0.034, 0.14, false)
+  return hinges
 }
 export function room(id) {
   reset(771)
   const g = new T.Group(),
     obstacles = [],
     actions = [],
-    lamps = []
+    lamps = [], updates=[]
   const home = id === 'home',
     tea = id === 'tea',
     accent = home ? 0x5b9988 : tea ? 0x90af54 : 0x447488
@@ -317,9 +323,78 @@ export function room(id) {
     obstacles.push({ x, z, w, d })
     return group(g, x, 0, z, a)
   }
-  function action(key, name, o, x, z) {
-    actions.push({ key, name, model: pack(o), door: { x, z } })
+  function action(key, name, o, x, z, opts={}) {
+    const a={key,name,model:o,door:{x,z},...opts}
+    actions.push(a)
+    return a
   }
+  function tween(m,prop,amount,base=0){
+    let val=base,target=base
+    updates.push(dt=>{val+=(target-val)*Math.min(1,dt*12);m[prop.axis][prop.key]=val})
+    return (on)=>{target=on?amount:base}
+  }
+  function animatedChair(x,z,a,color,large=false){
+    const chairModel=item(x,z,large?1.13:.63,large?1.08:.59,a)
+    chair(chairModel,color,large)
+    const near=large?.98:.72, sx=sin(a), sz=cos(a)
+    const alt=[{x:x+sz*near,z:z-sx*near},{x:x-sz*near,z:z+sx*near},{x:x-sx*near,z:z-sz*near}]
+    action('seat',large?'坐扶手椅':'坐椅子',chairModel,x+sx*near,z+sz*near,
+      {alternate:alt, pose:{x:x+sx*.085,z:z+sz*.085,y:large?.11:.054,angle:a,kind:'sit'}})
+  }
+  function plant(x,z,r){
+    const t=item(x,z,r*1.65,r*1.65)
+    pot(t,0,0,0,r,false)
+    let bounce=0
+    updates.push(dt=>{bounce=Math.max(0,bounce-dt*2.5);t.rotation.z=bounce*.13*Math.sin((1-bounce)*23)})
+    action('plant','拨一拨叶子',t,x,z+.65,{alternate:[{x:x-.7,z}],effect:()=>{bounce=1}})
+  }
+  function switchLamp(x,y,z,h,dx,dz){
+    const lm=group(g,x,y,z)
+    lamp(lm,0,0,0,h)
+    const light=new T.PointLight(0xffaf55,4.6,3.25,1.5)
+    light.position.set(0,h-.08,0)
+    const bulb=new T.Mesh(new T.SphereGeometry(.08,12,8),new T.MeshBasicMaterial({color:0xffcf78}))
+    bulb.position.copy(light.position); lm.add(bulb)
+    let on=false
+    const a=action('lamp','开关灯',lm,dx,dz,{pieces:[bulb],effect:()=>{on=!on;light.visible=bulb.visible=on}})
+    light.visible=bulb.visible=false
+    light.position.add(lm.position);g.add(light)
+    return a
+  }
+  function plaque(model,label,x=0,y=.038,z=.20){
+    const c=document.createElement('canvas');c.width=256;c.height=96
+    const ctx=c.getContext('2d')
+    ctx.fillStyle='#f4e0af';ctx.fillRect(0,0,256,96)
+    ctx.strokeStyle='#956c42';ctx.lineWidth=7;ctx.strokeRect(3,3,250,90)
+    ctx.fillStyle='#61422e';ctx.font='bold 58px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,128,52)
+    const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace
+    const m=new T.Mesh(new T.PlaneGeometry(.59,.22),new T.MeshBasicMaterial({map:t,side:T.DoubleSide}))
+    m.position.set(x,y,z);m.rotation.x=-.31
+    model.add(m);return m
+  }
+  function bookEffect(a,x,y,z){
+    const page=group(a.model,x,y,z)
+    box(page,linen,.154,0,0,.308,.012,.37,.006)
+    for(let j=0;j<5;j++)box(page,0xb68f6d,.156,.009,-.112+j*.05,.19,.006,.009)
+    let time=0
+    page.visible=false
+    a.pieces=[...(a.pieces||[]),page]
+    updates.push(dt=>{time=Math.max(0,time-dt);page.visible=time>0;page.rotation.z=-PI*(1-time/.43)})
+    return ()=>{time=.43;page.visible=true}
+  }
+  const entrance=group(g,.1,.021,2.55)
+  box(entrance,0x855241,0,.015,0,1.44,.045,.53,.06)
+  box(entrance,0x3c8170,0,.042,0,1.36,.022,.46,.053)
+  box(entrance,0xdcc099,0,.058,0,1.22,.012,.33,.029)
+  box(entrance,0x4a8d7b,0,.065,0,1.12,.01,.257,.025)
+  // A stitched arrow points out of the cut-away room.
+  box(entrance,linen,0,.075,-.05,.038,.007,.17,.004)
+  for(const i of [-1,1])box(entrance,linen,i*.041,.075,.028,.12,.007,.032,.008).rotation.y=i*.68
+  for(const i of [-1,1])
+    for(let k=0;k<6;k++)box(entrance,0xbe9571,i*(.3+k*.052),.073,0,.024,.007,.206,.004)
+  action('exit','出门',entrance,.1,2.56,{instant:true})
+  const withinExit=(x,z)=>Math.abs(x-.1)<.55&&z>2.39&&z<2.79
+
   for (let x of [-2.2, 1.71]) windowSeat(g, x, tea ? turquoise : rose)
   roundel(g, -0.267, 2.375, -2.821, 0.381, true)
   painting(g, -3.88, 2.12, -0.84, 0.85, PI / 2)
@@ -334,27 +409,40 @@ export function room(id) {
   line(g, walnut, string, 0.014, 32)
   rug(g, 0.04, 0.627, 1.791, home ? turquoise : tea ? 0xad4844 : 0x395678)
   if (home) {
-    bed(item(-2.536, -1.4, 2.02, 2.5))
+    const bedModel=item(-2.536,-1.4,2.02,2.5);bed(bedModel)
+    action('bed','躺到床上',bedModel,-1.23,-.96,{pose:{x:-2.53,z:-.82,y:.76,angle:0,kind:'lie'}})
     let nightstand = item(-1.038, -2.143, 0.714, 0.725)
     box(nightstand, oak, 0, 0.34, 0, 0.706, 0.664, 0.736, 0.04)
+    const drawers=[]
     for (let j = 0; j < 2; j++) {
-      box(nightstand, honey, 0, 0.192 + j * 0.302, 0.371, 0.62, 0.253, 0.072, 0.026)
-      oval(nightstand, brass, 0, 0.205 + j * 0.302, 0.421, 0.053, 0.053, 0.051)
+      const drawer=group(nightstand);drawers.push(drawer)
+      box(drawer,oak,0,.21+j*.30,.25,.58,.172,.40,.023)
+      box(drawer,honey,0,.192+j*.302,.371,.62,.253,.072,.026)
+      oval(drawer,brass,0,.205+j*.302,.421,.053,.053,.051)
     }
-    lamp(g, -1.05, 0.671, -2.13, 0.435)
+    const slide=drawers.map((d,i)=>tween(d,{axis:'position',key:'z'},.29+i*.11))
+    let open=false
+    action('drawer','打开床头柜',nightstand,-1.04,-1.51,{pieces:drawers,effect:()=>{open=!open;slide.forEach(f=>f(open))}})
+    switchLamp(-1.05,.671,-2.13,.435,-.83,-1.51)
     lamps.push([-1.05, 1.1, -2.13])
     const writing = item(1.61, -2.071, 2.29, 0.913)
     desk(writing, 0, 0, 2.31)
     pot(writing, 0.834, 0.959, -0.198, 0.138)
-    chair(item(1.667, -1.168, 0.631, 0.54, PI - 0.29), turquoise)
-    action('note', '打开今日手帐', writing, 0.76, -0.928)
+    animatedChair(1.667,-1.168,PI-.29,turquoise)
+    const notebook=action('note','翻开今日手帐',writing,.76,-.928,{screen:'note'})
+    notebook.effect=bookEffect(notebook,0,1.037,.054)
     let closet = item(3.168, -0.379, 1.372, 1.143, -0.565)
-    shelf(closet, 1.392, true)
-    action('outfit', '换装', closet, 2.241, 0.454)
+    const hinges=shelf(closet,1.392,true)
+    const swing=hinges.map((h,i)=>tween(h,{axis:'rotation',key:'y'},i?1.17:-1.17))
+    action('outfit','打开衣橱',closet,2.241,.454,{pieces:hinges,screen:'outfit',effect:()=>swing.forEach(f=>f(true)),after:()=>swing.forEach(f=>f(false))})
     let cabinet = item(-3.477, 2.01, 0.61, 1.54, PI / 2)
     shelf(cabinet, 1.529, false)
-    action('archive', '翻阅历史手帐', cabinet, -2.502, 2.09)
-    chair(item(-2.46, 0.692, 1.186, 1.119, 1.12), 0xe67955, true)
+    const shelfBook=group(cabinet,.33,.63,.25)
+    box(shelfBook,0x995b77,0,0,0,.105,.36,.22,.016)
+    box(shelfBook,linen,0,.01,.046,.085,.309,.137,.012)
+    const pullBook=tween(shelfBook,{axis:'position',key:'z'},.51,.25)
+    action('archive','翻阅历史手帐',cabinet,-2.502,2.09,{screen:'archive',pieces:[shelfBook],effect:()=>pullBook(true),after:()=>pullBook(false)})
+    animatedChair(-2.46,.692,1.12,0xe67955,true)
     let teaTable = item(-1.196, 1.02, 0.72, 0.72)
     lathe(
       teaTable,
@@ -373,10 +461,11 @@ export function room(id) {
       ],
       30,
     )
-    cup(g, -1.147, 0.471, 0.984, 0.112, linen)
-    lamp(g, -3.417, 0, 0.63, 1.56)
+    cup(teaTable,.049,.471,-.036,.112,linen)
+    action('sip','端起茶杯',teaTable,-1.19,1.77,{alternate:[{x:-.53,z:1.11}],gesture:'sip'})
+    switchLamp(-3.417,0,.63,1.56,-2.42,1.58)
     lamps.push([-3.417, 1.56, 0.63], [1.81, 1.9, -2.1])
-    pot(item(3.14, 1.663, 0.54, 0.58), 0, 0, 0, 0.33, false)
+    plant(3.14,1.663,.33)
   } else if (tea) {
     let counter = item(-0.084, -1.409, 4.96, 1)
     box(counter, oak, 0, 0.521, 0, 4.96, 1.052, 0.914, 0.06)
@@ -432,7 +521,24 @@ export function room(id) {
     oval(counter, brass, 0, 1.579, -0.196, 0.056, 0.046, 0.056)
     ring(counter, turquoise, 0.213, 1.33, -0.194, 0.137, 0.029)
     pipe(counter, cream, [-0.173, 1.276, -0.193], [-0.367, 1.524, -0.193], 0.093, 0.063, 12)
-    action('tea', '今日茶单', counter, 0, -0.463)
+    action('log','翻开每日记录',counter,0,-.485,{screen:'log'})
+    // Three physical stations on the front edge of the counter.
+    const food=group(g,-1.97,1.13,-1.05)
+    box(food,0xbe675d,0,.005,0,.51,.085,.375,.027)
+    box(food,linen,.009,.043,0,.47,.042,.322,.02)
+    box(food,0xdb7872,0,.073,0,.505,.033,.347,.021)
+    for(let j=0;j<3;j++)box(food,cream,.055,.094,-.081+j*.068,.205,.01,.017,.004)
+    action('food','记饮食',food,-1.39,-.48,{screen:'food',pieces:[plaque(food,'饮食',0,.022,.25)]})
+    const water=group(g,0,1.122,-1.05)
+    lathe(water,0x69b7cb,0,0,0,[[.105,0],[.125,.018],[.123,.295],[.083,.344],[.061,.373]],20)
+    lathe(water,0x285b7a,0,.361,0,[[.068,0],[.075,.012],[.075,.084],[0,.084]],18)
+    box(water,0xaee0df,0,.214,.103,.085,.16,.046,.019)
+    action('water','记喝水',water,0,-.48,{screen:'water',gesture:'sip',pieces:[plaque(water,'饮水',0,.027,.19)]})
+    const gym=group(g,1.98,1.215,-1.025,.17)
+    for(let i of [-1,1])box(gym,0x775989,0,0,i*.153,.20,.18,.105,.04)
+    pipe(gym,0xd3a2cc,[0,0,-.16],[0,0,.16],.042,.042,12)
+    action('exercise','记锻炼',gym,1.33,-.48,{screen:'exercise',pieces:[plaque(gym,'锻炼',0,-.065,.29)]})
+
     for (let x of [-2.12, 1.95]) {
       let table = item(x, 0.957, 0.984, 0.984)
       lathe(
@@ -455,16 +561,19 @@ export function room(id) {
       pot(table, 0, 0.8, 0, 0.107)
       for (let d of [-1, 1]) {
         cup(table, 0, 0.8, d * 0.4, 0.094)
-        chair(item(x, 0.957 + d * 0.958, 0.6, 0.6, d < 0 ? 0 : PI), rose)
+        animatedChair(x,.957+d*.958,d<0?0:PI,rose)
       }
+      action('sip','在桌边喝水',table,x+(x<0?.99:-.99),.957,{gesture:'sip'})
     }
-    shelf(item(-3.393, -1.61, 0.6, 1.33, PI / 2), 1.36, false)
-    pot(item(3.316, -1.88, 0.612, 0.612), 0, 0, 0, 0.41, false)
+    const shelfCafe=item(-3.393,-1.61,.6,1.33,PI/2)
+    shelf(shelfCafe,1.36,false)
+    action('read','在书架取一本书',shelfCafe,-3.05,-.65,{gesture:'read'})
+    plant(3.316,-1.88,.41)
     lamps.push([-2, 2, -1], [2, 2, -1])
   } else {
     let deskGroup = item(0.23, -1.305, 2.728, 0.941)
     desk(deskGroup, 0, 0, 2.74)
-    lamp(deskGroup, 1.012, 0.956, -0.075, 0.466)
+    switchLamp(1.242,.956,-1.38,.466,1.24,-.39)
     for (let i = 0; i < 5; i++) {
       let x = -0.89 + i * 0.178
       for (let j = 0; j <= i; j++)
@@ -478,26 +587,41 @@ export function room(id) {
           14,
         )
     }
-    lamp(g, -2.768, 1.967, -1.806, 0.51)
-    action('bank', '查看账本', deskGroup, 0.43, -0.362)
+    switchLamp(-2.768,1.967,-1.806,.51,-2.55,-.87)
+    const ledger=action('bank','翻开账本',deskGroup,.43,-.362,{screen:'bank'})
+    ledger.effect=bookEffect(ledger,0,1.037,.054)
     let safe = item(-2.587, -1.862, 1.446, 1.12)
     box(safe, ink, 0, 0.977, 0, 1.55, 1.935, 1.162, 0.09)
-    box(safe, turquoise, 0, 0.977, 0.58, 1.341, 1.726, 0.152, 0.061)
-    ring(safe, brass, 0, 1, 0.696, 0.546, 0.041)
-    ring(safe, ink, 0, 1, 0.752, 0.331, 0.058)
-    for (let i = 0; i < 3; i++) box(safe, brass, 0, 1, 0.775, 0.061, 0.787, 0.05).rotation.z = (i * PI) / 3
-    chair(item(-2.711, 0.441, 1.14, 1.071, 1.12), turquoise, true)
-    shelf(item(3.073, -1.691, 1.56, 1.432, -0.713), 1.78, false)
-    pot(item(-2.866, 1.623, 0.643, 0.64), 0, 0, 0, 0.33, false)
+    const hinge=group(safe,-.663,0,.58)
+    const safeDoor=group(hinge,.663,0,-.58)
+    box(safeDoor,turquoise,0,.977,.58,1.341,1.726,.152,.061)
+    ring(safeDoor,brass,0,1,.696,.546,.041)
+    ring(safeDoor,ink,0,1,.752,.331,.058)
+    for (let i=0;i<3;i++)box(safeDoor,brass,0,1,.775,.061,.787,.05).rotation.z=i*PI/3
+    box(safe,0x433b3e,0,.98,.584,1.19,1.64,.018,.031)
+    for(let j of [0,1])box(safe,honey,j*.31-.16,.585,.627,.28,.17,.045,.018)
+    const swing=tween(hinge,{axis:'rotation',key:'y'},-1.15)
+    let opened=false
+    action('safe','开关保险柜',safe,-2.49,-.91,{pieces:[hinge],effect:()=>{opened=!opened;swing(opened)}})
+    animatedChair(-2.711,.441,1.12,turquoise,true)
+    const shelfBank=item(3.073,-1.691,1.56,1.432,-.713)
+    shelf(shelfBank,1.78,false);action('read','在书架取一本书',shelfBank,2.34,-.64,{gesture:'read'})
+    plant(-2.866,1.623,.33)
     lamps.push([1.24, 1.47, -1.382], [-2, 1.8, -2])
   }
   // Keep interaction surfaces separate from the surrounding static set.
-  const movable = actions.map((a) => a.model)
+  const movable=actions.map(a=>{
+    const pieces=a.pieces||[]
+    pieces.forEach(part=>{a.model.remove(part);if(part.isGroup)pack(part,false)})
+    pack(a.model,false)
+    if(pieces.length)a.model.add(...pieces)
+    return a.model
+  })
   movable.forEach((o) => g.remove(o))
   pack(g)
   g.add(...movable)
   for (let o of obstacles) shade(g, o.x, 0.012, o.z, o.w * 1.69 + 0.3, o.d * 1.79 + 0.29, 0.57)
   shade(g, 0, -0.451, 0, 13.1, 10.31, 0.5)
   const ready = occlusion(g, id, lamps)
-  return { g, actions, ready, pass: (x, z) => abs(x) < 3.75 && abs(z) < 2.79 && clear(x, z, obstacles) }
+  return { g, actions, ready, withinExit, step:dt=>updates.forEach(f=>f(dt)), pass: (x, z) => abs(x) < 3.75 && abs(z) < 2.79 && clear(x, z, obstacles) }
 }
