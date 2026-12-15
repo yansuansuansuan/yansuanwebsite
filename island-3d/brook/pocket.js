@@ -92,7 +92,7 @@ export function pocket({ sites, visitor, travel, overview, leave, act, stop, tog
     if(key==='time-mail'){
       open('时光邮箱')
       const current=calendarNow()
-      add('p','挑一个时间，看看那时的晴湾。随机会从已发布的手帐日期里挑一天，再抽一个时刻。')
+      add('p','挑一个时间，看看那时的晴湾。随机会从有天气记录或手帐的日子里选一天。')
       const fields=add('div','','time-fields')
       const input=(label,type,value)=>{
         const wrap=document.createElement('label'), control=document.createElement('input')
@@ -220,8 +220,8 @@ export function pocket({ sites, visitor, travel, overview, leave, act, stop, tog
     add('p', '轻点地面行走，点房屋即可走到门前并进入。也可以用方向键、WASD 或左下角的摇杆。')
     add('p', '拖动旋转视角，双指或滚轮缩放。点击右上角的人像重新跟随，地图可前往各处。')
     add('p', '点书桌打开当天手帐，点书架查看历史手帐，银行柜台打开账本。门口红邮箱可以回到过去，随身手帐里也有入口。')
-    add('p', '晴湾默认跟随武汉。点左上角的天气可切换城市；右上角预览昼夜后再点一次，就恢复当地真实时间。')
-    const source = add('a', '天气数据：Open-Meteo · 地名：GeoNames')
+    add('p', '允许定位后，晴湾会跟随你所在的地方；没定位时暂用武汉。右上角预览昼夜后再点一次，就恢复当地时间。')
+    const source = add('a', '天气数据：Open-Meteo')
     source.href = 'https://open-meteo.com/'
     source.target = '_blank'
     source.rel = 'noopener noreferrer'

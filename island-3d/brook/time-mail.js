@@ -79,7 +79,7 @@ export function createTimeMailbox({update,clear,fetcher=globalThis.fetch,clock=(
       request++; session=null; clear()
     },
     async random(city){
-      const data=await read(new URL('journal-data/ordinary/index.json',base))
+      const data=await read(new URL('journal-data/ordinary/index.json',base)).catch(()=>null)
       return chooseMoment({entries:[...(data?.entries||[]),...(moments?.dates()||[]).map(x=>x+'.json')]},city,clock())
     },
     go(date,time,liveCity){
