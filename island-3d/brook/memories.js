@@ -3,7 +3,7 @@ import {group,oval,box,lathe,line,pipe,pack,cream} from './studio.js'
 const localSnow='brook-v1:snow-building'
 const ymd=/^\d{4}-\d{2}-\d{2}$/
 const kinds=new Set(['milk-tea','birthday','bear','cocoa','snowfriend','guest'])
-const initialPublic=Object.freeze({'2026-12-15':['milk-tea']})
+const initialPublic=Object.freeze({})
 function getStorage(){try{return globalThis.localStorage}catch{return null}}
 function snowStore(storage){
   try { const d=JSON.parse(storage?.getItem(localSnow)||'{}');return d&&Object.getPrototypeOf(d)===Object.prototype?d:{} }catch{return {}}
