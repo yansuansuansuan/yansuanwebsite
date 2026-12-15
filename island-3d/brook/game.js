@@ -1,7 +1,7 @@
 import { brookLife } from './guests.js'
-import { pocket, notify, $ } from './pocket.js?v=wuhan-live1'
-import { startWuhanSync } from './wuhan-weather.js?v=1'
-import { horizon } from './sky.js?v=wuhan-live1'
+import { pocket, notify, $ } from './pocket.js?v=travel-weather2'
+import { startWuhanSync, PHASE_LABELS } from './wuhan-weather.js?v=2'
+import { horizon } from './sky.js?v=travel-weather2'
 import { route, visible } from './walk.js'
 import { walkable, onBridge, deck } from './valley.js'
 import { room } from './rooms.js?v=dot-life3'
@@ -89,9 +89,11 @@ out.traverse((m) => {
 camera.layers.enable(1)
 const atmosphereFx = atmosphere(out),
   skyCloud = { value: 0 },
+  skyWarm = { value: 0 },
+  skySide = { value: 0 },
   effects = $('weather-layer')
 const swim = brookLife(out),
-  hills = horizon(out, skyCloud),
+  hills = horizon(out, skyCloud, skyWarm, skySide),
   roomCamera = new T.OrthographicCamera(-5, 5, 4, -4, 0.1, 90)
 const rooms = new Map(),
   keys = new Set(),
@@ -107,11 +109,14 @@ const ui = pocket({
   act,
   stop,
   toggle: () => sync ? sync.preview() : lighting(!dusk.value),
+  openClimate: () => sync?.getCity(),
+  selectClimate: city => sync?.selectCity(city),
   follow: followPlayer,
 })
 const compact = () => innerWidth / innerHeight < 0.89
 let sync = null,
-  world = { phase: 'day', kind: 'unknown', preview: false }
+  world = { phase: 'day', kind: 'unknown', strength: null, cover:'unknown', preview: false, look:null, timeKey:'' },
+  groundOriginal = soil.geometry.getAttribute('color').array.slice()
 let locked = false,
   hovering = null,
   wide = false,
@@ -141,50 +146,85 @@ const marker = new T.Mesh(
 marker.visible = false
 scene.add(marker)
 marker.rotation.x = -PI / 2
+const daylightColor=new T.Color(0xffeed5), sunsetColor=new T.Color(0xff9868), blueNight=new T.Color(0x96c7ff)
+const dawnColor=new T.Color(0xffbf92), coolSky=new T.Color(0xe6f3ff), peachSky=new T.Color(0xffdbc6)
 function lighting(n) {
-  night = !!n
-  dusk.value = +night
-  sun.color.set(n ? 0x96c7ff : 0xffeed5)
-  const twilight=world.phase==='dawn'||world.phase==='sunset'
-  const cloud={cloud:.45,fog:.68,rain:.56,snow:.48,storm:.75}[world.kind] || 0
+  night=!!n
+  const look=world.look
+  const day=look?.daylight ?? (n?0:1)
+  const warm=look?.warmth || 0
+  const cloud=clamp(({cloud:.45,fog:.68,rain:.46,snow:.48,storm:.75}[world.kind]||0)+(world.strength==='heavy'?.17:0),0,.9)
+  dusk.value=1-day
   skyCloud.value=cloud
-  if(!n && twilight) sun.color.set(world.phase==='dawn' ? 0xffc59e : 0xffb47f)
-  sun.intensity = n ? 0.95 : (twilight ? 1.55 : 2.12)*(1-cloud*.6)
-  hemi.color.set(n ? 0x9fb8ff : 0xe6f3ff)
-  hemi.groundColor.set(n ? 0xbda0c9 : 0xffc0b5)
-  hemi.intensity = n ? 0.86 : 1.84
-  scene.fog.color.set(n ? 0x34417a : cloud ? 0xc7d2d6 : twilight ? 0xffdec7 : 0xffefd7)
-  scene.fog.near = world.kind==='fog'? 5 : 15
-  scene.fog.far = world.kind==='fog'? 24 : 40
-  glass.emissiveIntensity = n ? 1.21 : 0.129
-  renderer.shadowMap.needsUpdate = true
-  ui.showNight(n, world.preview)
+  skyWarm.value=warm
+  skySide.value=look?clamp(look.x/19,-1,1):0
+  if(!active){
+    if(look&&!n)sun.position.set(look.x,look.y,look.z)
+    else sun.position.set(-9,17,9)
+  }
+  sun.color.copy(blueNight).lerp(daylightColor,day).lerp(world.phase==='dawn'?dawnColor:sunsetColor,warm*.88)
+  sun.intensity=mix(.80,2.14,day)*(1-cloud*.58)
+  hemi.color.set(0x9fb8ff).lerp(coolSky,day).lerp(peachSky,warm*.55)
+  hemi.groundColor.set(n?0xbda0c9:0xffc0b5)
+  hemi.intensity=mix(.86,1.84,day)*(1-cloud*.24)
+  scene.fog.color.set(n?0x34417a:cloud?0xc7d2d6:0xffefd7).lerp(peachSky,warm*.5)
+  scene.fog.near=world.kind==='fog'?5:15
+  scene.fog.far=world.kind==='fog'?24:40
+  glass.emissiveIntensity=mix(1.21,.129,day)
+  renderer.shadowMap.needsUpdate=true
+  ui.showNight(n,world.preview)
+}
+// Keep snow on land, independent of whether flakes are falling. Paths and low banks retain some colour.
+function paintSnow(cover){
+  const colors=soil.geometry.getAttribute('color'), positions=soil.geometry.getAttribute('position')
+  const density={dusting:.35,settled:.66,deep:.91}[cover]||0, cold=new T.Color(0xf1f9ff)
+  const c=colors.array
+  for(let i=0,k=0;i<positions.count;i++,k+=3){
+    const x=positions.getX(i),y=positions.getY(i),z=positions.getZ(i)
+    const grass=clamp((groundOriginal[k+1]-groundOriginal[k]) * 5 + .32, .12, 1)
+    const land=clamp((y-.12)*3.2,0,1)
+    const patches=clamp(.65+.25*sin(x*1.3+sin(z))+.22*cos(z*1.7+x),0,1)
+    const a=density*land*mix(grass,1,density)*mix(patches,1,density)
+    c[k]=mix(groundOriginal[k],cold.r,a);c[k+1]=mix(groundOriginal[k+1],cold.g,a);c[k+2]=mix(groundOriginal[k+2],cold.b,a)
+  }
+  colors.needsUpdate=true
 }
 function setWuhan(s) {
-  const kind=s.weather?.kind||'unknown', phase=s.phase
-  const date=$('date'), label=$('conditions')
-  date.textContent=s.local.month+'月'+s.local.day+'日 '+s.local.hm+(s.preview?' · 预览':'')
-  date.title='武汉时间 · 星期'+s.local.weekday
-  label.textContent='武汉 · '+(s.weather ? s.weather.label+(s.weather.temperature==null?'':' '+s.weather.temperature+'°')+(s.source==='snapshot'?'（快照）':''):'天气暂未同步')
-  label.title=s.source==='live'?'Open-Meteo 武汉市区天气':s.source==='snapshot'?'今日天气快照，不是实况':'暂未取得武汉天气'
+  const kind=s.weather?.kind||'unknown', phase=s.phase, strength=s.weather?.strength||null
+  const cover=s.weather?.cover||'unknown', depth=s.weather?.depth
+  const date=$('date'), label=$('conditions'), cityButton=$('weather-city')
+  const stamp=s.local.month+'月'+s.local.day+'日 '+s.local.hm+(s.preview?' · 预览':'')
+  if(date.textContent!==stamp)date.textContent=stamp
+  date.title=s.city.name+'当地时间 · 星期'+s.local.weekday+' · '+PHASE_LABELS[phase]
+  const snow=depth>0?' · 积雪约'+depth+'cm':''
+  const words=s.city.name+' · '+(s.weather ? s.weather.label+(s.weather.temperature==null?'':' '+s.weather.temperature+'°')+snow+(s.source==='snapshot'?'（快照）':''):'天气暂未同步')
+  if(label.textContent!==words)label.textContent=words
+  cityButton.setAttribute('aria-label','切换天气城市，当前 '+words)
+  cityButton.title=s.source==='live'?'点此切换城市 · Open-Meteo 市区天气及积雪模型估算':s.source==='snapshot'?'点此切换城市 · 今日武汉快照，不是实况':'点此切换城市 · 暂未取得当地天气'
   document.body.dataset.wuhanWeather=kind
   document.body.dataset.wuhanPhase=phase
   document.body.dataset.wuhanSource=s.source
-  if(world.kind!==kind){
+  document.body.dataset.precipitation=strength||'normal'
+  document.body.dataset.snowCover=cover
+  if(world.cover!==cover)paintSnow(cover)
+  if(world.kind!==kind||world.strength!==strength){
     effects.replaceChildren()
     if(['snow','rain','storm'].includes(kind)){
-      for(let i=0;i<30;i++){
+      const amount={light:18,medium:36,heavy:64}[strength]||30
+      for(let i=0;i<amount;i++){
         const flake=document.createElement('i')
         flake.style.setProperty('--x',((i*23)%101)+'%')
         flake.style.setProperty('--delay',(-i*.57)+'s')
-        flake.style.setProperty('--duration',(kind==='snow'?6+i%5: .72+(i%8)*.09)+'s')
+        const duration=kind==='snow'?6+i%5:.72+(i%8)*.09
+        flake.style.setProperty('--duration',duration*(strength==='heavy'?.71:strength==='light'?1.24:1)+'s')
         flake.style.setProperty('--size',(1.7+i%4)+'px')
         effects.append(flake)
       }
     }
   }
-  if(world.phase!==phase||world.kind!==kind||world.preview!==s.preview){
-    world={phase,kind,preview:s.preview}
+  const timeKey=s.city.id+':'+s.local.key+':'+s.local.minute+':'+(s.look?.elevation?.toFixed(2)||'preview')
+  if(world.phase!==phase||world.kind!==kind||world.preview!==s.preview||world.strength!==strength||world.cover!==cover||world.timeKey!==timeKey){
+    world={phase,kind,strength,cover,preview:s.preview,look:s.look,timeKey}
     lighting(s.night)
   }
 }

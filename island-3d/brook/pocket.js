@@ -1,4 +1,5 @@
 import {openDotLedger} from './dot-ledger.js?v=2'
+import {WUHAN,quickCities,searchCities} from './wuhan-weather.js?v=2'
 const icons = {
   map: '<path fill="#e7b562" d="m2 8 11-4 12 4 12-4v27l-11 5-13-5-11 5z"/><path fill="#8fb971" d="m2 8 11-4v27L2 36zm23 0 12-4v27l-12 5z"/><path stroke="#fff8d6" stroke-width="3" d="M4 27q12-13 16-3t15-2"/><path fill="#e96846" d="M12 13a8 8 0 1116 0q0 5-8 13-8-8-8-13Z"/><circle cx="20" cy="13" r="3" fill="#fff7ca"/>',
   moon: '<path fill="#ffc64c" d="M28 4A17 17 0 1110 32 18 18 0 0028 4Z"/><path fill="#f9ac3d" d="m11 4 2.6 6 6 2.5-6 2.5-2.6 6-2.4-6-6-2.5 6-2.5Z"/>',
@@ -61,7 +62,7 @@ export function notify(s) {
   $('toast').textContent = s
   timer = setTimeout(() => ($('toast').hidden = true), 2300)
 }
-export function pocket({ sites, visitor, travel, overview, leave, act, stop, toggle, follow }) {
+export function pocket({ sites, visitor, travel, overview, leave, act, stop, toggle, follow, openClimate, selectClimate }) {
   for (const el of document.querySelectorAll('[data-icon]')) el.innerHTML = svg(el.dataset.icon)
   const colors = ['#208681', '#c64345', '#985590', '#385b98', '#e48a31']
   const dresses = ['松石绿', '莓果红', '紫丁香', '雾海蓝', '蜜橘黄']
@@ -169,6 +170,51 @@ export function pocket({ sites, visitor, travel, overview, leave, act, stop, tog
   }
   $('action').onclick = act
   $('exit').onclick = leave
+  $('weather-city').onclick = () => {
+    open('天气城市')
+    const current=openClimate()||WUHAN
+    add('p','当前：'+current.name+'。切换后会用当地时间和天气，不需要打开定位。')
+    const searchBox=add('div','','weather-search'), input=document.createElement('input')
+    input.type='search'
+    input.placeholder='输入城市，如东京或成都'
+    input.setAttribute('aria-label','搜索天气城市')
+    searchBox.append(input)
+    const search=button('搜索',()=>void findCity())
+    searchBox.append(search)
+    const results=add('div','','weather-choices'), hint=add('small','','weather-search-hint')
+    hint.setAttribute('role','status')
+    let request=0
+    function show(cities){
+      results.replaceChildren()
+      for(const city of cities){
+        const item=document.createElement('button')
+        item.type='button'
+        item.textContent=city.name+(city.region?' · '+city.region:'')
+        item.onclick=()=>{if(selectClimate(city)){panel.close();notify('天气已切换为'+city.name)}}
+        results.append(item)
+      }
+    }
+    function returnWuhan(){if(selectClimate(WUHAN)){panel.close();notify('已恢复武汉天气')}}
+    async function findCity(){
+      const ticket=++request, value=input.value.trim()
+      if(value.length<2){hint.textContent='输入至少两个字，或直接选下面的城市。';show(quickCities());return}
+      hint.textContent='正在找城市…'
+      try{
+        const options=await searchCities(value)
+        if(ticket!==request||!results.isConnected)return
+        show(options)
+        hint.textContent=options.length?'点选要同步的城市。':'没找到，试试英文城市名，或切回武汉。'
+      }catch{
+        if(ticket!==request||!results.isConnected)return
+        show(quickCities())
+        hint.textContent='城市搜索暂不可用，可以先选常用城市。'
+      }
+    }
+    input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();void findCity()}})
+    show(quickCities())
+    button('恢复武汉',returnWuhan)
+    input.focus({preventScroll:true})
+  }
   $('night').onclick = () => toggle()
   $('follow').onclick = follow
   $('help').onclick = () => {
@@ -176,8 +222,8 @@ export function pocket({ sites, visitor, travel, overview, leave, act, stop, tog
     add('p', '轻点地面行走，点房屋即可走到门前并进入。也可以用方向键、WASD 或左下角的摇杆。')
     add('p', '拖动旋转视角，双指或滚轮缩放。点击右上角的人像重新跟随，地图可前往各处。')
     add('p', '点书桌打开当天手帐，点书架查看历史手帐，银行柜台打开账本。随身手帐提供相同的快捷入口。')
-    add('p', '晴湾按武汉时间和市区天气自动变化。右上角可预览昼夜，再点就恢复自动。')
-    const source = add('a', '武汉天气数据：Open-Meteo')
+    add('p', '晴湾默认跟随武汉。点左上角的天气可切换城市；右上角预览昼夜后再点一次，就恢复当地真实时间。')
+    const source = add('a', '天气数据：Open-Meteo · 地名：GeoNames')
     source.href = 'https://open-meteo.com/'
     source.target = '_blank'
     source.rel = 'noopener noreferrer'
@@ -185,7 +231,7 @@ export function pocket({ sites, visitor, travel, overview, leave, act, stop, tog
   return {
     interact,
     showNight: (n, preview = false) => {
-      const control=$('night'), action=preview?'恢复武汉时间':'临时预览'+(n?'白天':'夜晚')
+      const control=$('night'), action=preview?'恢复当地时间':'临时预览'+(n?'白天':'夜晚')
       control.innerHTML = svg(n ? 'sun' : 'moon')
       control.setAttribute('aria-pressed',String(preview))
       control.setAttribute('aria-label',action)

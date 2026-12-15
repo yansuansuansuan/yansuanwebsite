@@ -1,36 +1,70 @@
 // Wuhan city centre only. This feature never reads the visitor's location.
-const LAT = 30.59, LON = 114.31, ZONE = 'Asia/Shanghai'
+export const WUHAN = Object.freeze({id:'wuhan',name:'武汉',lat:30.59,lon:114.31,zone:'Asia/Shanghai',region:'湖北'})
 const REFRESH = 15 * 60_000
 const MAX_AGE = 90 * 60_000
 const STORAGE = 'brook-wuhan-weather-v1'
-const API = 'https://api.open-meteo.com/v1/forecast?latitude=30.59&longitude=114.31&current=weather_code,temperature_2m&daily=sunrise,sunset&timezone=Asia%2FShanghai&timeformat=unixtime&forecast_days=2'
-const formatter = new Intl.DateTimeFormat('en-GB', {timeZone: ZONE, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23'})
+export function forecastUrl(city) {
+  const p=new URLSearchParams({latitude:city.lat,longitude:city.lon,current:'weather_code,temperature_2m,rain,showers,snowfall,snow_depth',hourly:'snow_depth',daily:'sunrise,sunset',timezone:city.zone,timeformat:'unixtime',forecast_days:2})
+  return 'https://api.open-meteo.com/v1/forecast?'+p
+}
+const formatters=new Map()
+function formatter(zone){
+  if(!formatters.has(zone))formatters.set(zone,new Intl.DateTimeFormat('en-GB',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}))
+  return formatters.get(zone)
+}
 const pad = n => String(n).padStart(2,'0')
 const clamp = (x,min,max) => Math.max(min,Math.min(max,x))
 
-export function wuhanTime(now = new Date()) {
-  const p = Object.fromEntries(formatter.formatToParts(now).map(({type,value}) => [type,value]))
+export function cityTime(now = new Date(), city=WUHAN) {
+  const p = Object.fromEntries(formatter(city.zone).formatToParts(now).map(({type,value}) => [type,value]))
   const year=+p.year, month=+p.month, day=+p.day
   return { key:p.year+'-'+p.month+'-'+p.day, month, day, minute:+p.hour*60 + +p.minute,
-    hm:p.hour+':'+p.minute, year, weekday:'日一二三四五六'[new Date(Date.UTC(year,month-1,day)).getUTCDay()] }
+    hm:p.hour+':'+p.minute, year, offset:(Date.UTC(year,month-1,day,+p.hour,+p.minute)-Math.floor(now.getTime()/60_000)*60_000)/60_000, weekday:'日一二三四五六'[new Date(Date.UTC(year,month-1,day)).getUTCDay()] }
 }
 
-// Approximate astronomical civil sunrise/sunset for the fixed city if the service is unavailable.
-export function localSun(local) {
+export const wuhanTime=now=>cityTime(now,WUHAN)
+
+// Astronomical fallback for the chosen city if the forecast service cannot be reached.
+export function localSun(local, city=WUHAN) {
   const yday = (Date.UTC(local.year,local.month-1,local.day)-Date.UTC(local.year,0,0))/86_400_000
   const g=2*Math.PI/365*(yday-1), c=Math.cos, s=Math.sin, r=Math.PI/180
   const e=229.18*(.000075+.001868*c(g)-.032077*s(g)-.014615*c(2*g)-.040849*s(2*g))
   const dec=.006918-.399912*c(g)+.070257*s(g)-.006758*c(2*g)+.000907*s(2*g)-.002697*c(3*g)+.00148*s(3*g)
-  const ha=Math.acos(clamp((c(90.833*r)/(c(LAT*r)*c(dec)))-Math.tan(LAT*r)*Math.tan(dec),-1,1))/r
-  const noon=720-4*LON-e+480
+  const ratio=c(90.833*r)/(c(city.lat*r)*c(dec))-Math.tan(city.lat*r)*Math.tan(dec)
+  if(ratio>=1)return {polar:'night'}
+  if(ratio<=-1)return {polar:'day'}
+  const ha=Math.acos(ratio)/r, noon=720-4*city.lon-e+local.offset
   return {rise:noon-4*ha,set:noon+4*ha}
 }
-export function phaseAt(minute,{rise,set}) {
-  const dawn = minute >= rise-30 && minute < rise+30
-  const sunset = minute >= set-35 && minute < set+30
+export function phaseAt(minute,{rise,set,polar}) {
+  if(polar)return polar
+  // Normalize midnight crossings without clipping phases at local midnight.
+  const distance=(a,b)=>((a-b+2160)%1440)-720
+  const dr=distance(minute,rise), ds=distance(minute,set)
+  const afterRise=((minute-rise)%1440+1440)%1440, duration=((set-rise)%1440+1440)%1440
+  const dawn = dr>=-30&&dr<30
+  const sunset = ds>=-35&&ds<30
   if(dawn) return 'dawn'
   if(sunset) return 'sunset'
-  return minute < rise || minute >= set ? 'night' : 'day'
+  if(afterRise>=duration)return 'night'
+  const sinceNoon=afterRise-duration/2
+  return Math.abs(sinceNoon)<=45?'noon':sinceNoon<0?'morning':'afternoon'
+}
+export const PHASE_LABELS={dawn:'日出',morning:'上午',noon:'正午',afternoon:'下午',sunset:'日落',night:'夜晚',day:'白天'}
+export function solarLook(local, city, sun, phase){
+  if(sun.polar)return sun.polar==='night'?{x:0,y:12,z:8,daylight:0,warmth:0,elevation:-10}:{x:0,y:10,z:16,daylight:.8,warmth:.16,elevation:25}
+  const d=(((sun.set-sun.rise)%1440)+1440)%1440, noon=(sun.rise+d/2)%1440
+  const hour=(((local.minute-noon+2160)%1440)-720)*Math.PI/720
+  const yearDay=(Date.UTC(local.year,local.month-1,local.day)-Date.UTC(local.year,0,0))/86_400_000
+  const decl=.409*Math.sin(2*Math.PI*(yearDay-81)/365), lat=city.lat*Math.PI/180
+  const east=-Math.cos(decl)*Math.sin(hour)
+  const north=Math.cos(lat)*Math.sin(decl)-Math.sin(lat)*Math.cos(decl)*Math.cos(hour)
+  const up=clamp(Math.sin(lat)*Math.sin(decl)+Math.cos(lat)*Math.cos(decl)*Math.cos(hour),-1,1)
+  const elevation=Math.asin(up)*180/Math.PI
+  const transition=(lo,hi,v)=>{const t=clamp((v-lo)/(hi-lo),0,1);return t*t*(3-2*t)}
+  const daylight=phase==='night'?0:transition(-8,21,elevation)
+  const warmth=phase==='night'?0:(1-transition(2,29,elevation))*transition(-12,2,elevation)
+  return {x:-east*19,y:Math.max(3.6,up*27),z:-north*19+(city.lat>=0?2:-2),daylight,warmth,elevation}
 }
 export function classify(code) {
   if(code===0) return ['clear','晴']
@@ -42,16 +76,36 @@ export function classify(code) {
   if([51,53,55,56,57,61,63,65,66,67,80,81,82].includes(code)) return ['rain','雨']
   return null
 }
-export function parseWeather(json, now = new Date()) {
+export function precipitationLevel(code) {
+  if([65,67,75,82,86,96,99].includes(code))return 'heavy'
+  if([55,57,63,73,81,95].includes(code))return 'medium'
+  if([51,53,56,61,66,71,77,80,85].includes(code))return 'light'
+  return null
+}
+export function snowCover(metres){
+  if(!Number.isFinite(metres)||metres<0)return {depth:null,cover:'unknown'}
+  const depth=Math.round(metres*100)
+  return {depth,cover:depth>=10?'deep':depth>=3?'settled':depth>=1?'dusting':'none'}
+}
+export function parseWeather(json, now = new Date(), city=WUHAN) {
   const current=json?.current, t=current?.time, info=classify(current?.weather_code)
   const age=now.getTime()-t*1000
   if(!Number.isFinite(t)||age>MAX_AGE||age< -20*60_000||!info) return null
-  const key=wuhanTime(now).key
-  if(wuhanTime(new Date(t*1000)).key!==key) return null
-  const daily=json.daily
-  const i=Array.isArray(daily?.sunrise) ? daily.sunrise.findIndex(x=>Number.isFinite(x)&&wuhanTime(new Date(x*1000)).key===key) : -1
-  const sun=i>=0&&Number.isFinite(daily.sunset?.[i]) ? {rise:wuhanTime(new Date(daily.sunrise[i]*1000)).minute,set:wuhanTime(new Date(daily.sunset[i]*1000)).minute}:null
-  return {kind:info[0],label:info[1],temperature:Number.isFinite(current.temperature_2m)?Math.round(current.temperature_2m):null,sun,t}
+  const local=cityTime(now,city), from=t=>cityTime(new Date(t*1000),city)
+  if(from(t).key!==local.key) return null
+  const daily=json.daily, code=current.weather_code
+  const i=Array.isArray(daily?.sunrise) ? daily.sunrise.findIndex(x=>Number.isFinite(x)&&from(x).key===local.key) : -1
+  const sun=i>=0&&Number.isFinite(daily.sunset?.[i]) && daily.sunset[i]>daily.sunrise[i] ? {rise:from(daily.sunrise[i]).minute,set:from(daily.sunset[i]).minute}:null
+  let depth=current.snow_depth
+  if(!Number.isFinite(depth)){
+    const times=json.hourly?.time
+    const index=Array.isArray(times)?times.findLastIndex(i=>Number.isFinite(i)&&i<=t&&t-i<3600):-1
+    depth=index>=0?json.hourly.snow_depth?.[index]:null
+  }
+  const strength=precipitationLevel(code), prefix={light:'小',medium:'中',heavy:'大'}[strength]
+  return {kind:info[0],label:prefix&&['rain','snow'].includes(info[0])?prefix+info[1]:info[1],
+    temperature:Number.isFinite(current.temperature_2m)?Math.round(current.temperature_2m):null,
+    sun,t,strength,...snowCover(depth)}
 }
 export function readSnapshot(json, key) {
   if(json?.date!==key) return null
@@ -59,41 +113,112 @@ export function readSnapshot(json, key) {
   return typeof json.weather==='string' && Object.hasOwn(map,json.weather) ? {kind:map[json.weather][0],label:map[json.weather][1]}:null
 }
 
+
+const CITY_KEY='brook-weather-city-v1'
+const saved = [
+ ['beijing','北京',39.90,116.40,'Asia/Shanghai','中国','Beijing'],
+ ['shanghai','上海',31.23,121.47,'Asia/Shanghai','中国','Shanghai'],
+ ['chengdu','成都',30.66,104.07,'Asia/Shanghai','四川','Chengdu'],
+ ['hangzhou','杭州',30.27,120.15,'Asia/Shanghai','浙江','Hangzhou'],
+ ['guangzhou','广州',23.13,113.26,'Asia/Shanghai','广东','Guangzhou'],
+ ['shenzhen','深圳',22.54,114.06,'Asia/Shanghai','广东','Shenzhen'],
+ ['chongqing','重庆',29.56,106.55,'Asia/Shanghai','中国','Chongqing'],
+ ['xian','西安',34.27,108.95,'Asia/Shanghai','陕西','Xian'],
+ ['dali','大理',25.60,100.27,'Asia/Shanghai','云南','Dali'],
+ ['sanya','三亚',18.25,109.51,'Asia/Shanghai','海南','Sanya'],
+ ['harbin','哈尔滨',45.75,126.64,'Asia/Shanghai','黑龙江','Harbin'],
+ ['hongkong','香港',22.28,114.16,'Asia/Hong_Kong','中国','Hong Kong'],
+ ['macau','澳门',22.20,113.55,'Asia/Macau','中国','Macau'],
+ ['tokyo','东京',35.68,139.69,'Asia/Tokyo','日本','Tokyo 東京'],
+ ['osaka','大阪',34.69,135.50,'Asia/Tokyo','日本','Osaka'],
+ ['sapporo','札幌',43.06,141.35,'Asia/Tokyo','日本','Sapporo'],
+ ['seoul','首尔',37.56,126.98,'Asia/Seoul','韩国','Seoul'],
+ ['bangkok','曼谷',13.76,100.50,'Asia/Bangkok','泰国','Bangkok'],
+ ['singapore','新加坡',1.35,103.82,'Asia/Singapore','新加坡','Singapore'],
+ ['reykjavik','雷克雅未克',64.15,-21.94,'Atlantic/Reykjavik','冰岛','Reykjavik 冰岛'],
+ ['london','伦敦',51.51,-0.13,'Europe/London','英国','London'],
+ ['paris','巴黎',48.86,2.35,'Europe/Paris','法国','Paris'],
+ ['rome','罗马',41.90,12.50,'Europe/Rome','意大利','Rome Roma'],
+ ['amsterdam','阿姆斯特丹',52.37,4.90,'Europe/Amsterdam','荷兰','Amsterdam'],
+ ['sydney','悉尼',-33.87,151.21,'Australia/Sydney','澳大利亚','Sydney'],
+ ['newyork','纽约',40.71,-74.01,'America/New_York','美国','New York'],
+ ['losangeles','洛杉矶',34.05,-118.24,'America/Los_Angeles','美国','Los Angeles']
+].map(([id,name,lat,lon,zone,region,aliases])=>({id,name,lat,lon,zone,region,aliases}))
+const quick=[{...WUHAN,aliases:'Wuhan'},...saved]
+const clean = q => String(q||'').trim().replace(/市$/u,'').normalize('NFKD').replace(/\p{Mark}/gu,'').toLowerCase()
+function normalizeCity(v){
+  if(!v||typeof v.id!=='string'||!/^[-a-z0-9]{1,40}$/i.test(v.id)||typeof v.name!=='string'||!v.name.trim()||
+    !Number.isFinite(v.lat)||Math.abs(v.lat)>=90||!Number.isFinite(v.lon)||Math.abs(v.lon)>180||typeof v.zone!=='string')return null
+  try {formatter(v.zone)}catch{return null}
+  return {id:v.id,name:v.name.trim().slice(0,48),lat:+v.lat.toFixed(2),lon:+v.lon.toFixed(2),zone:v.zone,region:typeof v.region==='string'?v.region.slice(0,64):''}
+}
+export function quickCities(query=''){
+  const q=clean(query)
+  if(!q)return quick.filter(x=>['wuhan','beijing','shanghai','chengdu','hongkong','tokyo','reykjavik'].includes(x.id)).map(normalizeCity)
+  return quick.filter(x=>[x.name,x.aliases].some(s=>clean(s).includes(q))).map(normalizeCity)
+}
+export async function searchCities(query,fetcher=globalThis.fetch){
+  const name=String(query).trim().slice(0,80)
+  const local=quickCities(name)
+  if(name.length<2 || local.length)return local
+  const url='https://geocoding-api.open-meteo.com/v1/search?'+new URLSearchParams({name,language:'zh',count:'8'})
+  const response=await fetcher(url,{signal:AbortSignal.timeout(6000),credentials:'omit',referrerPolicy:'no-referrer'})
+  if(!response.ok)throw Error('city-search-unavailable')
+  const data=await response.json()
+  return (Array.isArray(data.results)?data.results:[]).slice(0,8).map(v=>normalizeCity({
+    id:'city-'+v.id,name:v.name,lat:v.latitude,lon:v.longitude,zone:v.timezone,
+    region:[v.admin1,v.country].filter((s,i,a)=>s&&a.indexOf(s)===i&&s!==v.name).join(' · ')
+  })).filter(Boolean)
+}
 export function startWuhanSync(onUpdate, {
-  clock=()=>new Date(), fetcher=globalThis.fetch, page=document, storage,
-  timer=setInterval, fallbackBase=new URL('../../room-data/days/',import.meta.url),
-}={}) {
+  clock=()=>new Date(),fetcher=globalThis.fetch,page=document,storage,
+  timer=setInterval,fallbackBase=new URL('../../room-data/days/',import.meta.url),
+}={}){
   if(!storage)try{storage=globalThis.localStorage}catch{}
-  let livePayload, snapshot=null, requestedKey='', attempt=0, busy=false, preview=null
-  try { livePayload=JSON.parse(storage.getItem(STORAGE)||'null') } catch {}
-  function state() {
-    const now=clock(), local=wuhanTime(now), live=parseWeather(livePayload,now)
-    const recorded=snapshot?.key===local.key?snapshot.value:null
-    const phase=phaseAt(local.minute,live?.sun||localSun(local))
-    return {local,phase:preview||phase,preview:!!preview,night:(preview||phase)==='night',
+  let city=WUHAN,livePayload,snapshot=null,lastKey='',attempt=0,busy=false,preview=null,generation=0
+  try{city=normalizeCity(JSON.parse(storage.getItem(CITY_KEY)||'null'))||WUHAN}catch{}
+  const cacheKey=()=>STORAGE+':'+city.id+':'+city.lat+','+city.lon
+  function loadCache(){try{livePayload=JSON.parse(storage.getItem(cacheKey())||'null')}catch{livePayload=null}}
+  loadCache()
+  function state(){
+    const now=clock(),local=cityTime(now,city),live=parseWeather(livePayload,now,city)
+    const recorded=city.id==='wuhan'&&snapshot?.key===local.key?snapshot.value:null
+    const sun=live?.sun||localSun(local,city), actualPhase=phaseAt(local.minute,sun)
+    const look=solarLook(local,city,sun,actualPhase)
+    return {city,local,actualPhase,phase:preview||actualPhase,preview:!!preview,night:(preview||actualPhase)==='night',look:preview?null:look,
       weather:live||recorded,source:live?'live':recorded?'snapshot':'unknown'}
   }
   const emit=()=>onUpdate(state())
-  async function json(url, options) {
+  async function json(url,options){
     const r=await fetcher(url,{...options,signal:AbortSignal.timeout(6500)})
-    if(!r.ok) return null
-    return r.json()
+    return r.ok ? r.json() : null
   }
-  async function refresh() {
-    const now=clock(), {key}=wuhanTime(now)
-    if(busy || (requestedKey===key && now.getTime()-attempt < REFRESH))return
-    busy=true;requestedKey=key;attempt=now.getTime()
-    const snapshotTask=json(new URL(key+'.json',fallbackBase),{cache:'no-cache',credentials:'same-origin'}).then(p=>{
-      if(wuhanTime(clock()).key===key){snapshot={key,value:readSnapshot(p,key)};emit()}
+  async function refresh(){
+    const now=clock(),s=state(),selected=s.city,key=s.local.key,group=selected.id+':'+key+':'+s.actualPhase
+    if(busy||(lastKey===group&&now.getTime()-attempt<REFRESH))return
+    const token=generation
+    busy=true;lastKey=group;attempt=now.getTime()
+    const snapshotTask=selected.id==='wuhan'?json(new URL(key+'.json',fallbackBase),{cache:'no-cache',credentials:'same-origin'}).then(p=>{
+      if(token===generation&&cityTime(clock(),selected).key===key){snapshot={key,value:readSnapshot(p,key)};emit()}
+    }).catch(()=>{}):null
+    const liveTask=json(forecastUrl(selected),{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'}).then(p=>{
+      if(token===generation&&parseWeather(p,clock(),selected)){livePayload=p;try{storage.setItem(cacheKey(),JSON.stringify(p))}catch{};emit()}
     }).catch(()=>{})
-    const liveTask=json(API,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'}).then(p=>{
-      if(parseWeather(p,clock())){livePayload=p;try{storage.setItem(STORAGE,JSON.stringify(p))}catch{};emit()}
-    }).catch(()=>{})
-    try {await Promise.all([snapshotTask,liveTask])} finally {busy=false}
+    try{await Promise.all([snapshotTask,liveTask])}finally{if(token===generation)busy=false}
   }
   const tick=()=>{emit();if(!page.hidden)void refresh()}
   page.addEventListener('visibilitychange',()=>{if(!page.hidden)tick()})
   timer(tick,15_000)
   tick()
-  return {preview(){const s=state();preview=preview?null:(s.night?'day':'night');emit()}}
+  return {
+    getCity:()=>city,
+    preview(){const s=state();preview=preview?null:(s.night?'day':'night');emit()},
+    selectCity(next){
+      const chosen=normalizeCity(next)
+      if(!chosen)return false
+      generation++;city=chosen;preview=null;snapshot=null;lastKey='';busy=false
+      try{storage.setItem(CITY_KEY,JSON.stringify(city))}catch{}
+      loadCache();tick();return true
+    }
+  }
 }
