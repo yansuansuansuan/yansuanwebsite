@@ -1,10 +1,10 @@
-// Wuhan city centre only. This feature never reads the visitor's location.
+// Wuhan is the neutral default until optional browser location is available.
 export const WUHAN = Object.freeze({id:'wuhan',name:'武汉',lat:30.59,lon:114.31,zone:'Asia/Shanghai',region:'湖北'})
 const REFRESH = 15 * 60_000
 const MAX_AGE = 90 * 60_000
 const STORAGE = 'brook-wuhan-weather-v1'
 export function forecastUrl(city) {
-  const p=new URLSearchParams({latitude:city.lat,longitude:city.lon,current:'weather_code,temperature_2m,rain,showers,snowfall,snow_depth',hourly:'snow_depth',daily:'sunrise,sunset',timezone:city.zone,timeformat:'unixtime',forecast_days:2})
+  const p=new URLSearchParams({latitude:city.lat,longitude:city.lon,current:'weather_code,temperature_2m,rain,showers,snowfall,snow_depth,cloud_cover',hourly:'snow_depth',daily:'sunrise,sunset',timezone:city.autoZone?'auto':city.zone,timeformat:'unixtime',forecast_days:2})
   return 'https://api.open-meteo.com/v1/forecast?'+p
 }
 const formatters=new Map()
@@ -105,7 +105,7 @@ export function parseWeather(json, now = new Date(), city=WUHAN) {
   const strength=precipitationLevel(code), prefix={light:'小',medium:'中',heavy:'大'}[strength]
   return {kind:info[0],label:prefix&&['rain','snow'].includes(info[0])?prefix+info[1]:info[1],
     temperature:Number.isFinite(current.temperature_2m)?Math.round(current.temperature_2m):null,
-    sun,t,strength,...snowCover(depth)}
+    sun,t,strength,cloud:Number.isFinite(current.cloud_cover)?clamp(current.cloud_cover/100,0,1):null,...snowCover(depth)}
 }
 export function readSnapshot(json, key) {
   if(json?.date!==key) return null
@@ -151,7 +151,13 @@ function normalizeCity(v){
   if(!v||typeof v.id!=='string'||!/^[-a-z0-9]{1,40}$/i.test(v.id)||typeof v.name!=='string'||!v.name.trim()||
     !Number.isFinite(v.lat)||Math.abs(v.lat)>=90||!Number.isFinite(v.lon)||Math.abs(v.lon)>180||typeof v.zone!=='string')return null
   try {formatter(v.zone)}catch{return null}
-  return {id:v.id,name:v.name.trim().slice(0,48),lat:+v.lat.toFixed(2),lon:+v.lon.toFixed(2),zone:v.zone,region:typeof v.region==='string'?v.region.slice(0,64):''}
+  return {id:v.id,name:v.name.trim().slice(0,48),lat:+v.lat.toFixed(2),lon:+v.lon.toFixed(2),zone:v.zone,autoZone:v.autoZone===true,region:typeof v.region==='string'?v.region.slice(0,64):''}
+}
+export function nearbyCity(lat,lon){
+  const rad=Math.PI/180
+  const distance=c=>Math.hypot(c.lat-lat,(c.lon-lon)*Math.cos(lat*rad))
+  const closest=quick.reduce((a,c)=>distance(c)<distance(a)?c:a,quick[0])
+  return distance(closest)<(closest.id==='wuhan'?.6:.46)?normalizeCity(closest):null
 }
 export function quickCities(query=''){
   const q=clean(query)
@@ -184,21 +190,21 @@ export async function searchCities(query,fetcher=globalThis.fetch){
 export function startWuhanSync(onUpdate, {
   clock=()=>new Date(),fetcher=globalThis.fetch,page=document,storage,
   timer=setInterval,fallbackBase=new URL('../../room-data/days/',import.meta.url),
-  location=globalThis.location, history=globalThis.history,
+  location=globalThis.location, history=globalThis.history, automatic=false,
 }={}){
   if(!storage)try{storage=globalThis.localStorage}catch{}
-  let city=WUHAN,livePayload,snapshot=null,lastKey='',attempt=0,busy=false,preview=null,generation=0,tripUntil=0
-  try{city=normalizeCity(JSON.parse(storage.getItem(CITY_KEY)||'null'))||WUHAN}catch{}
+  let city=WUHAN,livePayload,snapshot=null,lastKey='',attempt=0,busy=false,preview=null,generation=0,tripUntil=0,located=false
+  if(!automatic)try{city=normalizeCity(JSON.parse(storage.getItem(CITY_KEY)||'null'))||WUHAN}catch{}
   const hash=location?.hash||'', trip=readTravelLink(hash,clock().getTime())
   let previousTrip
   try{previousTrip=JSON.parse(storage.getItem(TRIP_KEY)||'null')}catch{}
-  if(trip){
+  if(!automatic&&trip){
     city=trip.city;tripUntil=trip.until
     try{storage.setItem(TRIP_KEY,JSON.stringify(trip))}catch{}
-  }else if(previousTrip?.until>clock().getTime()){
+  }else if(!automatic&&previousTrip?.until>clock().getTime()){
     city=normalizeCity(previousTrip.city)||city
     if(city.id!=='wuhan')tripUntil=previousTrip.until
-  }else if(previousTrip){
+  }else if(!automatic&&previousTrip){
     city=WUHAN
     try{storage.removeItem(TRIP_KEY);storage.removeItem(CITY_KEY)}catch{}
   }
@@ -206,14 +212,19 @@ export function startWuhanSync(onUpdate, {
     try {const safe=new URL(location.href);safe.hash='';history.replaceState(null,'',safe.href)}catch{}
   }
   const cacheKey=()=>STORAGE+':'+city.id+':'+city.lat+','+city.lon
-  function loadCache(){try{livePayload=JSON.parse(storage.getItem(cacheKey())||'null')}catch{livePayload=null}}
+  function loadCache(){
+    try{
+      livePayload=JSON.parse(storage.getItem(cacheKey())||'null')
+      if(city.autoZone&&livePayload?.timezone)city=normalizeCity({...city,zone:livePayload.timezone})||city
+    }catch{livePayload=null}
+  }
   loadCache()
   function state(){
     const now=clock(),local=cityTime(now,city),live=parseWeather(livePayload,now,city)
     const recorded=city.id==='wuhan'&&snapshot?.key===local.key?snapshot.value:null
     const sun=live?.sun||localSun(local,city), actualPhase=phaseAt(local.minute,sun)
     const look=solarLook(local,city,sun,actualPhase)
-    return {city,local,actualPhase,phase:preview||actualPhase,preview:!!preview,night:(preview||actualPhase)==='night',look:preview?null:look,
+    return {city,located,local,actualPhase,phase:preview||actualPhase,preview:!!preview,night:(preview||actualPhase)==='night',look:preview?null:look,
       weather:live||recorded,source:live?'live':recorded?'snapshot':'unknown'}
   }
   const emit=()=>onUpdate(state())
@@ -230,7 +241,13 @@ export function startWuhanSync(onUpdate, {
       if(token===generation&&cityTime(clock(),selected).key===key){snapshot={key,value:readSnapshot(p,key)};emit()}
     }).catch(()=>{}):null
     const liveTask=json(forecastUrl(selected),{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'}).then(p=>{
-      if(token===generation&&parseWeather(p,clock(),selected)){livePayload=p;try{storage.setItem(cacheKey(),JSON.stringify(p))}catch{};emit()}
+      if(token!==generation||!p)return
+      const actual=selected.autoZone?normalizeCity({...selected,zone:p.timezone||selected.zone}):selected
+      if(actual&&parseWeather(p,clock(),actual)){
+        city=actual;livePayload=p
+        try{storage.setItem(cacheKey(),JSON.stringify(p))}catch{}
+        emit()
+      }
     }).catch(()=>{})
     try{await Promise.all([snapshotTask,liveTask])}finally{if(token===generation)busy=false}
   }
@@ -245,8 +262,20 @@ export function startWuhanSync(onUpdate, {
   page.addEventListener('visibilitychange',()=>{if(!page.hidden)tick()})
   timer(tick,15_000)
   tick()
+  function switchCity(chosen,isLocated) {
+    generation++;city=chosen;located=isLocated;preview=null;snapshot=null;lastKey='';busy=false;tripUntil=0
+    loadCache();tick();return true
+  }
   return {
     getCity:()=>city,
+    setLocatedCity(next){
+      const chosen=normalizeCity(next)
+      if(!chosen)return false
+      if(located&&city.id===chosen.id){emit();return true}
+      return switchCity(chosen,true)
+    },
+    clearLocatedCity(){if(located)switchCity(WUHAN,false)},
+
     preview(){const s=state();preview=preview?null:(s.night?'day':'night');emit()},
     selectCity(next){
       const chosen=normalizeCity(next)

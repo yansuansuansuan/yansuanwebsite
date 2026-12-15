@@ -1,4 +1,4 @@
-import { snowPatch, snowCap, snowLevel } from './snow.js?v=1'
+import { snowPatch, snowCap, snowLevel, lanternSnow } from './snow.js?v=lived1'
 import * as T from 'three'
 import {
   sin,
@@ -225,6 +225,7 @@ export function crossing(p) {
       ).rotation.y = PI / 4
       if (abs(i) === 3) {
         light(g, x, h + 1.124, z, 0.135)
+        lanternSnow(g,x,h+1.124,z,.135)
         block(x + bridgeX, z + bridgeZ, 0.22)
       }
     }
@@ -340,6 +341,7 @@ export function yard(root) {
     )
     for (let t of [0.56, 1.81]) pipe(g, brass, [0, t, 0], [0, t + 0.056, 0], 0.113)
     light(g, 0, 2.237, 0, 0.208)
+    lanternSnow(g,0,2.237,0,.208)
     block(x, z, 0.283)
   }
   let bench = group(p, 0.71, level(0.71, 5.94), 5.94, 2)

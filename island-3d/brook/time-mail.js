@@ -1,5 +1,5 @@
 
-import {cityTime,localSun,phaseAt,solarLook,parseWeather,readSnapshot} from './wuhan-weather.js?v=3'
+import {WUHAN,cityTime,localSun,phaseAt,solarLook,parseWeather,readSnapshot} from './wuhan-weather.js?v=lived1'
 
 const pad=n=>String(n).padStart(2,'0')
 const dayPattern=/^\d{4}-\d{2}-\d{2}$/
@@ -23,7 +23,7 @@ export function historicalWeather(json,target,city){
   const hourly=json?.hourly
   const i=Array.isArray(hourly?.time)?hourly.time.findLastIndex(t=>Number.isFinite(t)&&t*1000<=+target&&+target-t*1000<3_600_000):-1
   if(i<0)return null
-  return parseWeather({current:{time:hourly.time[i],weather_code:hourly.weather_code?.[i],temperature_2m:hourly.temperature_2m?.[i],snow_depth:hourly.snow_depth?.[i]},daily:json.daily},target,city)
+  return parseWeather({current:{time:hourly.time[i],weather_code:hourly.weather_code?.[i],temperature_2m:hourly.temperature_2m?.[i],cloud_cover:hourly.cloud_cover?.[i],snow_depth:hourly.snow_depth?.[i]},daily:json.daily},target,city)
 }
 export function chooseMoment(index,city,now=new Date(),rand=Math.random){
   const current=cityTime(now,city)
@@ -39,9 +39,9 @@ export function chooseMoment(index,city,now=new Date(),rand=Math.random){
 }
 function weatherEndpoint(host,city,day,daily=true){
   return host+'?'+new URLSearchParams({latitude:city.lat,longitude:city.lon,timezone:city.zone,
-    timeformat:'unixtime',start_date:day,end_date:day,hourly:'temperature_2m,weather_code,snow_depth',...(daily?{daily:'sunrise,sunset'}:{})})
+    timeformat:'unixtime',start_date:day,end_date:day,hourly:'temperature_2m,weather_code,snow_depth,cloud_cover',...(daily?{daily:'sunrise,sunset'}:{})})
 }
-export function createTimeMailbox({update,clear,fetcher=globalThis.fetch,clock=()=>new Date(),base=historyBase}){
+export function createTimeMailbox({update,clear,fetcher=globalThis.fetch,clock=()=>new Date(),base=historyBase,moments}){
   let session=null,request=0
   const cache=new Map()
   async function read(url,external=false){
@@ -53,7 +53,7 @@ export function createTimeMailbox({update,clear,fetcher=globalThis.fetch,clock=(
     if(!session)return
     const {city,target,date,time}=session
     const local=cityTime(target,city),sun=weather?.sun||localSun(local,city),phase=phaseAt(local.minute,sun)
-    update({city,local,weather,source,phase,night:phase==='night',actualPhase:phase,preview:false,historical:true,date,time,
+    update({city,local,weather,source,phase,night:phase==='night',actualPhase:phase,preview:false,historical:true,date,time,recordedLocation:session.recordedLocation,
       look:solarLook(local,city,sun,phase)})
   }
   async function findOlder(city,day,target){
@@ -80,13 +80,19 @@ export function createTimeMailbox({update,clear,fetcher=globalThis.fetch,clock=(
     },
     async random(city){
       const data=await read(new URL('journal-data/ordinary/index.json',base))
-      return chooseMoment(data,city,clock())
+      return chooseMoment({entries:[...(data?.entries||[]),...(moments?.dates()||[]).map(x=>x+'.json')]},city,clock())
     },
-    go(date,time,city){
+    go(date,time,liveCity){
+      const [h,m]=String(time).split(':').map(Number)
+      const memory=moments?.nearest(date,h*60+m)
+      const city=memory?.city||(moments ? WUHAN:liveCity)
       const target=resolveMoment(date,time,city,clock())
       if(!target)return false
       const token=++request
-      session={date,time,city,target}
+      session={date,time,city,target,recordedLocation:!!memory}
+      if(memory?.weather&&Math.abs(memory.at-target.getTime())<=45*60_000){
+        show(memory.weather,'history-frozen');return true
+      }
       show(null,'history-loading')
       void (async()=>{
         const actual=await findOlder(city,date,target)

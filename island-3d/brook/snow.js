@@ -38,3 +38,14 @@ export function excludeSnowFromPicking(root) {
     if (m.isMesh && layers.includes(m.material)) m.raycast = () => {}
   })
 }
+
+export function lanternSnow(parent,x,y,z,scale) {
+  for(let layer=1;layer<=2;layer++)snowPatch(parent,layer,24,6,(u,t)=>{
+    const a=u*2*Math.PI, edge=.68+.12*Math.sin(5*a)+.06*Math.cos(9*a)
+    const r=layer===1 ? .17+t*(edge-.17):edge+t*(1.16-edge)
+    const angle=(a%(Math.PI/4))-Math.PI/8
+    const octagon=Math.cos(Math.PI/8)/Math.cos(angle)
+    const h=1.73-.75*Math.max(0,r-.34)
+    return [x+scale*r*octagon*Math.sin(a), y+scale*(h+.12+.055*Math.sin(3*a)*t), z+scale*r*octagon*Math.cos(a)]
+  })
+}

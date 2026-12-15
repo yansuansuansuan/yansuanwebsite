@@ -39,12 +39,21 @@ export function horizon(out, cloud = { value: 0 }, warm = { value: 0 }, side = {
       vertexShader: `varying vec3 ray;
     void main(){ray=position;gl_Position=(projectionMatrix*modelViewMatrix*vec4(position,1.)).xyww;}`,
       fragmentShader: `varying vec3 ray;uniform float night;uniform float cloud;uniform float warm;uniform float side;
+    float hash2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+    float layer(vec2 p){
+      vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+      return mix(mix(hash2(i),hash2(i+vec2(1,0)),f.x),mix(hash2(i+vec2(0,1)),hash2(i+vec2(1,1)),f.x),f.y);
+    }
     void main(){
      vec3 v=normalize(ray);
      float u=smoothstep(0.,.42,v.y);
      vec3 c=mix(vec3(1.,.863,.68),vec3(.19,.685,.995),u);
      c=mix(c,mix(vec3(.034,.053,.195),vec3(.019,.021,.105),u),night);
-     c=mix(c,mix(mix(vec3(.84,.86,.88),vec3(.51,.58,.65),u),vec3(.09,.12,.20),night),cloud);
+     vec2 p=v.xz/(max(.04,v.y)+.34);
+     float pattern=.65*layer(p*1.9)+.24*layer(p*4.7)+.11*layer(p*9.5);
+     vec3 sheet=mix(vec3(.57,.62,.66),vec3(.31,.37,.44),u);
+     sheet*=.78+pattern*.48;
+     c=mix(c,mix(sheet,vec3(.042,.062,.10)*(pattern+.50),night),smoothstep(.10,.94,cloud));
      float rim=1.-smoothstep(.03,.55,abs(v.y));
      float glow=clamp(.67+.33*v.x*side,0.,1.);
      c=mix(c,vec3(1.,.46,.30),warm*rim*glow*(1.-.65*cloud));
@@ -59,7 +68,7 @@ export function horizon(out, cloud = { value: 0 }, warm = { value: 0 }, side = {
     hills.visible = foothills.visible =
       !overview && camera.position.y < 16 && Math.hypot(camera.position.x, camera.position.z) < 22
     sky.position.copy(camera.position)
-    hills.material.color.set(night ? 0x404776 : 0xbee9ee)
-    foothills.material.color.set(night ? 0x283868 : 0x73c8b4)
+    hills.material.color.set(night ? 0x404776 : 0xbee9ee).lerp(new T.Color(night?0x303a4b:0x8fa2aa),cloud.value*.86)
+    foothills.material.color.set(night ? 0x283868 : 0x73c8b4).lerp(new T.Color(night?0x303947:0x96a6ab),cloud.value*.9)
   }
 }

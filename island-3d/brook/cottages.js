@@ -1,4 +1,4 @@
-import { snowPatch, snowCap } from './snow.js?v=1'
+import { snowPatch, snowCap, lanternSnow } from './snow.js?v=lived1'
 import * as T from 'three'
 import {
   sin,
@@ -426,6 +426,7 @@ export function build(root, s) {
     lz = s.front + 0.29
   pipe(g, ink, [lx, 2.24, lz - 0.38], [lx, 2.24, lz], 0.031)
   light(g, lx, 1.986, lz, 0.138)
+  lanternSnow(g,lx,1.986,lz,.138)
   s.door = { x: s.x + s.dx, z: s.z + s.front + 1.06 }
   s.model = pack(g)
   s.model.name = s.id
