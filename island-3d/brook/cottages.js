@@ -93,10 +93,11 @@ function gable(g, w, d, h, rise, palette, plaster = wall) {
       const t=mix(edge(i,a),edge(i+1,a),b), x=W*t
       const z=(2*a-1)*(D+.004)+.028*sin(t*12+a*3)*(2*a-1)
       const shingle=roof(t)+.106+.02*sin(z*6+t*8)**2
-      const peak=H+.056+sqrt(max(0,.144**2-x*x))
+      const peak=H+.06+sqrt(max(0,.149**2-x*x))
       const top=x<.17?max(shingle,mix(peak,shingle,min(1,(x/.17)**3))):shingle
       const feather=.56+.4*sin(a*12+t*8)**2
-      return [side*x,top+.012+(.044+.022*(2-i))*feather,z]
+      const ridgeClearance=.038*max(0,1-x/.3)**2
+      return [side*x,top+.027+(.088-.034*t)*feather+ridgeClearance,z]
     })
     for (let z of [D, -D]) {
       line(g, timbers, pts(z), 0.126, 16, 9)

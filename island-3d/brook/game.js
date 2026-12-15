@@ -28,8 +28,8 @@ import {
   glass,
 } from './studio.js'
 import { sites, land, ground, stream } from './valley.js'
-import { nursery, plant, wild, crossing, yard } from './garden.js?v=roof-snow1'
-import { build } from './cottages.js?v=roof-snow1'
+import { nursery, plant, wild, crossing, yard } from './garden.js?v=roof-snow2'
+import { build } from './cottages.js?v=roof-snow2'
 import { atmosphere, lamps, occlusion } from './ambience.js?v=wuhan-live1'
 import { resident } from './visitor.js'
 

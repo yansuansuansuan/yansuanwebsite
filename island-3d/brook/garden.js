@@ -101,7 +101,7 @@ export async function nursery() {
             )
           s.fragmentShader = 'uniform float foliageSnow; varying vec3 snowPosition; varying float snowSlope;\n' + s.fragmentShader.replace(
             '#include <map_fragment>',
-            'vec4 leaf=texture2D(map,vMapUv);diffuseColor*=vec4(vec3(.83+.38*leaf.g),leaf.a); float scatter=.11*sin(snowPosition.x*64.+snowPosition.y*57.)+.11*cos(snowPosition.z*58.-snowPosition.y*32.); float mask=smoothstep(.81,.99,snowPosition.y*.68+snowSlope*.31+scatter+(foliageSnow-1.)*.12); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.83,.92,.98),mask*.91*step(1.,foliageSnow));',
+            'vec4 leaf=texture2D(map,vMapUv);diffuseColor*=vec4(vec3(.83+.38*leaf.g),leaf.a); float scatter=.11*sin(snowPosition.x*64.+snowPosition.y*57.)+.11*cos(snowPosition.z*58.-snowPosition.y*32.); float mask=smoothstep(.76,.94,snowPosition.y*.68+snowSlope*.31+scatter+(foliageSnow-1.)*.12); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.83,.92,.98),mask*.91*step(1.,foliageSnow));',
           )
         }
       }
@@ -198,9 +198,12 @@ export function crossing(p) {
     box(g, tint(0xdc8950, rand(0.77, 1.11)), x, y - 0.073, 0, 0.244, 0.146, 2.12, 0.024).rotation.z =
       -0.094 * x
     for (const d of [-1, 1]) oval(g, dark, x, y, d * 0.866, 0.03, 0.013, 0.03, 6)
-    for (const d of [-1, 1]) snowCap(g,2,x,y+.006,d*.88,.123,.17,.036)
   }
   for (let dir of [-1, 1]) {
+    snowPatch(g,2,96,7,(u,t)=>{
+      const x=(u-.5)*5.66, band=.20+.075*sin(u*25+dir)**2
+      return [x,deck(x+bridgeX)+.024+.023*sin(t*PI),dir*(1.045-t*band)]
+    })
     let z = dir * 1.052
     for (let i = -3; i <= 3; i++) {
       let x = i * 0.89,
