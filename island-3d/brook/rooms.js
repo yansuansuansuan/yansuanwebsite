@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { makeSeasonProp } from './season-props.js?v=cloth1'
-import { createMat } from './mats.js?v=cloth1'
+import { createMat } from './mats.js?v=tuft2'
 import { makeCloth,makeRug,pillowColor,homeTheme } from './textiles.js?v=cloth1'
 import {
   sin,
@@ -42,7 +42,7 @@ const walnut = 0x713d33,
   turquoise = 0x307b73,
   rose = 0xe76c63,
   linen = 0xfff1d5
-function shell(p, base, accent) {
+function shell(p,base,accent,quiet=false) {
   box(p, walnut, 0, -0.244, 0, 8.51, 0.33, 6.58, 0.081)
   box(p, brass, 0, -0.158, 0, 8.55, 0.044, 6.63, 0.025)
   box(p, oak, 0, -0.084, 0, 8.62, 0.118, 6.67, 0.047)
@@ -74,7 +74,7 @@ function shell(p, base, accent) {
       let x = -w / 2 + 0.228 + j * 0.33
       box(g, accent, x, 0.48, 0.138, 0.319, 0.861, 0.056, 0.012)
       box(g, blend(base, cream, 0.39), x, 2.05, 0.103, 0.149, 2.4, 0.012)
-      for (let i = 0; i < 5; i++) {
+      if(!quiet) for (let i = 0; i < 5; i++) {
         let m = box(g, blend(base, accent, 0.26), x, 1.224 + i * 0.43, 0.114, 0.063, 0.063, 0.009)
         m.rotation.z = 0.785
       }
@@ -189,9 +189,18 @@ function painting(p, x, y, z, r, a = 0) {
 }
 function bed(g) {
   box(g, oak, 0, 0.263, 0, 1.97, 0.34, 2.51, 0.075)
-  box(g, walnut, 0, 0.711, -1.133, 2.024, 1.15, 0.17, 0.07)
-  box(g, honey, 0, 0.738, -1.044, 1.86, 0.927, 0.085, 0.042)
-  box(g, linen, 0, 0.504, 0, 1.925, 0.29, 2.25, 0.126)
+  // Bentwood, cane and layered linen instead of the slab headboard.
+  box(g,0x976748,0,.659,-1.11,1.83,.61,.127,.054)
+  const arch=(x)=>1.12+.24*Math.sqrt(Math.max(0,1-(x/.99)**2))
+  const trace=Array.from({length:27},(_,i)=>{const x=-.981+1.962*i/26;return [x,arch(x),-1.102]})
+  line(g,0x754b36,[[-.982,.50,-1.102],...trace,[.982,.5,-1.102]],.062,38,11)
+  const cane=grid(42,7,(u,v)=>{const x=(u-.5)*1.82
+    return [x,.68+(arch(x)-.74)*v,-1.052,tint(0xbd9467,.92+.16*sin(u*271)*sin(v*80))]
+  })
+  obj(g,cane,0xffffff)
+  for(let j=0;j<18;j++){const x=-.862+j*.101;pipe(g,0xd0ad80,[x,.78,-1.037],[x,arch(x)-.069,-1.037],.014,.014,7)}
+  box(g,0xf7e8d2,0,.508,0,1.925,.302,2.25,.129)
+  box(g,0xcfab85,0,.358,0,2.01,.092,2.41,.042)
   for (let x of [-0.919, 0.919])
     for (let z of [-1.146, 1.146]) {
       let h = z < 0 ? 1.34 : 0.563
@@ -215,7 +224,9 @@ function bed(g) {
     }
   const fabrics=[]
   for (let x of [-0.452, 0.452]) {
-    box(g, 0xfff2db, x, 0.727, -0.698, 0.806, 0.229, 0.536, 0.114).rotation.x = 0.23
+    const cushion=box(g,0xffefdb,x,.744,-.745,.814,.234,.56,.122)
+    cushion.rotation.set(.297,0,x*.16)
+    oval(g,0xf6dbc2,x*.95,.817,-.55,.327,.046,.192,18).rotation.z=-x*.125
     const pillow=box(g,rose,x,.702,-.448,.369,.273,.165,.081)
     pillow.rotation.z=x*.31
     pillow.material=new T.MeshStandardMaterial({color:pillowColor('winter'),roughness:.91})
@@ -236,7 +247,16 @@ function bed(g) {
   })
   const cover=obj(g,quilt,0xffffff),set=makeCloth(cover,'quilt')
   fabrics.push(cover)
-  box(g, linen, 0, 0.741, -0.31, 1.98, 0.109, 0.231, 0.05)
+  box(g,0xf5e4cd,0,.743,-.325,1.94,.114,.29,.055)
+  const folds=grid(30,9,(u,v)=>{
+    const x=(u-.5)*1.96,hang=.058*smooth(.73,1,Math.abs(x)),sway=.011*sin(v*9+x*12)
+    return [x,.795-hang+sway,.82+.315*v+.026*sin(x*10),tint(0x9f725f,.85+.11*sin(x*29+v*305))]
+  })
+  obj(g,folds,0xffffff)
+  for(let i=0;i<18;i++){
+    const x=(i-8.5)*.105
+    line(g,0xbf977a,[[x,.789,1.115],[x+.022*sin(i*2),.766,1.172]],.008,4,4)
+  }
   return {fabrics,setTheme:style=>{set(style);for(const p of fabrics)if(p!==cover)p.material.color.set(pillowColor(style))}}
 }
 function chair(g, c, large = false) {
@@ -322,7 +342,7 @@ export function room(id) {
   const home = id === 'home',
     tea = id === 'tea',
     accent = home ? 0x5b9988 : tea ? 0x90af54 : 0x447488
-  shell(g, home ? 0xffdaa1 : tea ? 0xffd895 : 0xa4c7bc, accent)
+  shell(g,home?0xf1dcc6:tea?0xffd895:0xa4c7bc,home?0x84927a:accent,home)
   function item(x, z, w, d, a = 0) {
     obstacles.push({ x, z, w, d })
     return group(g, x, 0, z, a)
@@ -352,16 +372,16 @@ export function room(id) {
     updates.push(dt=>{bounce=Math.max(0,bounce-dt*2.5);t.rotation.z=bounce*.13*Math.sin((1-bounce)*23)})
     action('plant','拨一拨叶子',t,x,z+.65,{alternate:[{x:x-.7,z}],effect:()=>{bounce=1}})
   }
-  function switchLamp(x,y,z,h,dx,dz){
+  function switchLamp(x,y,z,h,dx,dz,initial=false){
     const lm=group(g,x,y,z)
     lamp(lm,0,0,0,h)
     const light=new T.PointLight(0xffaf55,4.6,3.25,1.5)
     light.position.set(0,h-.08,0)
     const bulb=new T.Mesh(new T.SphereGeometry(.08,12,8),new T.MeshBasicMaterial({color:0xffcf78}))
     bulb.position.copy(light.position); lm.add(bulb)
-    let on=false
+    let on=initial
     const a=action('lamp','开关灯',lm,dx,dz,{pieces:[bulb],effect:()=>{on=!on;light.visible=bulb.visible=on}})
-    light.visible=bulb.visible=false
+    light.visible=bulb.visible=on
     light.position.add(lm.position);g.add(light)
     return a
   }
@@ -396,7 +416,7 @@ export function room(id) {
     return model
   }
   const entrance=group(g,.1,.016,2.48)
-  const doormat=createMat(entrance,1.82,.76,'default')
+  const doormat=createMat(entrance,2.07,1.02,'default')
   action('exit','出门',entrance,.1,2.56,{instant:true,pieces:[doormat.mesh]})
   themeUpdates.push(t=>doormat.setTheme(t.style==='winter'?'snow':t.style))
   const withinExit=(x,z)=>Math.abs(x-.1)<.55&&z>2.39&&z<2.79
@@ -436,7 +456,14 @@ export function room(id) {
     const slide=drawers.map((d,i)=>tween(d,{axis:'position',key:'z'},.29+i*.11))
     let open=false
     action('drawer','打开床头柜',nightstand,-1.04,-1.51,{pieces:drawers,effect:()=>{open=!open;slide.forEach(f=>f(open))}})
-    switchLamp(-1.05,.671,-2.13,.435,-.83,-1.51)
+    switchLamp(-1.04,.689,-2.21,.45,-.83,-1.51,true)
+    // A slightly off-centre paperback and a little saucer on the nightstand.
+    const openBook=group(nightstand,.152,.688,.135,.19)
+    box(openBook,0xc09072,0,0,0,.283,.026,.17,.013)
+    box(openBook,0xf3dfbe,0,.021,.005,.26,.027,.15,.009)
+    for(let j=0;j<3;j++)box(openBook,0xb59a80,.039,.036,.039-j*.036,.135,.004,.009)
+    line(g,0xc0a382,[[-3.995,2.96,-2.45],[-3.995,2.81,-2.15],[-3.995,2.87,-1.88],[-3.995,2.64,-1.50]],.024,10,8)
+    for(let j=0;j<7;j++)oval(g,j%2?0x8b8c61:0xaab081,-3.917,2.9-j*.036,-2.41+j*.14,.079,.09,.155,11).rotation.x=.26*j
     lamps.push([-1.05, 1.1, -2.13])
     const writing = item(1.61, -2.071, 2.29, 0.913)
     desk(writing, 0, 0, 2.31)
@@ -640,5 +667,5 @@ export function room(id) {
   for (let o of obstacles) shade(g, o.x, 0.012, o.z, o.w * 1.69 + 0.3, o.d * 1.79 + 0.29, 0.57)
   shade(g, 0, -0.451, 0, 13.1, 10.31, 0.5)
   const ready = occlusion(g, id, lamps)
-  return { g, actions, ready, withinExit, setDecor:(t,w)=>{const next={...t,...homeTheme(t,w)};themeUpdates.forEach(f=>f(next));g.userData.decor=next}, step:dt=>updates.forEach(f=>f(dt)), pass: (x, z) => abs(x) < 3.75 && abs(z) < 2.79 && clear(x, z, obstacles) }
+  return { g, actions, ready, withinExit, setDecor:(t,w)=>{const next={...t,...homeTheme(t,w)};themeUpdates.forEach(f=>f(next));g.userData.decor=next}, doormat, step:dt=>updates.forEach(f=>f(dt)), pass: (x, z) => abs(x) < 3.75 && abs(z) < 2.79 && clear(x, z, obstacles) }
 }

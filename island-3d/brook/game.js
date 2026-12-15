@@ -1,6 +1,7 @@
-import { dailyDecor, snowBuilder } from './memories.js?v=1'
+import {snowPal} from './snow-pal.js?v=1'
+import { dailyDecor, snowBuilder } from './memories.js?v=tuft2'
 import {makeSeasonProp} from './season-props.js?v=cloth1'
-import {createMat} from './mats.js?v=cloth1'
+import {createMat} from './mats.js?v=tuft2'
 import {homeTheme} from './textiles.js?v=cloth1'
 import { createSnowTerrain } from './snow-terrain.js?v=1'
 import { weatherMoments } from './lived-weather.js?v=known1'
@@ -13,7 +14,7 @@ import { createTimeMailbox } from './time-mail.js?v=known1'
 import { horizon } from './sky.js?v=lived1'
 import { route, visible } from './walk.js'
 import { walkable, onBridge, deck } from './valley.js'
-import { room } from './rooms.js?v=cloth1'
+import { room } from './rooms.js?v=tuft2'
 import * as T from 'three'
 import {
   sin,
@@ -98,7 +99,8 @@ const snowman=snowBuilder(out,-2.56,2.36)
 const outsideTargets=[...sites,timePost,bench,snowman]
 const landingSite=sites.find(s=>s.id==='home')
 const landing=group(out,landingSite.door.x,0,landingSite.door.z-.43)
-const welcomeMat=createMat(landing,1.59,.65,'default')
+const welcomeMat=createMat(landing,1.66,.89,'default')
+const littleSnow=snowPal(out,1.83,5.86)
 const gift=makeSeasonProp(out,'christmas',2.81,0,.45,1)
 const party=makeSeasonProp(out,'birthday',-2.58,0,.66,.98)
 gift.rotation.y=.34;party.rotation.y=.47
@@ -106,7 +108,8 @@ function littleOutdoorProp(model,key,name,dx,dz){
   return {model,key,name,door:{x:dx,z:dz},enabled:()=>model.visible,effect:()=>{model.userData.boing=1}}
 }
 outsideTargets.push(littleOutdoorProp(gift,'xmas','碰一碰门口装饰',2.85,1.4),
-  littleOutdoorProp(party,'party','和庆生小熊打招呼',-2.55,1.48))
+  littleOutdoorProp(party,'party','和庆生小熊打招呼',-2.55,1.48),
+  littleOutdoorProp(littleSnow,'snowfriend','看看花围巾雪人',1.73,5.11))
 reset(934)
 wild(out)
 reset(333)
@@ -168,11 +171,11 @@ const historyClock=createTimeMailbox({
 $('return-now').onclick=()=>historyClock.now()
 let snowCanBuild=false, historicalDecor=false,decorWeather={}
 const decor=dailyDecor({onUpdate:theme=>{
-  gift.visible=theme.christmas;party.visible=theme.birthday
+  gift.visible=theme.christmas;party.visible=theme.birthday;littleSnow.visible=theme.snowFriend
   if(inside)inside.setDecor(theme,decorWeather)
   const style=homeTheme(theme,decorWeather).style;welcomeMat.setTheme(style==='winter'?'snow':style)
 }})
-gift.visible=party.visible=snowman.model.visible=false
+gift.visible=party.visible=littleSnow.visible=snowman.model.visible=false
 let world = { phase: 'day', kind: 'unknown', strength: null, cover:'unknown', cloud:null, surfaceLevel:0, preview: false, look:null, timeKey:'' }
 const meadow=out.children.find(x=>x.name==='grass')?.children.find(m=>m.isMesh)
 const snowTerrain=createSnowTerrain({soil,meadow,path,bank})
@@ -475,7 +478,7 @@ function activate(o) {
   if(!active&&o.effect){if(!o.enabled?.())return
     visitor.root.rotation.y=Math.atan2(o.model.position.x-pos.x,o.model.position.z-pos.z)
     visitor.play(o.key==='party'?'wave':'reach',clock);o.effect();
-    const memory=o.key==='party'?decor.note('birthday'):'';if(memory)notify(memory);return
+    const memory=o.key==='party'?decor.note('birthday'):decor.note(o.key);if(memory)notify(memory);return
   }
   if(!active){enter(o);return}
   if(o.key==='exit'){leave();return}
@@ -616,7 +619,7 @@ function advance(dt) {
   visitor.step(dt, dist, clock, heading)
   if(!active){
     snowman.update(dt,walkHeight(snowman.model.position.x,snowman.model.position.z))
-    for(const model of [party,gift]){
+    for(const model of [party,gift,littleSnow]){
       let amount=model.userData.boing||0
       amount=Math.max(0,amount-dt*2)
       model.userData.boing=amount
@@ -828,6 +831,7 @@ if (review) {
     gift,
     party,
     welcomeMat,
+    littleSnow,
     enter,
     leave,
     pass,
