@@ -1,17 +1,6 @@
-import {WUHAN,nearbyCity,cityTime} from './wuhan-weather.js?v=lived1'
+import {cityTime} from './wuhan-weather.js?v=known1'
 const key='brook-v1:weather-moments', DAY=86_400_000, SLOT=900_000
 const dateRe=/^\d{4}-\d{2}-\d{2}$/
-export function coarseCity(coords,zone=Intl.DateTimeFormat().resolvedOptions().timeZone){
-  if(!coords || !Number.isFinite(coords.latitude)||!Number.isFinite(coords.longitude)||
-    Math.abs(coords.latitude)>=90||Math.abs(coords.longitude)>180||
-    (Number.isFinite(coords.accuracy)&&coords.accuracy>42000))return null
-  const lat=Math.round(coords.latitude*4)/4,lon=Math.round(coords.longitude*4)/4
-  const known=nearbyCity(lat,lon)
-  if(known)return known
-  // Only city-scale grid coordinates leave the device; never the exact reading.
-  return {id:'area-'+String(Math.round((lat+90)*4))+'-'+String(Math.round((lon+180)*4)),name:'当地',
-    lat,lon,zone:zone||WUHAN.zone,autoZone:true}
-}
 export function weatherMoments(storage){
   if(!storage)try{storage=globalThis.localStorage}catch{}
   let all={}
@@ -40,38 +29,4 @@ export function weatherMoments(storage){
       return true
     }
   }
-}
-export function followLocalWeather(app,{device=globalThis.navigator,page=globalThis.document,clock=()=>Date.now(),onStatus=()=>{},storage}={}){
-  if(!storage)try{storage=globalThis.localStorage}catch{}
-  const permissionKey='brook-v1:weather-location-allowed'
-  let last=-Infinity,busy=false,enabled=false,reported='fallback'
-  try{enabled=storage?.getItem(permissionKey)==='yes'}catch{}
-  const remember=(value)=>{try{if(value)storage?.setItem(permissionKey,'yes');else storage?.removeItem(permissionKey)}catch{}}
-  const status=(s)=>{if(reported!==s){reported=s;onStatus(s)}}
-  function update(manual=false){
-    if(!device?.geolocation){status('unavailable');return}
-    if(busy||page?.hidden||(!manual&&(!enabled||clock()-last<12*60_000)))return
-    last=clock();busy=true;if(!enabled)status('locating')
-    device.geolocation.getCurrentPosition(p=>{
-      busy=false
-      const city=coarseCity(p.coords)
-      if(!city){status('unavailable');return}
-      enabled=true;remember(true);app.setLocatedCity(city);status('ready')
-    }, e=>{
-      busy=false
-      if(e.code===1){enabled=false;remember(false);app.clearLocatedCity();status('denied')}
-      else status(enabled?'ready':'unavailable')
-    },{enableHighAccuracy:false,maximumAge:120_000,timeout:9000})
-  }
-  if(device?.permissions?.query)device.permissions.query({name:'geolocation'}).then(p=>{
-    const check=()=>{
-      if(p.state==='granted'){enabled=true;update(true)}
-      else if(p.state==='denied'){enabled=false;remember(false);app.clearLocatedCity();status('denied')}
-    }
-    p.addEventListener?.('change',check);check();if(p.state==='prompt'&&enabled)update()
-  }).catch(()=>{if(enabled)update()})
-  else if(enabled)update()
-  page?.addEventListener?.('visibilitychange',()=>{if(!page.hidden)update()})
-  const timer=setInterval(()=>update(),60_000);timer?.unref?.()
-  return {request:()=>update(true),status:()=>reported}
 }

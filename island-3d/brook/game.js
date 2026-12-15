@@ -1,9 +1,10 @@
-import { weatherMoments, followLocalWeather } from './lived-weather.js?v=1'
+import { weatherMoments } from './lived-weather.js?v=known1'
+import { knownPlaces } from './known-place.js?v=1'
 import { surfaceSnowLevel, showSurfaceSnow, excludeSnowFromPicking } from './snow.js?v=lived1'
 import { brookLife } from './guests.js'
-import { pocket, notify, $ } from './pocket.js?v=lived2'
-import { startWuhanSync, PHASE_LABELS, cityTime, WUHAN } from './wuhan-weather.js?v=lived1'
-import { createTimeMailbox } from './time-mail.js?v=lived2'
+import { pocket, notify, $ } from './pocket.js?v=known1'
+import { startWuhanSync, PHASE_LABELS, cityTime, WUHAN } from './wuhan-weather.js?v=known1'
+import { createTimeMailbox } from './time-mail.js?v=known1'
 import { horizon } from './sky.js?v=lived1'
 import { route, visible } from './walk.js'
 import { walkable, onBridge, deck } from './valley.js'
@@ -122,8 +123,7 @@ const ui = pocket({
   act,
   stop,
   toggle: () => sync ? sync.preview() : lighting(!dusk.value),
-  weatherInfo: () => geo?.status(),
-  locateWeather: () => geo?.request(),
+  weatherInfo: () => ({linked:places?.linked(),known:places?.hasPlace()}),
   calendarNow: () => cityTime(new Date(),sync?.getCity()||WUHAN),
   noteDate: () => historyClock.date()||cityTime(new Date(),sync?.getCity()||WUHAN).key,
   travelTime: (date,time) => historyClock.go(date,time,sync?.getCity()||WUHAN),
@@ -131,10 +131,10 @@ const ui = pocket({
   follow: followPlayer,
 })
 const compact = () => innerWidth / innerHeight < 0.89
-let sync = null, liveState=null, geo=null
+let sync = null, liveState=null, places=null
 const moments=weatherMoments()
 const historyClock=createTimeMailbox({
-  update:setWuhan, moments,
+  update:setWuhan, moments, knownPlace:(date,minute)=>places?.history(date,minute),
   clear:()=>{if(liveState)setWuhan(liveState);else $('return-now').hidden=true},
 })
 $('return-now').onclick=()=>historyClock.now()
@@ -675,10 +675,9 @@ homeView()
 lighting(false)
 if (!review && !query.has('bake')) {
   sync=startWuhanSync(s=>{liveState=s;moments.save(s);if(!historyClock.hasMoment())setWuhan(s)},{automatic:true})
-  geo=followLocalWeather(sync,{onStatus:s=>{
-    if(s==='denied'&&document.activeElement?.id==='weather-city')notify('未取得定位，暂用武汉天气')
-    if(s==='unavailable')notify('这次找不到位置，暂用已有天气')
-    if(s==='ready')notify('晴湾已跟随当地天气')
+  places=knownPlaces({onPlace:city=>{
+    if(city)sync.setRecordedPlace(city)
+    else sync.clearRecordedPlace()
   }})
 }
 refresh()

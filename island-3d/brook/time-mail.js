@@ -1,5 +1,5 @@
 
-import {WUHAN,cityTime,localSun,phaseAt,solarLook,parseWeather,readSnapshot} from './wuhan-weather.js?v=lived1'
+import {WUHAN,cityTime,localSun,phaseAt,solarLook,parseWeather,readSnapshot} from './wuhan-weather.js?v=known1'
 
 const pad=n=>String(n).padStart(2,'0')
 const dayPattern=/^\d{4}-\d{2}-\d{2}$/
@@ -41,7 +41,7 @@ function weatherEndpoint(host,city,day,daily=true){
   return host+'?'+new URLSearchParams({latitude:city.lat,longitude:city.lon,timezone:city.zone,
     timeformat:'unixtime',start_date:day,end_date:day,hourly:'temperature_2m,weather_code,snow_depth,cloud_cover',...(daily?{daily:'sunrise,sunset'}:{})})
 }
-export function createTimeMailbox({update,clear,fetcher=globalThis.fetch,clock=()=>new Date(),base=historyBase,moments}){
+export function createTimeMailbox({update,clear,fetcher=globalThis.fetch,clock=()=>new Date(),base=historyBase,moments,knownPlace}){
   let session=null,request=0
   const cache=new Map()
   async function read(url,external=false){
@@ -85,12 +85,13 @@ export function createTimeMailbox({update,clear,fetcher=globalThis.fetch,clock=(
     go(date,time,liveCity){
       const [h,m]=String(time).split(':').map(Number)
       const memory=moments?.nearest(date,h*60+m)
-      const city=memory?.city||(moments ? WUHAN:liveCity)
+      const declared=knownPlace?.(date,h*60+m)
+      const city=declared||memory?.city||(moments ? WUHAN:liveCity)
       const target=resolveMoment(date,time,city,clock())
       if(!target)return false
       const token=++request
-      session={date,time,city,target,recordedLocation:!!memory}
-      if(memory?.weather&&Math.abs(memory.at-target.getTime())<=45*60_000){
+      session={date,time,city,target,recordedLocation:!!(memory||declared)}
+      if(memory?.weather&&memory.city.id===city.id&&Math.abs(memory.at-target.getTime())<=45*60_000){
         show(memory.weather,'history-frozen');return true
       }
       show(null,'history-loading')

@@ -42,7 +42,7 @@
           </svg>
           <span><b id="place">花溪小岛</b><small id="date"></small></span>
         </button>
-        <button type="button" id="weather-city" aria-haspopup="dialog" title="查看当地天气与定位状态"><span id="conditions">武汉天气读取中</span></button>
+        <button type="button" id="weather-city" aria-haspopup="dialog" title="查看地点与天气"><span id="conditions">武汉天气读取中</span></button>
         <button type="button" id="return-now" hidden></button>
         </div>
         <div class="tools">
@@ -78,7 +78,7 @@
     </dialog>
     <div id="loading"><span>花溪小岛</span><small>正在沿着溪流回家…</small></div>
     <script type="module">
-      import('./game.js?v=lived-weather2').catch((error) => {
+      import('./game.js?v=known-place1').catch((error) => {
         document.querySelector('#loading small').textContent =
           '暂时无法进入，请确认已开启 WebGL 2 并刷新页面。'
         console.error(error)

@@ -1,4 +1,4 @@
-// Wuhan is the neutral default until optional browser location is available.
+// Wuhan is the fallback. The user's declared places arrive through a separate encrypted feed.
 export const WUHAN = Object.freeze({id:'wuhan',name:'武汉',lat:30.59,lon:114.31,zone:'Asia/Shanghai',region:'湖北'})
 const REFRESH = 15 * 60_000
 const MAX_AGE = 90 * 60_000
@@ -153,12 +153,6 @@ function normalizeCity(v){
   try {formatter(v.zone)}catch{return null}
   return {id:v.id,name:v.name.trim().slice(0,48),lat:+v.lat.toFixed(2),lon:+v.lon.toFixed(2),zone:v.zone,autoZone:v.autoZone===true,region:typeof v.region==='string'?v.region.slice(0,64):''}
 }
-export function nearbyCity(lat,lon){
-  const rad=Math.PI/180
-  const distance=c=>Math.hypot(c.lat-lat,(c.lon-lon)*Math.cos(lat*rad))
-  const closest=quick.reduce((a,c)=>distance(c)<distance(a)?c:a,quick[0])
-  return distance(closest)<(closest.id==='wuhan'?.6:.46)?normalizeCity(closest):null
-}
 export function quickCities(query=''){
   const q=clean(query)
   if(!q)return quick.filter(x=>['wuhan','beijing','shanghai','chengdu','hongkong','tokyo','reykjavik'].includes(x.id)).map(normalizeCity)
@@ -268,13 +262,13 @@ export function startWuhanSync(onUpdate, {
   }
   return {
     getCity:()=>city,
-    setLocatedCity(next){
+    setRecordedPlace(next){
       const chosen=normalizeCity(next)
       if(!chosen)return false
       if(located&&city.id===chosen.id){emit();return true}
       return switchCity(chosen,true)
     },
-    clearLocatedCity(){if(located)switchCity(WUHAN,false)},
+    clearRecordedPlace(){if(located)switchCity(WUHAN,false)},
 
     preview(){const s=state();preview=preview?null:(s.night?'day':'night');emit()},
     selectCity(next){

@@ -61,7 +61,7 @@ export function notify(s) {
   $('toast').textContent = s
   timer = setTimeout(() => ($('toast').hidden = true), 2300)
 }
-export function pocket({ sites, visitor, travel, overview, leave, act, stop, toggle, follow, weatherInfo, locateWeather, calendarNow, noteDate, travelTime, luckyTime }) {
+export function pocket({ sites, visitor, travel, overview, leave, act, stop, toggle, follow, weatherInfo, calendarNow, noteDate, travelTime, luckyTime }) {
   for (const el of document.querySelectorAll('[data-icon]')) el.innerHTML = svg(el.dataset.icon)
   const colors = ['#208681', '#c64345', '#985590', '#385b98', '#e48a31']
   const dresses = ['松石绿', '莓果红', '紫丁香', '雾海蓝', '蜜橘黄']
@@ -203,15 +203,12 @@ export function pocket({ sites, visitor, travel, overview, leave, act, stop, tog
   $('action').onclick = act
   $('exit').onclick = leave
   $('weather-city').onclick = () => {
-    const status=weatherInfo()
+    const state=weatherInfo()
     open('地点与天气')
-    add('p',status==='ready'?'已跟随当前位置。打开晴湾时，会按当地时间和天气自动更新。':
-      '还没取得定位，暂用武汉天气。允许浏览器定位后，就不用手动选城市。')
-    add('p','天气只用大致区域，记录只留在当前浏览器。时光邮箱回看当时的记录，不会改成你现在所在的城市。关闭网页期间不会持续定位。')
-    if(status!=='ready')button('允许跟随当地天气',()=>{
-      panel.close()
-      locateWeather()
-    })
+    add('p',state.known?'根据你告诉 Dot 的地点同步，不读取浏览器定位。':
+      state.linked?'没有确认的行程时，晴湾用武汉天气。不会读取位置。':'晴湾默认使用武汉天气，不询问定位，也不需要选城市。')
+    add('p','时光邮箱优先回看当时的天气记录。没有实况定格的日期，会标明是参考天气。')
+
   }
   $('night').onclick = () => toggle()
   $('follow').onclick = follow
@@ -220,7 +217,7 @@ export function pocket({ sites, visitor, travel, overview, leave, act, stop, tog
     add('p', '轻点地面行走，点房屋即可走到门前并进入。也可以用方向键、WASD 或左下角的摇杆。')
     add('p', '拖动旋转视角，双指或滚轮缩放。点击右上角的人像重新跟随，地图可前往各处。')
     add('p', '点书桌打开当天手帐，点书架查看历史手帐，银行柜台打开账本。门口红邮箱可以回到过去，随身手帐里也有入口。')
-    add('p', '允许定位后，晴湾会跟随你所在的地方；没定位时暂用武汉。右上角预览昼夜后再点一次，就恢复当地时间。')
+    add('p', '晴湾按你告诉 Dot 的地点同步，不使用设备定位。右上角预览昼夜后再点一次，就恢复当地时间。')
     const source = add('a', '天气数据：Open-Meteo')
     source.href = 'https://open-meteo.com/'
     source.target = '_blank'
