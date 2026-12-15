@@ -1,6 +1,7 @@
 import { brookLife } from './guests.js'
-import { pocket, notify, $ } from './pocket.js?v=travel-weather3'
-import { startWuhanSync, PHASE_LABELS } from './wuhan-weather.js?v=3'
+import { pocket, notify, $ } from './pocket.js?v=time-mail1'
+import { startWuhanSync, PHASE_LABELS, cityTime, WUHAN } from './wuhan-weather.js?v=3'
+import { createTimeMailbox } from './time-mail.js?v=1'
 import { horizon } from './sky.js?v=travel-weather2'
 import { route, visible } from './walk.js'
 import { walkable, onBridge, deck } from './valley.js'
@@ -26,7 +27,7 @@ import {
   glass,
 } from './studio.js'
 import { sites, land, ground, stream } from './valley.js'
-import { nursery, plant, wild, crossing, yard } from './garden.js'
+import { nursery, plant, wild, crossing, yard } from './garden.js?v=time-mail1'
 import { build } from './cottages.js'
 import { atmosphere, lamps, occlusion } from './ambience.js?v=wuhan-live1'
 import { resident } from './visitor.js'
@@ -75,7 +76,8 @@ reset(158)
 trees = plant(out, library)
 reset(109)
 crossing(out)
-yard(out)
+const timePost={id:'time-mail',key:'time-mail',name:'时光邮箱',model:yard(out),door:{x:0.42,z:2.57}}
+const outsideTargets=[...sites,timePost]
 reset(934)
 wild(out)
 reset(333)
@@ -110,12 +112,21 @@ const ui = pocket({
   stop,
   toggle: () => sync ? sync.preview() : lighting(!dusk.value),
   openClimate: () => sync?.getCity(),
-  selectClimate: city => sync?.selectCity(city),
+  selectClimate: city => {if(historyClock.hasMoment())historyClock.now();return sync?.selectCity(city)},
+  calendarNow: () => cityTime(new Date(),sync?.getCity()||WUHAN),
+  noteDate: () => historyClock.date()||cityTime(new Date(),sync?.getCity()||WUHAN).key,
+  travelTime: (date,time) => historyClock.go(date,time,sync?.getCity()||WUHAN),
+  luckyTime: () => historyClock.random(sync?.getCity()||WUHAN),
   follow: followPlayer,
 })
 const compact = () => innerWidth / innerHeight < 0.89
-let sync = null,
-  world = { phase: 'day', kind: 'unknown', strength: null, cover:'unknown', preview: false, look:null, timeKey:'' },
+let sync = null, liveState=null
+const historyClock=createTimeMailbox({
+  update:setWuhan,
+  clear:()=>{if(liveState)setWuhan(liveState);else $('return-now').hidden=true},
+})
+$('return-now').onclick=()=>historyClock.now()
+let world = { phase: 'day', kind: 'unknown', strength: null, cover:'unknown', preview: false, look:null, timeKey:'' },
   groundOriginal = soil.geometry.getAttribute('color').array.slice()
 let locked = false,
   hovering = null,
@@ -195,12 +206,17 @@ function setWuhan(s) {
   const date=$('date'), label=$('conditions'), cityButton=$('weather-city')
   const stamp=s.local.month+'月'+s.local.day+'日 '+s.local.hm+(s.preview?' · 预览':'')
   if(date.textContent!==stamp)date.textContent=stamp
-  date.title=s.city.name+'当地时间 · 星期'+s.local.weekday+' · '+PHASE_LABELS[phase]
+  date.title=s.city.name+(s.historical?'历史时间':'当地时间')+' · 星期'+s.local.weekday+' · '+PHASE_LABELS[phase]
+  $('return-now').hidden=!s.historical
+  if(s.historical)$('return-now').textContent=s.date+' '+s.time+' · 返回现在'
+  $('night').disabled=!!s.historical
   const snow=depth>0?' · 积雪约'+depth+'cm':''
-  const words=s.city.name+' · '+(s.weather ? s.weather.label+(s.weather.temperature==null?'':' '+s.weather.temperature+'°')+snow+(s.source==='snapshot'?'（快照）':''):'天气暂未同步')
+  const recorded=['snapshot','history-snapshot'].includes(s.source), archived=s.source==='history-weather'
+  const note=recorded?'（当日快照）':archived?'（历史）':''
+  const words=s.city.name+' · '+(s.weather ? s.weather.label+(s.weather.temperature==null?'':' '+s.weather.temperature+'°')+snow+note:s.source==='history-loading'?'正在查历史天气':s.historical?'无该时段天气资料':'天气暂未同步')
   if(label.textContent!==words)label.textContent=words
   cityButton.setAttribute('aria-label','切换天气城市，当前 '+words)
-  cityButton.title=s.source==='live'?'点此切换城市 · Open-Meteo 市区天气及积雪模型估算':s.source==='snapshot'?'点此切换城市 · 今日武汉快照，不是实况':'点此切换城市 · 暂未取得当地天气'
+  cityButton.title=archived?'历史天气按小时重现，不是现场观测':recorded?'武汉当日天气快照，不代表具体时刻':s.source==='live'?'点击切换城市 · Open-Meteo 市区天气及积雪模型估算':'当前没有对应天气数据'
   document.body.dataset.wuhanWeather=kind
   document.body.dataset.wuhanPhase=phase
   document.body.dataset.wuhanSource=s.source
@@ -373,6 +389,7 @@ function act() {
   if (hovering) activate(hovering)
 }
 function activate(o) {
+  if(o===timePost){ui.interact(o.key);return}
   if (active) ui.interact(o.key)
   else enter(o)
 }
@@ -409,7 +426,7 @@ function go(end, item = null) {
   return true
 }
 function refresh() {
-  const targets = active ? inside.actions : sites
+  const targets = active ? inside.actions : outsideTargets
   let close = targets
     .map((a) => [a, hypot(pos.x - a.door.x, pos.z - a.door.z)])
     .sort((a, b) => a[1] - b[1])[0]
@@ -418,7 +435,7 @@ function refresh() {
     hovering = next
     $('action').hidden = !next
     if (next) {
-      $('action').textContent = active ? next.name : next.id === 'home' ? '回家' : '进入' + next.name
+      $('action').textContent = active || next===timePost ? next.name : next.id === 'home' ? '回家' : '进入' + next.name
       $('action').insertAdjacentHTML('beforeend', '<kbd>E</kbd>')
     }
   }
@@ -536,13 +553,17 @@ function tap(x, y) {
   const ray = new T.Raycaster(),
     ndc = new T.Vector2((2 * x) / innerWidth - 1, 1 - (2 * y) / innerHeight)
   ray.setFromCamera(ndc, active ? roomCamera : camera)
-  const targets = active ? inside.actions : sites
+  const targets = active ? inside.actions : outsideTargets
   const found = ray.intersectObjects(
     targets.filter((a) => active || a.model.parent.visible).map((a) => a.model),
     true,
   )[0]
   if (found) {
-    const item = targets.find((o) => found.object.parent === o.model)
+    const item = targets.find((o) => {
+      for(let node=found.object;node;node=node.parent)if(node===o.model)return true
+      return false
+    })
+    if(item===timePost)return activate(item)
     if (item) return go(item.door, item)
   }
   let p = v()
@@ -636,7 +657,7 @@ addEventListener('resize', resize)
 resize()
 homeView()
 lighting(false)
-if (!review && !query.has('bake')) sync=startWuhanSync(setWuhan)
+if (!review && !query.has('bake')) sync=startWuhanSync(s=>{liveState=s;if(!historyClock.hasMoment())setWuhan(s)})
 refresh()
 if (review) {
   window.qa = {

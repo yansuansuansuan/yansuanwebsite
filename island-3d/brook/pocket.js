@@ -62,7 +62,7 @@ export function notify(s) {
   $('toast').textContent = s
   timer = setTimeout(() => ($('toast').hidden = true), 2300)
 }
-export function pocket({ sites, visitor, travel, overview, leave, act, stop, toggle, follow, openClimate, selectClimate }) {
+export function pocket({ sites, visitor, travel, overview, leave, act, stop, toggle, follow, openClimate, selectClimate, calendarNow, noteDate, travelTime, luckyTime }) {
   for (const el of document.querySelectorAll('[data-icon]')) el.innerHTML = svg(el.dataset.icon)
   const colors = ['#208681', '#c64345', '#985590', '#385b98', '#e48a31']
   const dresses = ['松石绿', '莓果红', '紫丁香', '雾海蓝', '蜜橘黄']
@@ -90,7 +90,39 @@ export function pocket({ sites, visitor, travel, overview, leave, act, stop, tog
     notify(s)
   }
   function interact(key) {
-    if (key === 'tea') {
+    if(key==='time-mail'){
+      open('时光邮箱')
+      const current=calendarNow()
+      add('p','挑一个时间，看看那时的晴湾。随机会从已发布的手帐日期里挑一天，再抽一个时刻。')
+      const fields=add('div','','time-fields')
+      const input=(label,type,value)=>{
+        const wrap=document.createElement('label'), control=document.createElement('input')
+        control.type=type; control.value=value; control.required=true
+        wrap.append(document.createTextNode(label),control);fields.append(wrap);return control
+      }
+      const defaultDay=new Date(Date.UTC(current.year,current.month-1,current.day)-86_400_000).toISOString().slice(0,10)
+      const date=input('日期','date',defaultDay), clock=input('时间','time',current.hm)
+      date.min='1940-01-01';date.max=current.key
+      const status=add('small','','time-status')
+      status.setAttribute('role','status')
+      const go=(d,t)=>{
+        if(!travelTime(d,t)){status.textContent='选一个已经过去、在当地时区存在的日期和时间。';return}
+        panel.close()
+      }
+      button('去这个时刻',()=>{if(date.reportValidity()&&clock.reportValidity())go(date.value,clock.value)},null,'primary')
+      const random=button('随机一个时刻',async()=>{
+        random.disabled=true
+        status.textContent='正在找旧日子…'
+        try{
+          const moment=await luckyTime()
+          if(!status.isConnected)return
+          if(moment)go(moment.date,moment.time)
+          else status.textContent='没找到可随机的手帐日期，可以自己选。'
+        }catch{
+          if(status.isConnected)status.textContent='手帐目录暂时打不开，可以自己选。'
+        }finally{random.disabled=false}
+      })
+    } else if (key === 'tea') {
       open('临水茶馆')
       for (let s of ['茉莉花茶', '桂花乌龙', '蜂蜜热牛奶'])
         button(s, () => done('慢慢享用这杯' + s + '吧。'), 'tea')
@@ -132,7 +164,7 @@ export function pocket({ sites, visitor, travel, overview, leave, act, stop, tog
       body.classList.add('book-frame')
       const frame=add('iframe')
       frame.title=history?'历史手帐目录':'正式电子手帐'
-      frame.src='./official-journal.html?v=4&view='+(history?'history':'today')
+      frame.src='./official-journal.html?v=5&view='+(history?'history':'today&date='+encodeURIComponent(noteDate()))
       frame.referrerPolicy='no-referrer'
     }
 
@@ -165,6 +197,7 @@ export function pocket({ sites, visitor, travel, overview, leave, act, stop, tog
       ['bank', '账本', 'bank'],
       ['archive', '历史手帐', 'archive'],
       ['outfit', '换装', 'outfit'],
+      ['time-mail', '时光邮箱', 'archive'],
     ])
       button(title, () => interact(key), icon)
   }
@@ -221,7 +254,7 @@ export function pocket({ sites, visitor, travel, overview, leave, act, stop, tog
     open('漫游指南')
     add('p', '轻点地面行走，点房屋即可走到门前并进入。也可以用方向键、WASD 或左下角的摇杆。')
     add('p', '拖动旋转视角，双指或滚轮缩放。点击右上角的人像重新跟随，地图可前往各处。')
-    add('p', '点书桌打开当天手帐，点书架查看历史手帐，银行柜台打开账本。随身手帐提供相同的快捷入口。')
+    add('p', '点书桌打开当天手帐，点书架查看历史手帐，银行柜台打开账本。门口红邮箱可以回到过去，随身手帐里也有入口。')
     add('p', '晴湾默认跟随武汉。点左上角的天气可切换城市；右上角预览昼夜后再点一次，就恢复当地真实时间。')
     const source = add('a', '天气数据：Open-Meteo · 地名：GeoNames')
     source.href = 'https://open-meteo.com/'

@@ -89,9 +89,13 @@ document.getElementById('journal-access').addEventListener('close',()=>{
   if(document.getElementById('journal-unlock').hidden)closeIsland();
 });
 // Both the island iframe and a standalone book link open directly.
-const history=new URL(location.href).searchParams.get('view')==='history';
+const params=new URL(location.href).searchParams;
+const history=params.get('view')==='history';
+const requested=params.get('date');
+const requestedTime=/^\d{4}-\d{2}-\d{2}$/.test(requested||'')?new Date(requested+'T00:00:00Z'):null;
+const requestedDay=requestedTime&&Number.isFinite(+requestedTime)&&requestedTime.toISOString().slice(0,10)===requested&&requested>='1940-01-01'?requested:null;
 async function openBook(){
-  let initial=localDateKey();
+  let initial=requestedDay||localDateKey();
   // History opens the most recent earlier published day, never a forced directory.
   if(history){
     try{

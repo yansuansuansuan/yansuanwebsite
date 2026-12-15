@@ -495,3 +495,9 @@ dialog.ledger-window{width:min(640px,94vw)}
 [data-precipitation="heavy"][data-wuhan-weather="snow"] #weather-layer i{filter:brightness(1.11)}
 [data-wuhan-phase="night"] #weather-layer i{opacity:.38}
 [data-wuhan-phase="night"][data-precipitation="heavy"] #weather-layer i{opacity:.55}
+
+#return-now{min-height:29px;border:1px solid #ffdfa7;border-radius:16px;padding:5px 9px;background:#edc98e;color:#573b2d;box-shadow:0 2px 7px #52301f40;font-size:11px;white-space:nowrap}
+.time-fields{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.time-fields label{display:grid;gap:4px;flex:1;min-width:112px}
+.time-fields input{min-width:0;font:inherit;padding:8px;border:1px solid #bd9d79;border-radius:9px;color:#644131;background:#fffdf0}
+.time-status{display:block;margin:8px 0}

@@ -276,7 +276,7 @@ export function yard(root) {
   fence(-6.99, 2.12, 3, 0.5, 0)
   fence(10.97, 1.8, 4, 0.51, 0)
   function mailbox(x, z) {
-    let g = group(p, x, level(x, z), z, -0.24)
+    let g = group(root, x, level(x, z), z, -0.24)
     box(g, oak, 0, 0.51, 0, 0.115, 1.07, 0.127, 0.02)
     box(g, cocoa, 0, 0.993, 0, 0.49, 0.074, 0.62, 0.018)
     let s = new T.Shape()
@@ -292,8 +292,9 @@ export function yard(root) {
     pipe(g, ink, [0.25, 1.13, 0], [0.25, 1.64, 0], 0.019)
     box(g, brass, 0.25, 1.594, 0.084, 0.039, 0.124, 0.202, 0.01)
     block(x, z, 0.45)
+    return pack(g)
   }
-  mailbox(0.551, 1.951)
+  const timeMailbox = mailbox(0.551, 1.951)
   for (let [x, z] of [
     [-2.04, 2.17],
     [-7.14, 2.51],
@@ -375,6 +376,7 @@ export function yard(root) {
     )
   block(7.296, 1.07, 1.26, 2.36)
   pack(p)
+  return timeMailbox
 }
 export function wild(root) {
   const rocks = group(root),
