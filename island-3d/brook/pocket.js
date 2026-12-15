@@ -141,7 +141,7 @@ export function pocket({ sites, visitor, travel, overview, leave, act, stop, tog
       body.classList.add('book-frame')
       const frame=add('iframe')
       frame.title=history?'历史手帐目录':'正式电子手帐'
-      frame.src='./official-journal.html?v=3&view='+(history?'history':'today')
+      frame.src='./official-journal.html?v=4&view='+(history?'history':'today')
       frame.referrerPolicy='no-referrer'
     }
 

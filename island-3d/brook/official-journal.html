@@ -1,4 +1,5 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><base href="../../"><title>晴湾 · 正式手帐</title><link rel="stylesheet" href="style.css?v=1.0.4"><link rel="stylesheet" href="journal/reader.css?v=0.9.7"><style>html,body{height:100%;margin:0;background:#f8edda;color:#644131;font-family:system-ui,sans-serif}#book-scene{position:fixed;inset:0;display:grid;place-content:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(ellipse,#fff9e9,#ead9ba)}#book-scene button{font:inherit;padding:12px 22px;border-radius:20px;border:1px solid #d4b68f;background:#fff9e9;color:#644131;cursor:pointer}#book-scene h1{font-size:25px;margin:0}#book-scene input{font:inherit;padding:10px;border:1px solid #d4b68f;border-radius:10px;background:#fff9e9}</style></head><body><div id="book-scene"><h1>我的手帐</h1><input id="choose-date" type="date" aria-label="手帐日期"><button id="open-book">打开手帐</button><button id="back-island">返回晴湾</button></div>  <dialog id="journal-access" class="panel" aria-labelledby="journal-access-title">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><base href="../../"><title>晴湾 · 正式手帐</title><link rel="stylesheet" href="style.css?v=1.0.4"><link rel="stylesheet" href="journal/reader.css?v=0.9.7"><style>html,body{height:100%;margin:0;background:#f8edda;color:#644131;font-family:system-ui,sans-serif}#book-scene{position:fixed;inset:0;display:grid;place-content:center;background:radial-gradient(ellipse,#fff9e9,#ead9ba)}#book-loading{font-size:14px;color:#795d4a}</style></head><body><div id="book-scene"><p id="book-loading" role="status">正在翻开手帐…</p><button id="book-anchor" type="button" hidden tabindex="-1"></button></div>
+  <dialog id="journal-access" class="panel" aria-labelledby="journal-access-title">
     <header>
       <h2 id="journal-access-title">私人手帐</h2>
       <form method="dialog"><button class="close" aria-label="关闭">×</button></form>
@@ -79,16 +80,18 @@
 import {mountJournal} from './journal/reader.js?v=0.9.10';
 import {localDateKey} from './journal/model.js?v=0.6';
 import {readJournalConfig} from './journal/external.js?v=0.9.9';
-const scene=document.getElementById('book-scene'),trigger=document.getElementById('open-book'),date=document.getElementById('choose-date');
-date.value=localDateKey();const reader=mountJournal({scene,trigger,getRoomDate:()=>date.value||localDateKey()});
+const scene=document.getElementById('book-scene'),trigger=document.getElementById('book-anchor');
+const reader=mountJournal({scene,trigger});
 document.getElementById('reader-back').innerHTML='← 返回小岛';
 function closeIsland(){if(parent!==window)parent.postMessage({type:'brook-close-reader'},location.origin);else location.href=new URL('island-3d/brook/',document.baseURI).href}
-document.getElementById('back-island').onclick=closeIsland;
 document.getElementById('reader').addEventListener('close',closeIsland);
-// This shell is loaded only after the player explicitly opens the book in the island.
+document.getElementById('journal-access').addEventListener('close',()=>{
+  if(document.getElementById('journal-unlock').hidden)closeIsland();
+});
+// Both the island iframe and a standalone book link open directly.
 const history=new URL(location.href).searchParams.get('view')==='history';
 async function openBook(){
-  let initial=date.value;
+  let initial=localDateKey();
   // History opens the most recent earlier published day, never a forced directory.
   if(history){
     try{
@@ -105,5 +108,5 @@ async function openBook(){
   }
   await reader.openDate(initial,trigger);
 }
-if(parent!==window)void openBook();
+void openBook();
 </script></body></html>
