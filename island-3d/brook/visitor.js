@@ -30,12 +30,9 @@ const skin = 0xffc18a,
   hair = 0x653126,
   shoe = 0x733635,
   coffee = 0x38202a
-const FACE_KEYS=['roundness','eyes','blush']
-export const defaultFace=Object.freeze({roundness:52,eyes:54,blush:62})
-export function normalizeFace(look){
-  return Object.fromEntries(FACE_KEYS.map(k=>[k,typeof look?.[k]==='number'&&Number.isFinite(look[k])
-    ? Math.round(clamp(look[k],0,100)) : defaultFace[k]]))
-}
+const portraitSkin=0xffeee7, lashInk=0x271321, plum=0x501b30
+export const expressions=Object.freeze({blink:'眨眨眼',smile:'笑一下',surprise:'吃惊',puff:'鼓鼓脸'})
+const expressionLengths={blink:1.08,smile:2.05,surprise:1.76,puff:2.12}
 export function resident(parent) {
   const root = group(parent),
     hips = group(root, 0, 0.437, 0),
@@ -51,7 +48,7 @@ export function resident(parent) {
     eyes = group(head),
     legs = [], knees = [],
     arms = [], elbows = []
-  const blushes=[], eyeShapes=[]
+  const eyeParts=[],cheekParts=[]
   const winter = group(hips), denim = group(hips), puffer=group(hips), clothes={dress:[suit,cloth],coat:[winter],overalls:[denim],snowday:[puffer]}
   const sleeves = {dress:[],coat:[],overalls:[],snowday:[]}, trousers=[], darkLegs=[], regularShoes=[]
   root.name='小岛女孩';hips.name='角色身体'
@@ -137,7 +134,7 @@ export function resident(parent) {
   }
   oval(puffer,0x333641,0,.386,-.153,.203,.105,.096,18)
   const skinShape=group(head)
-  oval(skinShape,skin,0,0,.025,.389,.368,.361,36);pack(skinShape,false)
+  oval(skinShape,portraitSkin,0,-.018,.037,.423,.339,.345,40);pack(skinShape,false)
   oval(face, hair, 0, 0.021, -0.052, 0.432, 0.429, 0.394, 32)
   for (let i of [-1, 1]) {
     const leg = group(hips, i * 0.103, -0.045, 0),
@@ -188,32 +185,41 @@ export function resident(parent) {
     oval(suit, cream, i * 0.081, 0.363, 0.114, 0.092, 0.056, 0.048, 12)
     for (let y of [0.186, 0.257]) oval(suit, brass, 0.074 * i, y, 0.148, 0.021, 0.021, 0.017)
     pipe(suit, oak, [i * 0.176, 0.23, 0.079], [i * 0.136, 0.449, 0.018], 0.029)
-    oval(face, skin, i * 0.38, -0.045, 0.045, 0.072, 0.083, 0.067, 12)
+    oval(face, portraitSkin, i * 0.38, -0.045, 0.045, 0.072, 0.083, 0.067, 12)
     oval(face, brass, i * 0.406, -0.116, 0.076, 0.027, 0.03, 0.03)
-    const eye=group(eyes,i*.149,-.019,.361)
-    eye.rotation.y=i*.16
-    oval(eye,coffee,0,0,0,.043,.073,.033,18)
-    oval(eye,0xfff8ec,-.009,.028,.031,.013,.016,.008,14)
-    oval(eye,0xb68469,.015,-.031,.027,.007,.009,.004,12)
-    pack(eye,false);eyeShapes.push([i,eye])
-    const cheek=group(cheeks,i*.223,-.101,.309)
-    cheek.rotation.y=i*.46
-    const tintLayer=group(cheek)
-    oval(tintLayer,0xff8f83,0,0,0,.069,.036,.027,20);pack(tintLayer,false)
-    const strokes=group(cheek)
-    for(let k=-1;k<=1;k++)line(strokes,0xef7769,[[k*.023-.005,-.006,.025],[k*.023+.005,.009,.027]],.0034,5)
-    pack(strokes,false);blushes.push([i,cheek,strokes])
-    line(
-      face,
-      hair,
-      [
-        [i * 0.104, 0.086, 0.35],
-        [i * 0.151, 0.107, 0.339],
-        [i * 0.183, 0.101, 0.323],
-      ],
-      0.013,
-      5,
-    )
+    const eye=group(eyes,i*.164,-.022,.340), openEye=group(eye), lids=group(eye)
+    eye.rotation.y=i*.26
+    oval(openEye,0xfffbf5,0,-.004,.003,.103,.118,.027,28)
+    oval(openEye,plum,0,-.008,.023,.075,.092,.025,30)
+    oval(openEye,0xd94664,-i*.006,-.027,.035,.064,.071,.018,24)
+    oval(openEye,0xee667f,-i*.003,-.057,.047,.047,.029,.007,24)
+    oval(openEye,lashInk,-i*.004,.020,.050,.051,.063,.016,26)
+    oval(openEye,0xfffeff,-.025,.056,.068,.031,.031,.012,24)
+    oval(openEye,0xffe8ed,.030,-.035,.056,.012,.013,.006,16)
+    // The upper lid has a real tapered stroke and three swept outer lash tips.
+    line(openEye,lashInk,[[-i*.093,.028,.015],[-i*.072,.083,.026],[-i*.027,.111,.026],
+      [i*.035,.112,.028],[i*.081,.080,.024],[i*.105,.034,.012]],.013,20,8)
+    for(let k=0;k<3;k++){
+      const x=.060+k*.016,y=.101-k*.018,z=.027-k*.006
+      line(openEye,lashInk,[[i*x,y,z],[i*(x+.020),y+.012,z-.003],
+        [i*(x+.034),y+.025-k*.003,z-.006]],.0065-k*.001,7,6)
+    }
+    line(lids,lashInk,[[-i*.094,-.013,.019],[-i*.056,.018,.031],[0,.034,.043],
+      [i*.051,.018,.037],[i*.10,-.009,.025],[i*.114,.003,.019]],.0105,15,7)
+    pack(openEye,false);pack(lids,false);lids.visible=false;eyeParts.push({eye,openEye,lids,sign:i})
+    const cheek=group(cheeks,i*.207,-.147,.317)
+    cheek.rotation.y=i*.34
+    const flush=group(cheek)
+    oval(flush,0xf7a7b2,0,0,.010,.072,.042,.017,24)
+    oval(flush,0xf7b4bf,0,-.008,.023,.055,.026,.009,20)
+    for(let k=-1;k<=1;k++){
+      const x=k*.020
+      line(flush,0xa0465c,[[x-i*.004,.027,.023],[x+i*.001,.012,.029]],.0038,5)
+    }
+    pack(flush,false)
+    const bulge=group(cheek)
+    oval(bulge,portraitSkin,0,-.014,-.016,.086,.061,.034,24);pack(bulge,false)
+    bulge.visible=false;cheekParts.push({cheek,bulge})
     for (let j = 0; j < 4; j++)
       oval(
         face,
@@ -229,17 +235,23 @@ export function resident(parent) {
     oval(face, 0xc3413f, i * 0.33, -0.359, -0.026, 0.095, 0.036, 0.081)
     oval(face, hair, i * 0.337, -0.428, -0.035, 0.071, 0.09, 0.063)
   }
-  line(
-    features,
-    0xa63e36,
-    [
-      [-0.05, -0.12, 0.36],
-      [0, -0.145, 0.365],
-      [0.05, -0.12, 0.36],
-    ],
-    0.011,
-    8,
-  )
+  const mouthParts={}
+  for(const shapeName of ['rest','smile','surprise','puff']){
+    const m=mouthParts[shapeName]=group(features,0,-.218,.323)
+    if(shapeName==='rest')oval(m,0x643043,0,0,.001,.009,.011,.008,16)
+    if(shapeName==='smile'){
+      oval(m,0x852b49,0,.005,.004,.056,.024,.014,24)
+      oval(m,0xf6839c,0,-.006,.015,.033,.009,.006,20)
+      line(m,0x69233b,[[-.058,.022,.002],[-.030,.007,.017],[0,.003,.018],[.030,.007,.017],[.058,.022,.002]],.0065,14,6)
+    }
+    if(shapeName==='surprise'){
+      oval(m,0x7c2b47,0,.004,.007,.027,.034,.013,22)
+      oval(m,0xf994a3,0,-.012,.017,.014,.008,.006,16)
+    }
+    if(shapeName==='puff')line(m,0x8b3651,[[-.028,.006,.004],[-.014,.011,.013],
+      [0,.002,.017],[.014,.011,.013],[.028,.006,.004]],.006,12,6)
+    pack(m,false);m.visible=shapeName==='rest'
+  }
   for (let i = -3; i <= 3; i++) {
     oval(
       face,
@@ -335,7 +347,7 @@ export function resident(parent) {
   const scarfTail=box(scarf,0xe0a248,.14,.328,.174,.096,.219,.056,.024)
   scarfTail.rotation.z=.24
   for(let i=0;i<5;i++)pipe(scarf,wool,[.119+i*.017,.226,.177],[.115+i*.019,.199,.177],.008,.008,5)
-  for (let o of [face, features, hat, knit, pink, scarf, suit, cloth, winter, denim, puffer]) pack(o,false)
+  for (let o of [face, hat, knit, pink, scarf, suit, cloth, winter, denim, puffer]) pack(o,false)
   const mug=group(elbows[1],.012,-.182,.083)
   mug.name='手里的茶杯'
   cup(mug,0,0,0,.063)
@@ -353,27 +365,45 @@ export function resident(parent) {
   const clothPaint=paint.clone()
   cloth.children[0].material=clothPaint
   let outfit='dress', hatStyle='beret', scarfOn=false, action=null, phase=0
-  let faceStyle=normalizeFace()
-  function setFace(raw){
-    faceStyle=normalizeFace(raw)
-    const f=faceStyle, round=f.roundness/100, pupils=f.eyes/100, pinkness=f.blush/100
-    const w=mix(.946,1.085,round), h=mix(1.046,.970,round)
-    // Shape only the skin, never the hat, hair or earrings.
-    skinShape.scale.set(w,h,1)
-    skinShape.position.y=mix(.010,-.009,round)
-    for(const [i,eye] of eyeShapes){
-      eye.position.x=i*mix(.142,.163,round)
-      eye.position.y=mix(-.013,-.026,round)
-      eye.scale.set(mix(.74,1.37,pupils),mix(.79,1.29,pupils),1)
-    }
-    for(const [i,cheek,strokes] of blushes){
-      cheek.position.x=i*mix(.207,.237,round)
-      cheek.visible=pinkness>0
-      cheek.scale.set(mix(.12,1.41,pinkness),mix(.17,1.43,pinkness),.78)
-      strokes.visible=pinkness>.42
-    }
+  let faceAction=null, currentExpression='rest'
+  function express(name,time){
+    if(!Object.hasOwn(expressionLengths,name)||!Number.isFinite(time))return false
+    faceAction={name,time};return true
   }
-  setFace()
+  function updateExpression(t,asleep=false){
+    const age=faceAction?t-faceAction.time:0
+    const length=faceAction?expressionLengths[faceAction.name]:0
+    if(faceAction&&age>=length)faceAction=null
+    const name=faceAction?.name??'rest'
+    const strength=name==='rest'?0:smooth(0,.18,age)*(1-smooth(length-.28,length,age))
+    const natural=t%5.73
+    let blink=natural<.17?sin(PI*natural/.17)**2:0
+    if(name==='blink'){
+      const t1=clamp((age-.07)/.28),t2=clamp((age-.48)/.28)
+      blink=Math.max(blink,sin(PI*t1)**2,sin(PI*t2)**2)
+    }
+    if(asleep)blink=Math.max(blink,.92)
+    const smile=name==='smile'?strength:0, surprise=name==='surprise'?strength:0,puff=name==='puff'?strength:0
+    const shape=(smile>.15||surprise>.15||puff>.15)?name:'rest'
+    currentExpression=name
+    for(const [n,m] of Object.entries(mouthParts)){
+      m.visible=n===shape
+      if(m.visible)m.scale.setScalar(n==='rest'?1:mix(.64,1,strength))
+    }
+    for(const {eye,openEye,lids,sign} of eyeParts){
+      const amount=Math.max(blink,smile*.91, puff*.36)
+      eye.position.y=-.022+.021*surprise
+      eye.position.x=sign*(.164+.006*surprise)
+      openEye.scale.set(1+.06*surprise-.045*puff,Math.max(.045,(1-amount)*(1+.24*surprise)),1)
+      openEye.visible=amount<.84;lids.visible=!openEye.visible
+    }
+    for(const {cheek,bulge} of cheekParts){
+      cheek.scale.set(1+.23*puff,1+.27*puff,1+.22*puff)
+      cheek.position.y=-.147+.013*smile-.008*puff
+      bulge.visible=puff>.14
+    }
+    skinShape.scale.set(1+.055*puff,1,1+.04*puff)
+  }
   function dress(c) {clothPaint.color.set(c)}
   function wear(id) {
     if(!Object.hasOwn(clothes,id))return false
@@ -407,7 +437,7 @@ export function resident(parent) {
     hips.rotation.set(walking?.065:0,0,0)
     head.position.set(0,.641,0)
     head.rotation.set(0,0,.044*sin(t*1.6)+.045*gait)
-    eyes.scale.y=t%4.6<.12?.08:1
+    updateExpression(t,action?.name==='lie')
     mug.visible=false;readingBook.visible=false;shadeGround.visible=!['sit','lie'].includes(action?.name)
     legs.forEach((leg,i)=>{
       const sign=i?1:-1
@@ -449,7 +479,7 @@ export function resident(parent) {
       if(action.name==='read'){arms[0].rotation.x=-.78*b;elbows[0].rotation.x=-.81*b;readingBook.visible=age>.23&&age<1.56;head.rotation.x=.27*b}
     }else if(action.name==='lie'){
       hips.position.y=mix(.437,.105,b);hips.rotation.x=-PI/2*b
-      head.rotation.set(.06*b,0,.06*b);eyes.scale.y=1-.91*b
+      head.rotation.set(.06*b,0,.06*b)
       legs.forEach((l,i)=>{l.rotation.x=-.17*b;knees[i].rotation.x=.24*b;arms[i].rotation.z=(i?.49:-.49)*b})
     }else if(action.name==='sit'){
       hips.position.y=mix(.437,.532,b)
@@ -457,8 +487,7 @@ export function resident(parent) {
       legs.forEach((l,i)=>{l.rotation.x=-1.40*b;knees[i].rotation.x=1.23*b;arms[i].rotation.x=-.29*b})
     }
   }
-  return {root,dress,wear,hat,headwear,setScarf,setFace,play,clearAction,step,get faceStyle(){return {...faceStyle}},get hatStyle(){return hatStyle},get scarfOn(){return scarfOn},get action(){return action?.name||null},
+  return {root,dress,wear,hat,headwear,setScarf,express,play,clearAction,step,get expression(){return currentExpression},get hatStyle(){return hatStyle},get scarfOn(){return scarfOn},get action(){return action?.name||null},
     get outfit(){return outfit},get pose(){return {height:hips.position.y,turn:hips.rotation.y,arm:arms[1].rotation.z,
       elbow:elbows[1].rotation.z,knee:knees[0].rotation.x,cup:mug.visible}}}
 }
-

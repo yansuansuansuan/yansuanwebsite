@@ -1,4 +1,4 @@
-import {dressUp,putOn,shades,styles} from './closet.js?v=storyface2'
+import {dressUp,putOn,shades,styles,expressions} from './closet.js?v=chibiface1'
 import {mountHealthLog} from './health-log.js?v=1'
 import {openDotLedger} from './dot-ledger.js?v=receipt1'
 const icons = {
@@ -85,9 +85,9 @@ export function pocket({ sites, visitor, travel, overview, leave, act, stop, tog
   panel.onclick = (e) => {
     if (e.target === panel) panel.close()
   }
-  function open(title) {
+  function open(title,keepPose=false) {
     dispose()
-    stop()
+    if(!keepPose)stop()
     body.replaceChildren()
     body.classList.remove('dot-ledger','book-frame')
     panel.classList.remove('ledger-window','book-window')
@@ -182,7 +182,7 @@ export function pocket({ sites, visitor, travel, overview, leave, act, stop, tog
       ['note', '我的手帐', 'book'],
       ['bank', '账本', 'bank'],
       ['archive', '历史手帐', 'archive'],
-      ['outfit', '换装与捏脸', 'outfit'],
+      ['outfit', '换装', 'outfit'],
       ['time-mail', '时光邮箱', 'archive'],
     ])
       button(title, () => interact(key), icon)
@@ -194,9 +194,13 @@ export function pocket({ sites, visitor, travel, overview, leave, act, stop, tog
     else if(deepLink.get('view')==='history')requestAnimationFrame(()=>interact('archive'))
   }
   $('motions').onclick = () => {
-    open('角色动作')
+    open('角色动作',true)
     for(const [id,title,icon] of [['wave','挥挥手','motion'],['jump','跳一下','motion'],['twirl','转个圈','outfit']]){
       button(title,()=>{panel.close();perform(id)},icon)
+    }
+    add('p','小表情')
+    for(const [id,title] of Object.entries(expressions)){
+      button(title,()=>{panel.close();perform('face:'+id)},'motion')
     }
     add('small','点长椅、杯子、灯或家具就能互动。出门时点门垫。')
   }

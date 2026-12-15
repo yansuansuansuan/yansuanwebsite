@@ -8,7 +8,7 @@ import { weatherMoments } from './lived-weather.js?v=known1'
 import { knownPlaces } from './known-place.js?v=2'
 import { surfaceSnowLevel, showSurfaceSnow, excludeSnowFromPicking } from './snow.js?v=lived1'
 import { brookLife } from './guests.js'
-import { pocket, notify, $ } from './pocket.js?v=storyface2'
+import { pocket, notify, $ } from './pocket.js?v=chibiface1'
 import { startWuhanSync, PHASE_LABELS, cityTime, WUHAN } from './wuhan-weather.js?v=known1'
 import { createTimeMailbox } from './time-mail.js?v=known1'
 import { horizon } from './sky.js?v=lived1'
@@ -39,7 +39,7 @@ import { sites, land, ground, stream, level, bank, path } from './valley.js'
 import { nursery, plant, wild, crossing, yard, setWinterFlora } from './garden.js?v=flora2'
 import { build } from './cottages.js?v=flora2'
 import { atmosphere, lamps, occlusion } from './ambience.js?v=wuhan-live1'
-import { resident } from './visitor.js?v=facev2'
+import { resident } from './visitor.js?v=chibiface1'
 
 sites.find(s=>s.id==='tea').name='晴湾生活咖啡馆'
 const query = new URLSearchParams(location.search),
@@ -403,6 +403,15 @@ function standUp(){
   visitor.clearAction()
 }
 function perform(name){
+  if(name.startsWith('face:')){
+    const ok=visitor.express(name.slice(5),clock)
+    if(ok&&!rest&&!pending&&!journey.length){
+      const cam=active?roomCamera:camera
+      visitor.root.rotation.y=Math.atan2(cam.position.x-pos.x,cam.position.z-pos.z)
+    }
+    if(ok)draw()
+    return ok
+  }
   stop()
   if(name==='wave'||name==='twirl'||name==='sip'){
     const cam=active?roomCamera:camera
