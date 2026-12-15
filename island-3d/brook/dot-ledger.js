@@ -16,6 +16,25 @@ const mergeAdjustment=(d,a)=>{
  if(Date.parse(a.updatedAt)>Date.parse(d.updatedAt))d.updatedAt=a.updatedAt;
  return validateLedger(d);
 };
+const mergeExpenseAdjustments=(d,a)=>{
+ if(a?.version!==1||!a.grocery||!Array.isArray(a.metro)||a.metro.length!==2)return d;
+ const isPersonal=e=>e.date===a.grocery.date&&e.scope==='personal'&&e.type==='expense'&&e.currency==='CNY';
+ const label=e=>e.category+' '+e.note;
+ const hema=e=>/盒马|河马|HEMA/i.test(label(e));
+ if(a.skipEstimatedCycle===true)for(const e of d.entries)if(isPersonal(e)&&/骑行|自行车|共享单车/.test(label(e))&&/默认|预估|估计|暂记|推测/.test(label(e)))e.scope='excluded';
+ const prior=d.entries.find(e=>isPersonal(e)&&hema(e)&&/取消|作废/.test(label(e)));
+ if(prior)prior.scope='excluded';
+ if(!d.entries.some(e=>e.id===a.grocery.id||isPersonal(e)&&e.amount===a.grocery.amount&&hema(e)))d.entries.push(a.grocery);
+ const rides=d.entries.filter(e=>isPersonal(e)&&/地铁|武汉通/.test(label(e))&&!/充值|余额/.test(label(e)));
+ if(!rides.some(e=>e.amount===a.metro[0].amount+a.metro[1].amount||/往返|两趟|两程|早晚|来回/.test(label(e)))&&rides.length<2){
+   const seen=[rides.some(e=>/早[段班上程]|上午|上班|通勤早/.test(label(e))),
+    rides.some(e=>/晚[段班上程]|下午|下班|通勤晚/.test(label(e)))];
+   if(rides.length===1&&!seen[0]&&!seen[1])seen[0]=true;
+   a.metro.forEach((x,i)=>{if(!seen[i]&&!d.entries.some(e=>e.id===x.id))d.entries.push(x)});
+ }
+ if(Date.parse(a.updatedAt)>Date.parse(d.updatedAt))d.updatedAt=a.updatedAt;
+ return validateLedger(d);
+};
 const monthNow=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 export function openDotLedger({open,body,panel}){
  let alive=true,data=null,busy=false,yearly=false,month=monthNow();
@@ -26,7 +45,7 @@ export function openDotLedger({open,body,panel}){
  function status(e){const n=body.querySelector('[role=status]')||el('small','');n.setAttribute('role','status');n.textContent=e?.name==='OperationError'?'密码不正确或加密文件损坏。':e.message||String(e)}
  async function load(){reset();el('p','正在读取 Dot 发布的账本…');try{const env=await get('ledger-data/snapshot.json',true);if(!alive)return;if(!env){reset();el('p','等待 Dot 发布第一份私人账本。');el('small','这里将显示真实收支和总结，无需重复记账。');button('重新读取',load);return}
  const cfg=await get('ledger-data/key.json',true)||await get('journal-data/vault/key.json');if(!alive)return;reset();el('p','输入私人账本密码');const form=el('form'),lab=el('label','账本密码',form),pass=el('input',undefined,lab);pass.type='password';pass.autocomplete='current-password';pass.required=true;const submit=el('button','解锁账本',form);submit.type='submit';submit.className='primary';
- form.onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;submit.disabled=true;const password=pass.value;pass.value='';try{const key=await unlockKey(cfg,password),bytes=new Uint8Array(await unseal(env,key,cfg.keyId,'entry',env.id));let decoded=bytes;try{if(env.compression==='gzip'){if(typeof DecompressionStream!=='function')throw Error('请更新浏览器以读取压缩账本');decoded=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}else if(env.compression!==undefined)throw Error('账本压缩格式不支持');if(alive){const legacy=validateLedger(decodeJson(decoded));const delta=await get('ledger-data/savings-adjustment.json?v=8000-1',true);if(!alive)return;if(delta){const clear=new Uint8Array(await unseal(delta,key,cfg.keyId,'entry',delta.id));try{data=mergeAdjustment(legacy,decodeJson(clear))}finally{clear.fill(0)}}else data=legacy;render()}}finally{decoded.fill(0);bytes.fill(0)}}catch(e){if(alive)status(e)}finally{busy=false;submit.disabled=false}};el('small','关闭账本即锁定，不在本机保存财务明文。')
+ form.onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;submit.disabled=true;const password=pass.value;pass.value='';try{const key=await unlockKey(cfg,password),bytes=new Uint8Array(await unseal(env,key,cfg.keyId,'entry',env.id));let decoded=bytes;try{if(env.compression==='gzip'){if(typeof DecompressionStream!=='function')throw Error('请更新浏览器以读取压缩账本');decoded=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}else if(env.compression!==undefined)throw Error('账本压缩格式不支持');if(alive){const legacy=validateLedger(decodeJson(decoded));const delta=await get('ledger-data/savings-adjustment.json?v=8000-1',true);if(!alive)return;if(delta){const clear=new Uint8Array(await unseal(delta,key,cfg.keyId,'entry',delta.id));try{data=mergeAdjustment(legacy,decodeJson(clear))}finally{clear.fill(0)}}else data=legacy;const posted=await get('ledger-data/expense-adjustment.json?v=20261215-1',true);if(!alive)return;if(posted){const local=new Uint8Array(await unseal(posted,key,cfg.keyId,'entry',posted.id));try{data=mergeExpenseAdjustments(data,decodeJson(local))}finally{local.fill(0)}}render()}}finally{decoded.fill(0);bytes.fill(0)}}catch(e){if(alive)status(e)}finally{busy=false;submit.disabled=false}};el('small','关闭账本即锁定，不在本机保存财务明文。')
  }catch(e){if(alive){reset();status(e);button('重试',load)}}}
  function render(){if(!alive||!data)return;reset();const tabs=el('div');tabs.className='ledger-tabs';for(const [v,t] of [[false,'月度'],[true,'年度']]){const b=button(t,()=>{yearly=v;render()},tabs);b.setAttribute('aria-pressed',String(v===yearly))}
  const l=el('label',yearly?'年份':'月份'),p=el('input',undefined,l);p.type=yearly?'number':'month';p.value=yearly?month.slice(0,4):month;if(yearly){p.min='1900';p.max='2100'}p.onchange=()=>{if(yearly&&/^\d{4}$/.test(p.value)&&+p.value>=1900&&+p.value<=2100){month=p.value+month.slice(4);render()}else if(!yearly&&/^\d{4}-(0[1-9]|1[0-2])$/.test(p.value)){month=p.value;render()}};
