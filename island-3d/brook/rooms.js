@@ -1,5 +1,7 @@
 import * as T from 'three'
-import { makeSeasonProp } from './season-props.js?v=1'
+import { makeSeasonProp } from './season-props.js?v=cloth1'
+import { createMat } from './mats.js?v=cloth1'
+import { makeCloth,makeRug,pillowColor,homeTheme } from './textiles.js?v=cloth1'
 import {
   sin,
   cos,
@@ -211,9 +213,13 @@ function bed(g) {
       )
       oval(g, brass, x, h + 0.058, z, 0.096, 0.101, 0.096)
     }
+  const fabrics=[]
   for (let x of [-0.452, 0.452]) {
     box(g, 0xfff2db, x, 0.727, -0.698, 0.806, 0.229, 0.536, 0.114).rotation.x = 0.23
-    box(g, rose, x, 0.702, -0.448, 0.369, 0.273, 0.165, 0.081).rotation.z = x * 0.31
+    const pillow=box(g,rose,x,.702,-.448,.369,.273,.165,.081)
+    pillow.rotation.z=x*.31
+    pillow.material=new T.MeshStandardMaterial({color:pillowColor('winter'),roughness:.91})
+    fabrics.push(pillow)
   }
   const quilt = grid(56, 39, (u, v) => {
     u = 1 - u
@@ -226,15 +232,12 @@ function bed(g) {
       1.19 * max(0, abs(X) - 0.94) +
       0.038 * abs(sin(a * PI) * sin(b * PI)) -
       0.145 * smooth(0.91, 1, v)
-    let color = (Math.floor(a) + Math.floor(b)) % 2 ? 0xf17560 : 0xffa980
-    return [x, y, -0.282 + 1.47 * v, color]
+    return [x,y,-.282+1.47*v]
   })
-  obj(g, quilt, 0xffffff)
-  for (let i = 0; i < 5; i++)
-    for (let j = 0; j < 5; j++) {
-      if ((i + j) % 2 === 0) flower(g, (j - 2) * 0.333, 0.754, -0.14 + 0.29 * i, 0.066, linen, 0, 5)
-    }
+  const cover=obj(g,quilt,0xffffff),set=makeCloth(cover,'quilt')
+  fabrics.push(cover)
   box(g, linen, 0, 0.741, -0.31, 1.98, 0.109, 0.231, 0.05)
+  return {fabrics,setTheme:style=>{set(style);for(const p of fabrics)if(p!==cover)p.material.color.set(pillowColor(style))}}
 }
 function chair(g, c, large = false) {
   let d = large ? 1.12 : 0.656,
@@ -392,17 +395,10 @@ export function room(id) {
     if(opts.door)actions.push(a)
     return model
   }
-  const entrance=group(g,.1,.021,2.55)
-  box(entrance,0x855241,0,.015,0,1.44,.045,.53,.06)
-  box(entrance,0x3c8170,0,.042,0,1.36,.022,.46,.053)
-  box(entrance,0xdcc099,0,.058,0,1.22,.012,.33,.029)
-  box(entrance,0x4a8d7b,0,.065,0,1.12,.01,.257,.025)
-  // A stitched arrow points out of the cut-away room.
-  box(entrance,linen,0,.075,-.05,.038,.007,.17,.004)
-  for(const i of [-1,1])box(entrance,linen,i*.041,.075,.028,.12,.007,.032,.008).rotation.y=i*.68
-  for(const i of [-1,1])
-    for(let k=0;k<6;k++)box(entrance,0xbe9571,i*(.3+k*.052),.073,0,.024,.007,.206,.004)
-  action('exit','出门',entrance,.1,2.56,{instant:true})
+  const entrance=group(g,.1,.016,2.48)
+  const doormat=createMat(entrance,1.82,.76,'default')
+  action('exit','出门',entrance,.1,2.56,{instant:true,pieces:[doormat.mesh]})
+  themeUpdates.push(t=>doormat.setTheme(t.style==='winter'?'snow':t.style))
   const withinExit=(x,z)=>Math.abs(x-.1)<.55&&z>2.39&&z<2.79
 
   for (let x of [-2.2, 1.71]) windowSeat(g, x, tea ? turquoise : rose)
@@ -417,12 +413,17 @@ export function room(id) {
     oval(g, 0xffb95a, x, y - 0.075, -2.4, 0.046, 0.064, 0.046, 9).material = glass
   }
   line(g, walnut, string, 0.014, 32)
-  rug(g, 0.04, 0.627, 1.791, home ? turquoise : tea ? 0xad4844 : 0x395678)
+  const rug=makeRug(g,.04,.627,1.68)
+  propGroups.push(rug.mesh);themeUpdates.push(t=>rug.setTheme(t.style))
   if (home) {
-    const bedModel=item(-2.536,-1.4,2.02,2.5);bed(bedModel)
-    addProp('bear',-1.98,.798,-1.87,.59,{angle:.44,door:{x:-1.24,z:-1.22},name:'碰碰眼镜熊',when:t=>!t.army})
+    const bedModel=item(-2.536,-1.4,2.02,2.5),linenKit=bed(bedModel)
+    themeUpdates.push(t=>linenKit.setTheme(t.style))
+    addProp('bear',-1.98,.798,-1.87,.59,{angle:.44,door:{x:-1.24,z:-1.22},name:'碰碰眼镜熊',when:t=>!t.army&&!['snow','christmas','birthday','winter'].includes(t.style)})
+    addProp('snow-bear',-1.98,.798,-1.87,.59,{angle:.44,door:{x:-1.24,z:-1.22},name:'碰碰围巾熊',when:t=>['snow','winter'].includes(t.style)})
+    addProp('christmas-bear',-1.98,.798,-1.87,.59,{angle:.44,door:{x:-1.24,z:-1.22},name:'碰碰圣诞熊',when:t=>t.style==='christmas'})
+    addProp('birthday',-1.98,.798,-1.87,.54,{angle:.44,door:{x:-1.24,z:-1.22},name:'碰碰庆生熊',when:t=>t.style==='birthday'})
     addProp('army',-1.98,.798,-1.87,.59,{angle:.44,door:{x:-1.24,z:-1.22},name:'碰碰小军装玩偶',when:t=>t.army})
-    action('bed','躺到床上',bedModel,-1.23,-.96,{pose:{x:-2.53,z:-.82,y:.76,angle:0,kind:'lie'}})
+    action('bed','躺到床上',bedModel,-1.23,-.96,{pose:{x:-2.53,z:-.82,y:.76,angle:0,kind:'lie'},pieces:linenKit.fabrics})
     let nightstand = item(-1.038, -2.143, 0.714, 0.725)
     box(nightstand, oak, 0, 0.34, 0, 0.706, 0.664, 0.736, 0.04)
     const drawers=[]
@@ -473,7 +474,9 @@ export function room(id) {
       ],
       30,
     )
-    addProp('cocoa',-1.146,.472,.984,.71,{angle:.53,door:{x:-1.19,z:1.77},name:'喝热可可',gesture:'sip'})
+    addProp('cocoa',-1.146,.472,.984,.71,{angle:.53,door:{x:-1.19,z:1.77},name:'喝热可可',gesture:'sip',when:t=>t.drink==='cocoa'})
+    addProp('warm',-1.146,.472,.984,.71,{angle:.53,door:{x:-1.19,z:1.77},name:'喝杯温茶',gesture:'sip',when:t=>t.drink==='warm'})
+    addProp('iced',-1.146,.472,.984,.72,{angle:.53,door:{x:-1.19,z:1.77},name:'喝柑橘冰饮',gesture:'sip',when:t=>t.drink==='iced'})
     action('sip','端起茶杯',teaTable,-1.19,1.77,{alternate:[{x:-.53,z:1.11}],gesture:'sip'})
     switchLamp(-3.417,0,.63,1.56,-2.42,1.58)
     lamps.push([-3.417, 1.56, 0.63], [1.81, 1.9, -2.1])
@@ -637,5 +640,5 @@ export function room(id) {
   for (let o of obstacles) shade(g, o.x, 0.012, o.z, o.w * 1.69 + 0.3, o.d * 1.79 + 0.29, 0.57)
   shade(g, 0, -0.451, 0, 13.1, 10.31, 0.5)
   const ready = occlusion(g, id, lamps)
-  return { g, actions, ready, withinExit, setDecor:t=>themeUpdates.forEach(f=>f(t)), step:dt=>updates.forEach(f=>f(dt)), pass: (x, z) => abs(x) < 3.75 && abs(z) < 2.79 && clear(x, z, obstacles) }
+  return { g, actions, ready, withinExit, setDecor:(t,w)=>{const next={...t,...homeTheme(t,w)};themeUpdates.forEach(f=>f(next));g.userData.decor=next}, step:dt=>updates.forEach(f=>f(dt)), pass: (x, z) => abs(x) < 3.75 && abs(z) < 2.79 && clear(x, z, obstacles) }
 }

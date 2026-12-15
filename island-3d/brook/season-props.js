@@ -36,6 +36,17 @@ function plush(p,kind){
     }
     line(p,red,[[-.033,.45,.237],[0,.462,.246],[.033,.45,.237]],.012,14,8)
   }
+  if(kind==='snow-bear'){
+    lathe(p,0xbd6976,0,.276,.011,[[.198,0],[.226,.026],[.222,.059],[.198,.082]],24)
+    box(p,0xbd6976,.079,.219,.143,.081,.173,.041,.013).rotation.z=.21
+    for(let n=0;n<3;n++)box(p,vanilla,.079,.156+n*.021,.17,.069,.008,.017,.003)
+  }
+  if(kind==='christmas-bear'){
+    const hat=group(p,.032,.656,.012);hat.rotation.z=-.33
+    lathe(hat,0xbd4855,0,0,0,[[.213,0],[.194,.04],[.061,.213],[.021,.232],[0,.232]],22)
+    lathe(hat,0xffead3,0,-.012,0,[[.203,0],[.225,.016],[.223,.052],[.195,.065]],22)
+    oval(hat,0xffead3,0,.233,0,.049,.05,.049,12)
+  }
   if(party){
     lathe(p,0xb8658a,.085,.647,.011,[[.127,0],[.121,.025],[.011,.248],[0,.255]],18).rotation.z=-.18
     oval(p,0xffdd81,.134,.906,.011,.031,.03,.031,12)
@@ -66,6 +77,19 @@ function cup(p,isCocoa){
     for(let i=0;i<3;i++)oval(p,vanilla,(i-1)*.018,.228+Math.abs(i-1)*.01,.16,.006,.006,.003,8)
   }
 }
+function lightDrink(p,iced){
+  pipe(p,0xe9ca97,[0,0,0],[0,.027,0],.169,.186,22)
+  lathe(p,iced?0xc1e5d5:0x78a291,0,.025,0,[[.092,0],[.112,.016],[.127,iced?.338:.152],[.119,iced?.345:.161]],24)
+  pipe(p,iced?0xeeb670:0x86593c,[0,iced?.31:.169,0],[0,iced?.321:.174,0],.112,.116,20)
+  if(iced){
+    for(let i=0;i<3;i++)box(p,0xe5f3df,Math.cos(i*2.39)*.065,.332,Math.sin(i*2.39)*.069,.051,.033,.046,.01).rotation.y=i
+    pipe(p,0x6fa484,[.014,.296,0],[-.01,.48,-.02],.012,.012,10)
+    const slice=group(p,.115,.333,.03)
+    oval(slice,0xf49b53,0,0,0,.07,.069,.021,17)
+    oval(slice,0xffe6a1,0,0,.02,.054,.055,.009,17)
+    for(let i=0;i<5;i++)line(slice,0xf1bd6d,[[0,0,.027],[Math.sin(i*1.256)*.049,Math.cos(i*1.256)*.049,.027]],.003,3,4)
+  }else ring(p,0x78a291,.128,.115,0,.051,.014,16)
+}
 function christ(p){
   const green=[0x4c7858,0x607f4d,0x76a268]
   pipe(p,0x856043,[0,0,0],[0,.36,0],.075,.065,12)
@@ -92,8 +116,9 @@ export function makeSeasonProp(parent,kind,x=0,y=0,z=0,scale=1){
   root.name='decoration:'+kind
   root.scale.setScalar(scale)
   if(kind==='cocoa'||['milk-tea','milktea'].includes(kind))cup(root,kind==='cocoa')
+  else if(['warm','iced'].includes(kind))lightDrink(root,kind==='iced')
   else if(kind==='christmas')christ(root)
-  else if(['bear','plush','army','birthday'].includes(kind))plush(root,kind)
+  else if(['bear','plush','army','birthday','snow-bear','christmas-bear'].includes(kind))plush(root,kind)
   pack(root,false)
   if(kind==='cocoa'){
     const wisps=[]

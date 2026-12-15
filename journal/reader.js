@@ -41,7 +41,7 @@ function validYear(year) {
   return Number.isInteger(year) && year >= MIN_YEAR && year <= MAX_YEAR;
 }
 
-export function mountJournal({ scene, trigger, getRoomDate = localDateKey }) {
+export function mountJournal({ scene, trigger, getRoomDate = localDateKey, openArchive = false, publishedList = null }) {
   const byId = (id) => document.getElementById(id);
   const reader = byId('reader');
   const directory = byId('journal-index');
@@ -308,12 +308,14 @@ export function mountJournal({ scene, trigger, getRoomDate = localDateKey }) {
     if (opening || closing || reader.open) return;
     returnFocus = opener;
     opening = true;
+    let published=[];
     try {
       const config = await readJournalConfig();
       if (config.mode === 'plain') {
         const session = await openPlain();
         provider = createJournalProvider(emptyProvider, session.packets);
         vaultPending = false;
+        published=session.packets.map(packet=>packet.owner).filter(x=>/^(?:day|week):\d{4}-\d{2}-\d{2}$/.test(x)).sort((a,b)=>b.slice(-10).localeCompare(a.slice(-10)));
         vaultEmpty = session.packets.length === 0;
       } else if (config.mode === 'vault') {
         const session = await askForPassword(config);
@@ -323,6 +325,7 @@ export function mountJournal({ scene, trigger, getRoomDate = localDateKey }) {
         }
         provider = createJournalProvider(emptyProvider, session.packets, session);
         vaultPending = false;
+        published=session.packets.map(packet=>packet.owner).filter(x=>/^(?:day|week):\d{4}-\d{2}-\d{2}$/.test(x)).sort((a,b)=>b.slice(-10).localeCompare(a.slice(-10)));
         vaultEmpty = session.packets.length === 0;
       } else {
         provider = emptyProvider;
@@ -338,6 +341,18 @@ export function mountJournal({ scene, trigger, getRoomDate = localDateKey }) {
       return;
     }
     const today = localDateKey();
+    if(publishedList){
+      const buttons=published.map(id=>{
+        const b=document.createElement('button')
+        b.type='button';b.className='index-button';
+        b.textContent=id.slice(-10)+(id.startsWith('week:')?' · 周总结':'')
+        b.addEventListener('click',()=>jump(id))
+        return b
+      })
+      publishedList.replaceChildren(...buttons)
+      publishedList.parentElement.hidden=!buttons.length
+    }
+    if(openArchive)initialPage=published.find(x=>x.startsWith('day:'))||initialPage;
     year = validYear(yearForPage(initialPage)) ? yearForPage(initialPage) : Number(today.slice(0, 4));
     book = buildBook(year, provider);
     selected = book.byId.get(initialPage) ?? book.byId.get(dayId(today)) ?? 0;
@@ -365,8 +380,9 @@ export function mountJournal({ scene, trigger, getRoomDate = localDateKey }) {
     openingCover.remove();
     if (!closing) delete reader.dataset.transition;
     opening = false;
+    if(openArchive&&!closing&&reader.open)openDirectory();
   }
-
+  
   async function closeReader() {
     if (closing || !reader.open) return;
     closing = true;
@@ -375,6 +391,7 @@ export function mountJournal({ scene, trigger, getRoomDate = localDateKey }) {
     scene.classList.remove('opening');
     if (!reduceMotion.matches) await wait(300);
     reader.close();
+    if(publishedList){publishedList.replaceChildren();publishedList.parentElement.hidden=true}
     discardSession();
     delete reader.dataset.transition;
     scene.style.removeProperty('transform-origin');

@@ -1,17 +1,19 @@
 import { dailyDecor, snowBuilder } from './memories.js?v=1'
-import {makeSeasonProp} from './season-props.js?v=1'
+import {makeSeasonProp} from './season-props.js?v=cloth1'
+import {createMat} from './mats.js?v=cloth1'
+import {homeTheme} from './textiles.js?v=cloth1'
 import { createSnowTerrain } from './snow-terrain.js?v=1'
 import { weatherMoments } from './lived-weather.js?v=known1'
 import { knownPlaces } from './known-place.js?v=2'
 import { surfaceSnowLevel, showSurfaceSnow, excludeSnowFromPicking } from './snow.js?v=lived1'
 import { brookLife } from './guests.js'
-import { pocket, notify, $ } from './pocket.js?v=homeflow1'
+import { pocket, notify, $ } from './pocket.js?v=launch3d1'
 import { startWuhanSync, PHASE_LABELS, cityTime, WUHAN } from './wuhan-weather.js?v=known1'
 import { createTimeMailbox } from './time-mail.js?v=known1'
 import { horizon } from './sky.js?v=lived1'
 import { route, visible } from './walk.js'
 import { walkable, onBridge, deck } from './valley.js'
-import { room } from './rooms.js?v=hearth1'
+import { room } from './rooms.js?v=cloth1'
 import * as T from 'three'
 import {
   sin,
@@ -94,6 +96,9 @@ const bench={id:'bench',key:'bench',name:'在长椅坐下',model:seatProxy,
   door:{x:benchX+sin(benchAngle)*.96,z:benchZ+cos(benchAngle)*.96}}
 const snowman=snowBuilder(out,-2.56,2.36)
 const outsideTargets=[...sites,timePost,bench,snowman]
+const landingSite=sites.find(s=>s.id==='home')
+const landing=group(out,landingSite.door.x,0,landingSite.door.z-.43)
+const welcomeMat=createMat(landing,1.59,.65,'default')
 const gift=makeSeasonProp(out,'christmas',2.81,0,.45,1)
 const party=makeSeasonProp(out,'birthday',-2.58,0,.66,.98)
 gift.rotation.y=.34;party.rotation.y=.47
@@ -161,10 +166,11 @@ const historyClock=createTimeMailbox({
   clear:()=>{if(liveState)setWuhan(liveState);else $('return-now').hidden=true},
 })
 $('return-now').onclick=()=>historyClock.now()
-let snowCanBuild=false, historicalDecor=false
+let snowCanBuild=false, historicalDecor=false,decorWeather={}
 const decor=dailyDecor({onUpdate:theme=>{
   gift.visible=theme.christmas;party.visible=theme.birthday
-  if(inside)inside.setDecor(theme)
+  if(inside)inside.setDecor(theme,decorWeather)
+  const style=homeTheme(theme,decorWeather).style;welcomeMat.setTheme(style==='winter'?'snow':style)
 }})
 gift.visible=party.visible=snowman.model.visible=false
 let world = { phase: 'day', kind: 'unknown', strength: null, cover:'unknown', cloud:null, surfaceLevel:0, preview: false, look:null, timeKey:'' }
@@ -235,7 +241,11 @@ function lighting(n) {
 function setWuhan(s) {
   const kind=s.weather?.kind||'unknown', phase=s.phase, strength=s.weather?.strength||null
   const cover=s.weather?.cover||'unknown', depth=s.weather?.depth, cloud=s.weather?.cloud??null
+  decorWeather={kind,cover,depth,phase,temperature:s.weather?.temperature}
   decor.setDate(s.local.key)
+  const lookDecor=decor.theme()
+  if(inside)inside.setDecor(lookDecor,decorWeather)
+  const style=homeTheme(lookDecor,decorWeather).style;welcomeMat.setTheme(style==='winter'?'snow':style)
   historicalDecor=!!s.historical
   snowCanBuild=!s.preview&&!s.historical&&(kind==='snow'||cover==='settled'||cover==='deep'||depth>=1)
   const showSnowGame=snowCanBuild||!s.preview&&(decor.snowStep()>0||s.historical&&(kind==='snow'||cover==='settled'||cover==='deep'))
@@ -408,7 +418,7 @@ function enter(site) {
   stop()
   if (!rooms.has(site.id)) rooms.set(site.id, room(site.id))
   inside = rooms.get(site.id)
-  inside.setDecor(decor.theme())
+  inside.setDecor(decor.theme(),decorWeather)
   active = site
   hovering = null
   $('action').hidden = true
@@ -642,6 +652,7 @@ function advance(dt) {
 }
 function draw() {
   worldTime.value = clock
+  landing.position.y=walkHeight(landing.position.x,landing.position.z)+.035
   visitor.root.position.set(rest?.x??(seated?benchX:pos.x),rest?.y??(seated?level(benchX,benchZ):active?.id?0.052:walkHeight(pos.x,pos.z)+0.016),rest?.z??(seated?benchZ:pos.z))
   let current = positionCamera()
   marker.scale.setScalar(1 + 0.08 * sin(7 * clock))
@@ -816,6 +827,7 @@ if (review) {
     snowman,
     gift,
     party,
+    welcomeMat,
     enter,
     leave,
     pass,

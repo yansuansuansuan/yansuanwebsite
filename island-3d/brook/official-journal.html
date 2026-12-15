@@ -46,6 +46,7 @@
       <h2 id="journal-index-title">时间目录</h2>
       <form method="dialog"><button class="index-button index-close" aria-label="关闭目录">×</button></form>
     </header>
+    <section id="brook-published" hidden aria-label="已写手帐" style="padding:.2rem 0 .7rem"><strong>已写手帐</strong><div class="index-links" id="brook-published-list" style="margin-top:.45rem;max-height:12rem;overflow:auto"></div></section>
     <div class="index-fields">
       <label>年份<input type="number" id="index-year" min="1900" max="2100" step="1" required></label>
       <label>月份<select id="index-month"></select></label>
@@ -77,11 +78,9 @@
     </div>
   </dialog>
 <script type="module">
-import {mountJournal} from './journal/reader.js?v=0.9.10';
+import {mountJournal} from './journal/reader.js?v=brookarchive1';
 import {localDateKey} from './journal/model.js?v=0.6';
-import {readJournalConfig} from './journal/external.js?v=0.9.9';
 const scene=document.getElementById('book-scene'),trigger=document.getElementById('book-anchor');
-const reader=mountJournal({scene,trigger});
 document.getElementById('reader-back').innerHTML='← 返回小岛';
 function closeIsland(){if(parent!==window)parent.postMessage({type:'brook-close-reader'},location.origin);else location.href=new URL('island-3d/brook/',document.baseURI).href}
 document.getElementById('reader').addEventListener('close',closeIsland);
@@ -94,23 +93,6 @@ const history=params.get('view')==='history';
 const requested=params.get('date');
 const requestedTime=/^\d{4}-\d{2}-\d{2}$/.test(requested||'')?new Date(requested+'T00:00:00Z'):null;
 const requestedDay=requestedTime&&Number.isFinite(+requestedTime)&&requestedTime.toISOString().slice(0,10)===requested&&requested>='1940-01-01'?requested:null;
-async function openBook(){
-  let initial=requestedDay||localDateKey();
-  // History opens the most recent earlier published day, never a forced directory.
-  if(history){
-    try{
-      const config=await readJournalConfig();
-      if(config.mode==='plain'){
-        const response=await fetch(new URL('journal-data/ordinary/index.json',document.baseURI),{cache:'no-store',credentials:'same-origin'});
-        if(response.ok){
-          const index=await response.json();
-          const previous=(Array.isArray(index.entries)?index.entries:[]).filter(x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}\.json$/.test(x)).map(x=>x.slice(0,10)).filter(x=>x<initial).sort().at(-1);
-          if(previous)initial=previous;
-        }
-      }
-    }catch{/* The original reader handles unavailable publication data. */}
-  }
-  await reader.openDate(initial,trigger);
-}
-void openBook();
+const reader=mountJournal({scene,trigger,openArchive:history,publishedList:document.getElementById('brook-published-list')});
+void reader.openDate(requestedDay||localDateKey(),trigger);
 </script></body></html>
