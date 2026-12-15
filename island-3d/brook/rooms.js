@@ -1,7 +1,8 @@
 import * as T from 'three'
 import { makeSeasonProp } from './season-props.js?v=cloth1'
-import { createMat } from './mats.js?v=tuft2'
-import { makeCloth,makeRug,pillowColor,homeTheme } from './textiles.js?v=cloth1'
+import { createMat } from './mats.js?v=storybook1'
+import { makeStoryRug } from './storybook-rugs.js?v=1'
+import { makeCloth,pillowColor,homeTheme } from './textiles.js?v=cloth1'
 import {
   sin,
   cos,
@@ -433,7 +434,7 @@ export function room(id) {
     oval(g, 0xffb95a, x, y - 0.075, -2.4, 0.046, 0.064, 0.046, 9).material = glass
   }
   line(g, walnut, string, 0.014, 32)
-  const rug=makeRug(g,.04,.627,1.68)
+  const rug=makeStoryRug(g,.04,.627,home?'home':tea?'tea':'bank')
   propGroups.push(rug.mesh);themeUpdates.push(t=>rug.setTheme(t.style))
   if (home) {
     const bedModel=item(-2.536,-1.4,2.02,2.5),linenKit=bed(bedModel)

@@ -36,8 +36,10 @@ const mergeExpenseAdjustments=(d,a)=>{
  return validateLedger(d);
 };
 const monthNow=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const dateToday=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const receiptCSS="\n.dot-ledger .receipt-date{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:.75rem;margin:.75rem auto;max-width:25rem}\n.dot-ledger .receipt-date input{width:100%;min-width:0;max-width:100%;margin:0}\n.dot-ledger .receipt-paper{--teeth:8px;position:relative;isolation:isolate;box-sizing:border-box;margin:1.25rem auto 1.4rem;width:min(100%,26rem);padding:1.1rem clamp(.9rem,4vw,1.8rem) 1.4rem;background:#fff6de;color:#3f2c25;box-shadow:0 4px 14px #4d281c26;font-size:.9rem;line-height:1.55;overflow-wrap:anywhere}\n.dot-ledger .receipt-paper:before,.dot-ledger .receipt-paper:after{content:\"\";position:absolute;left:0;right:0;height:var(--teeth);background:linear-gradient(135deg,transparent 50%,#fff6de 50%) 0 0/16px 8px repeat-x,linear-gradient(225deg,transparent 50%,#fff6de 50%) 0 0/16px 8px repeat-x;pointer-events:none}\n.dot-ledger .receipt-paper:before{top:calc(-1 * var(--teeth) + 1px)}\n.dot-ledger .receipt-paper:after{bottom:calc(-1 * var(--teeth) + 1px);transform:rotate(180deg)}\n.dot-ledger .receipt-head{text-align:center;color:#96392f;display:grid;gap:.18rem;padding-bottom:.78rem;letter-spacing:.045em}\n.dot-ledger .receipt-head b{font-size:1.35rem}\n.dot-ledger .receipt-rule{border-top:1px dashed #b88c76;padding-top:.6rem;padding-bottom:.55rem}\n.dot-ledger .receipt-line{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:.64rem;align-items:baseline;margin:.18rem 0}\n.dot-ledger .receipt-line > :last-child{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}\n.dot-ledger .receipt-totals{font-weight:750;font-size:1rem}\n.dot-ledger .receipt-stamp{display:grid;place-items:center;box-sizing:border-box;margin:.7rem auto .55rem;width:4.1rem;height:4.1rem;border:3px double #a94a3f;border-radius:50%;color:#95382e;transform:rotate(-10deg);text-align:center;font-weight:700;font-size:.72rem;line-height:1.2;white-space:pre-line}\n.dot-ledger .receipt-foot{text-align:center;font-size:.75rem}\n@media(max-width:390px){.dot-ledger .receipt-line{gap:.38rem}.dot-ledger .receipt-paper{padding-inline:1rem}.dot-ledger .receipt-date{gap:.4rem}}\n";
 export function openDotLedger({open,body,panel}){
- let alive=true,data=null,busy=false,yearly=false,month=monthNow();
+ let alive=true,data=null,busy=false,yearly=false,receiptMode=false,day=dateToday(),month=monthNow();
  panel.addEventListener('close',()=>{alive=false;data=null;body.replaceChildren()},{once:true});
  function el(tag,t,p=body){const n=document.createElement(tag);if(t!==undefined)n.textContent=t;p.append(n);return n}
  function button(t,fn,p=body){const b=el('button',t,p);b.type='button';b.onclick=fn;return b}
@@ -47,7 +49,29 @@ export function openDotLedger({open,body,panel}){
  const cfg=await get('ledger-data/key.json',true)||await get('journal-data/vault/key.json');if(!alive)return;reset();el('p','输入私人账本密码');const form=el('form'),lab=el('label','账本密码',form),pass=el('input',undefined,lab);pass.type='password';pass.autocomplete='current-password';pass.required=true;const submit=el('button','解锁账本',form);submit.type='submit';submit.className='primary';
  form.onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;submit.disabled=true;const password=pass.value;pass.value='';try{const key=await unlockKey(cfg,password),bytes=new Uint8Array(await unseal(env,key,cfg.keyId,'entry',env.id));let decoded=bytes;try{if(env.compression==='gzip'){if(typeof DecompressionStream!=='function')throw Error('请更新浏览器以读取压缩账本');decoded=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}else if(env.compression!==undefined)throw Error('账本压缩格式不支持');if(alive){const legacy=validateLedger(decodeJson(decoded));const delta=await get('ledger-data/savings-adjustment.json?v=8000-1',true);if(!alive)return;if(delta){const clear=new Uint8Array(await unseal(delta,key,cfg.keyId,'entry',delta.id));try{data=mergeAdjustment(legacy,decodeJson(clear))}finally{clear.fill(0)}}else data=legacy;const posted=await get('ledger-data/expense-adjustment.json?v=20261215-1',true);if(!alive)return;if(posted){const local=new Uint8Array(await unseal(posted,key,cfg.keyId,'entry',posted.id));try{data=mergeExpenseAdjustments(data,decodeJson(local))}finally{local.fill(0)}}render()}}finally{decoded.fill(0);bytes.fill(0)}}catch(e){if(alive)status(e)}finally{busy=false;submit.disabled=false}};el('small','关闭账本即锁定，不在本机保存财务明文。')
  }catch(e){if(alive){reset();status(e);button('重试',load)}}}
- function render(){if(!alive||!data)return;reset();const tabs=el('div');tabs.className='ledger-tabs';for(const [v,t] of [[false,'月度'],[true,'年度']]){const b=button(t,()=>{yearly=v;render()},tabs);b.setAttribute('aria-pressed',String(v===yearly))}
+ function renderReceipt(){
+ const css=el('style');css.textContent=receiptCSS;
+ const lab=el('label','日期');lab.className='receipt-date';const input=el('input',undefined,lab);input.type='date';input.value=day;input.max=dateToday();input.onchange=()=>{if(/^\d{4}-\d{2}-\d{2}$/.test(input.value)&&input.value<=dateToday()){day=input.value;render()}else input.value=day};
+ const paper=el('article');paper.className='receipt-paper';paper.setAttribute('aria-label',day+' 的个人消费小票');
+ const top=el('header',undefined,paper);top.className='receipt-head';el('b','晴湾 · 每日小票',top);el('span',day.replaceAll('-',' / '),top);
+ const block=el('div',undefined,paper);block.className='receipt-rule';
+ const rows=data.entries.filter(e=>e.date===day&&e.scope==='personal'&&(e.type==='expense'||e.type==='refund'));
+ const nets=new Map();
+ function line(label,amount,isTotal=false){
+   const row=el('div',undefined,block);row.className='receipt-line'+(isTotal?' receipt-totals':'');el('span',label,row);el(isTotal?'strong':'span',amount,row)
+ }
+ if(!rows.length)el('p','这天没有已记录的个人消费。',block);
+ else {
+   for(const e of rows){const n=e.type==='refund'?-e.amount:e.amount;nets.set(e.currency,(nets.get(e.currency)||0)+n);line((e.type==='refund'?'退款 · ':'')+(e.note||e.category),money(n,e.currency))}
+   const rule=el('div',undefined,block);rule.className='receipt-rule';
+   for(const [c,n] of nets)line('本日净支出'+(nets.size>1?' · '+c:''),money(n,c),true);
+ }
+ const stamp=el('div','晴湾\n记账',paper);stamp.className='receipt-stamp';stamp.setAttribute('aria-hidden','true');
+ const foot=el('div','仅展示已记录的个人消费和退款。',paper);foot.className='receipt-foot';
+ }
+ function render(){if(!alive||!data)return;reset();const tabs=el('div');tabs.className='ledger-tabs';for(const [mode,t] of [['month','月度'],['year','年度'],['receipt','每日小票']]){const b=button(t,()=>{yearly=mode==='year';receiptMode=mode==='receipt';render()},tabs);b.setAttribute('aria-pressed',String(mode===(receiptMode?'receipt':yearly?'year':'month')))}
+ if(receiptMode){renderReceipt();return}
+
  const l=el('label',yearly?'年份':'月份'),p=el('input',undefined,l);p.type=yearly?'number':'month';p.value=yearly?month.slice(0,4):month;if(yearly){p.min='1900';p.max='2100'}p.onchange=()=>{if(yearly&&/^\d{4}$/.test(p.value)&&+p.value>=1900&&+p.value<=2100){month=p.value+month.slice(4);render()}else if(!yearly&&/^\d{4}-(0[1-9]|1[0-2])$/.test(p.value)){month=p.value;render()}};
  const prefix=yearly?month.slice(0,4):month,s=totals(data.entries,prefix),stats=el('div');stats.className='ledger-stats';
  if(!Object.keys(s.groups).length)el('p','本期暂无个人账单。',stats);

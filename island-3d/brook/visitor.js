@@ -30,6 +30,12 @@ const skin = 0xffc18a,
   hair = 0x653126,
   shoe = 0x733635,
   coffee = 0x38202a
+const FACE_KEYS=['roundness','eyes','blush']
+export const defaultFace=Object.freeze({roundness:52,eyes:54,blush:62})
+export function normalizeFace(look){
+  return Object.fromEntries(FACE_KEYS.map(k=>[k,typeof look?.[k]==='number'&&Number.isFinite(look[k])
+    ? Math.round(clamp(look[k],0,100)) : defaultFace[k]]))
+}
 export function resident(parent) {
   const root = group(parent),
     hips = group(root, 0, 0.437, 0),
@@ -37,12 +43,15 @@ export function resident(parent) {
   const suit = group(hips),
     cloth = group(hips),
     face = group(head),
+    cheeks=group(head),
+    features=group(head),
     hat = group(head),
     knit = group(head),
     pink = group(head),
     eyes = group(head),
     legs = [], knees = [],
     arms = [], elbows = []
+  const blushes=[], eyeShapes=[]
   const winter = group(hips), denim = group(hips), puffer=group(hips), clothes={dress:[suit,cloth],coat:[winter],overalls:[denim],snowday:[puffer]}
   const sleeves = {dress:[],coat:[],overalls:[],snowday:[]}, trousers=[], darkLegs=[], regularShoes=[]
   root.name='小岛女孩';hips.name='角色身体'
@@ -127,7 +136,7 @@ export function resident(parent) {
     box(puffer,piping,i*.171,.089,.136,.105,.027,.031,.012).rotation.z=i*-.32
   }
   oval(puffer,0x333641,0,.386,-.153,.203,.105,.096,18)
-  oval(face, skin, 0, 0, 0.025, 0.389, 0.368, 0.361, 32)
+  const skinShape=oval(features,skin,0,0,.025,.389,.368,.361,36)
   oval(face, hair, 0, 0.021, -0.052, 0.432, 0.429, 0.394, 32)
   for (let i of [-1, 1]) {
     const leg = group(hips, i * 0.103, -0.045, 0),
@@ -180,9 +189,18 @@ export function resident(parent) {
     pipe(suit, oak, [i * 0.176, 0.23, 0.079], [i * 0.136, 0.449, 0.018], 0.029)
     oval(face, skin, i * 0.38, -0.045, 0.045, 0.072, 0.083, 0.067, 12)
     oval(face, brass, i * 0.406, -0.116, 0.076, 0.027, 0.03, 0.03)
-    oval(eyes, coffee, i * 0.149, -0.015, 0.354, 0.043, 0.073, 0.032, 18)
-    oval(eyes, 0xffffff, i * 0.144, 0.013, 0.383, 0.014, 0.018, 0.008)
-    oval(face, 0xff8375, i * 0.223, -0.092, 0.308, 0.068, 0.033, 0.022, 16).rotation.y = i * 0.62
+    const eye=group(eyes,i*.149,-.019,.361)
+    eye.rotation.y=i*.16
+    oval(eye,coffee,0,0,0,.043,.073,.033,18)
+    oval(eye,0xfff8ec,-.009,.028,.031,.013,.016,.008,14)
+    oval(eye,0xb68469,.015,-.031,.027,.007,.009,.004,12)
+    pack(eye,false);eyeShapes.push([i,eye])
+    const cheek=group(cheeks,i*.223,-.101,.309)
+    cheek.rotation.y=i*.46
+    oval(cheek,0xff8f83,0,0,0,.069,.036,.027,20)
+    const strokes=group(cheek)
+    for(let k=-1;k<=1;k++)line(strokes,0xef7769,[[k*.023-.005,-.006,.025],[k*.023+.005,.009,.027]],.0034,5)
+    pack(strokes,false);blushes.push([i,cheek,strokes])
     line(
       face,
       hair,
@@ -210,11 +228,11 @@ export function resident(parent) {
     oval(face, hair, i * 0.337, -0.428, -0.035, 0.071, 0.09, 0.063)
   }
   line(
-    face,
+    features,
     0xa63e36,
     [
       [-0.05, -0.12, 0.36],
-      [0, -0.139, 0.362],
+      [0, -0.145, 0.365],
       [0.05, -0.12, 0.36],
     ],
     0.011,
@@ -315,7 +333,7 @@ export function resident(parent) {
   const scarfTail=box(scarf,0xe0a248,.14,.328,.174,.096,.219,.056,.024)
   scarfTail.rotation.z=.24
   for(let i=0;i<5;i++)pipe(scarf,wool,[.119+i*.017,.226,.177],[.115+i*.019,.199,.177],.008,.008,5)
-  for (let o of [face, hat, knit, pink, scarf, eyes, suit, cloth, winter, denim, puffer]) pack(o,false)
+  for (let o of [face, hat, knit, pink, scarf, suit, cloth, winter, denim, puffer]) pack(o,false)
   const mug=group(elbows[1],.012,-.182,.083)
   mug.name='手里的茶杯'
   cup(mug,0,0,0,.063)
@@ -333,6 +351,27 @@ export function resident(parent) {
   const clothPaint=paint.clone()
   cloth.children[0].material=clothPaint
   let outfit='dress', hatStyle='beret', scarfOn=false, action=null, phase=0
+  let faceStyle=normalizeFace()
+  function setFace(raw){
+    faceStyle=normalizeFace(raw)
+    const f=faceStyle, round=f.roundness/100, pupils=f.eyes/100, pinkness=f.blush/100
+    const w=mix(.946,1.085,round), h=mix(1.046,.970,round)
+    // Shape only the skin, never the hat, hair or earrings.
+    skinShape.scale.set(.389*w,.368*h,.361)
+    skinShape.position.y=mix(.010,-.009,round)
+    for(const [i,eye] of eyeShapes){
+      eye.position.x=i*mix(.142,.163,round)
+      eye.position.y=mix(-.013,-.026,round)
+      eye.scale.set(mix(.74,1.37,pupils),mix(.79,1.29,pupils),1)
+    }
+    for(const [i,cheek,strokes] of blushes){
+      cheek.position.x=i*mix(.207,.237,round)
+      cheek.visible=pinkness>0
+      cheek.scale.set(mix(.12,1.41,pinkness),mix(.17,1.43,pinkness),.78)
+      strokes.visible=pinkness>.42
+    }
+  }
+  setFace()
   function dress(c) {clothPaint.color.set(c)}
   function wear(id) {
     if(!Object.hasOwn(clothes,id))return false
@@ -416,7 +455,8 @@ export function resident(parent) {
       legs.forEach((l,i)=>{l.rotation.x=-1.40*b;knees[i].rotation.x=1.23*b;arms[i].rotation.x=-.29*b})
     }
   }
-  return {root,dress,wear,hat,headwear,setScarf,play,clearAction,step,get hatStyle(){return hatStyle},get scarfOn(){return scarfOn},get action(){return action?.name||null},
+  return {root,dress,wear,hat,headwear,setScarf,setFace,play,clearAction,step,get faceStyle(){return {...faceStyle}},get hatStyle(){return hatStyle},get scarfOn(){return scarfOn},get action(){return action?.name||null},
     get outfit(){return outfit},get pose(){return {height:hips.position.y,turn:hips.rotation.y,arm:arms[1].rotation.z,
       elbow:elbows[1].rotation.z,knee:knees[0].rotation.x,cup:mug.visible}}}
 }
+
