@@ -12,6 +12,8 @@ import {
   group,
   paint,
   box,
+  obj,
+  grid,
   oval,
   lathe,
   pipe,
@@ -36,11 +38,13 @@ export function resident(parent) {
     cloth = group(hips),
     face = group(head),
     hat = group(head),
+    knit = group(head),
+    pink = group(head),
     eyes = group(head),
     legs = [], knees = [],
     arms = [], elbows = []
-  const winter = group(hips), denim = group(hips), clothes={dress:[suit,cloth],coat:[winter],overalls:[denim]}
-  const sleeves = {dress:[],coat:[],overalls:[]}, trousers=[]
+  const winter = group(hips), denim = group(hips), puffer=group(hips), clothes={dress:[suit,cloth],coat:[winter],overalls:[denim],snowday:[puffer]}
+  const sleeves = {dress:[],coat:[],overalls:[],snowday:[]}, trousers=[], darkLegs=[], regularShoes=[]
   root.name='小岛女孩';hips.name='角色身体'
   const berry=0xd15754, wool=0xffeac5, berryDark=0x924049, blue=0x377799, blueTrim=0xaacdd6, yellow=0xf0b75d
   lathe(winter,berry,0,-.123,0,[[0,0],[.253,.012],[.28,.043],[.267,.149],[.229,.33],[.21,.406],[.129,.472],[0,.472]],28)
@@ -48,11 +52,12 @@ export function resident(parent) {
   oval(winter,wool,0,.39,.038,.194,.079,.158,18)
   box(winter,berryDark,0,.147,.223,.038,.376,.04,.017)
   for(let y of [.04,.161,.278]){
-    box(winter,wool,0,y,.245,.135,.028,.027,.013)
-    oval(winter,oak,.045,y,.264,.029,.019,.017,10)
+    const front=y<.1?.278:y<.2?.268:.24
+    box(winter,wool,0,y,front,.135,.028,.026,.012)
+    oval(winter,oak,.045,y,front+.018,.029,.019,.017,10)
   }
   for(let i of [-1,1]){
-    const pocket=box(winter,berryDark,.149*i,.04,.178,.095,.102,.042,.023)
+    const pocket=box(winter,berryDark,.145*i,.04,.223,.094,.099,.045,.021)
     pocket.rotation.y=i*.34; pocket.rotation.z=i*.1
   }
   oval(winter,wool,0,.355,-.14,.174,.128,.091,15)
@@ -64,7 +69,7 @@ export function resident(parent) {
     pipe(denim,blue,[i*.101,.26,.174],[i*.124,.394,.078],.032,.031,9)
     pipe(denim,blue,[i*.124,.394,.078],[i*.116,.257,-.136],.031,.035,9)
     oval(denim,brass,i*.10,.29,.19,.024,.021,.017,10)
-    box(denim,blueTrim,i*.152,.068,.114,.058,.06,.033,.013).rotation.y=i*.32
+    box(denim,blueTrim,i*.152,.068,.146,.061,.069,.033,.013).rotation.y=i*.32
   }
   oval(suit, cream, 0, 0.23, 0, 0.192, 0.254, 0.151, 16)
   lathe(
@@ -100,6 +105,28 @@ export function resident(parent) {
   box(suit, shoe, 0, 0.216, -0.231, 0.293, 0.254, 0.116, 0.05)
   box(suit, 0xdf803f, 0, 0.267, -0.275, 0.286, 0.136, 0.053, 0.025)
   oval(suit, brass, 0, 0.221, -0.315, 0.036, 0.036, 0.016)
+  // Real-life winter outfit, simplified into the island's proportions. No photos or logos in the model.
+  const parka=0x252833, piping=0x484b56, blackPants=0x252630, snowBoot=0x473e40
+  oval(puffer,0xeee2d6,0,.234,.01,.193,.236,.163,18)
+  lathe(puffer,0x803143,0,.384,.022,[[.113,0],[.157,.011],[.15,.078],[.116,.095]],24)
+  for(let j=0;j<6;j++){
+    const bottom=-.224+j*.108
+    const width=[.238,.246,.25,.251,.247,.226][j]
+    const gap=[.22,.24,.25,.28,.38,.57][j]
+    obj(puffer,grid(38,8,(u,v)=>{
+      const a=gap+u*(tau-2*gap), pill=.92+.115*sin(PI*v)
+      const lift=j===5?.053*Math.abs(cos(a))**4:0
+      return [width*pill*sin(a),bottom+v*.113+lift, width*pill*.83*cos(a)-.022,
+        tint(parka,.80+.50*sin(PI*v)+.13*cos(a*3+j*.45))]
+    }),0xffffff)
+  }
+  for(const i of [-1,1]){
+    line(puffer,piping,[[i*.052,-.218,.168],[i*.063,-.01,.184],[i*.082,.22,.176],[i*.137,.417,.138]],.014,11)
+    oval(puffer,0x343644,i*.173,.374,-.088,.094,.132,.118,16)
+    for(const y of [-.16,.03,.24])oval(puffer,0x777984,i*.072,y,.208,.012,.014,.009,8)
+    box(puffer,0x373a46,i*.171,.089,.136,.105,.027,.031,.012).rotation.z=i*-.32
+  }
+  oval(puffer,0x333641,0,.386,-.153,.203,.105,.096,18)
   oval(face, skin, 0, 0, 0.025, 0.389, 0.368, 0.361, 32)
   oval(face, hair, 0, 0.021, -0.052, 0.432, 0.429, 0.394, 32)
   for (let i of [-1, 1]) {
@@ -118,8 +145,19 @@ export function resident(parent) {
     const pantsTop=group(leg), pantsBottom=group(knee)
     oval(pantsTop,blue,0,-.057,0,.099,.118,.092,14)
     oval(pantsBottom,blue,0,-.043,0,.085,.097,.08,14)
-    pipe(pantsBottom,blueTrim,[0,-.112,0],[0,-.084,0],.081,.084,14)
+    pipe(pantsBottom,blueTrim,[0,-.130,0],[0,-.103,0],.090,.094,16)
     trousers.push(pantsTop,pantsBottom)
+    regularShoes.push(shin)
+    const darkTop=group(leg), darkBottom=group(knee), boot=group(knee)
+    oval(darkTop,blackPants,0,-.064,0,.09,.102,.088,14)
+    lathe(darkBottom,blackPants,0,-.098,0,[[0,0],[.072,0],[.081,.025],[.087,.105],[.075,.154],[0,.156]],18)
+    // Cropped black trousers, a visible bare ankle, then a low-cut snow boot.
+    pipe(boot,skin,[0,-.145,0],[0,-.076,0],.064,.068,12)
+    oval(boot,snowBoot,0,-.179,.031,.105,.073,.14,16)
+    oval(boot,0x312c31,0,-.220,.032,.108,.037,.143,16)
+    oval(boot,0x79686a,0,-.132,.007,.074,.019,.077,14)
+    box(boot,0x9c8885,0,-.15,.091,.098,.026,.032,.012)
+    darkLegs.push(darkTop,darkBottom,boot)
     oval(bareArm, skin, i*.020, -.046, 0, .058, .094, .061, 12)
     oval(bareArm, skin, i*.036, -.13, .013, .068, .079, .07, 12)
     const oldSleeve=group(arm), jacket=group(arm), cuffs=group(elbow), shirt=group(arm)
@@ -128,8 +166,15 @@ export function resident(parent) {
     oval(cuffs,berry,i*.017,-.042,0,.092,.078,.087,14)
     pipe(cuffs,wool,[i*.024,-.101,0],[i*.020,-.078,0],.086,.091,12)
     oval(shirt,yellow,i*.021,-.045,0,.101,.089,.097,14)
+    const downSleeve=group(arm), downCuff=group(elbow)
+    for(let j=0;j<3;j++){
+      const g=j<2?downSleeve:downCuff, y=j<2?-.017-j*.062:-.040
+      oval(g,tint(parka,1+.10*(j%2)),i*.026,y,0,.106-j*.008,.066,.101-j*.006,14)
+    }
+    pipe(downCuff,piping,[i*.023,-.113,0],[i*.022,-.090,0],.076,.082,14)
+    sleeves.snowday.push(downSleeve,downCuff)
     sleeves.dress.push(oldSleeve); sleeves.coat.push(jacket,cuffs); sleeves.overalls.push(shirt)
-    for(const g of [thigh,shin,pantsTop,pantsBottom,bareArm,oldSleeve,jacket,cuffs,shirt])pack(g,false)
+    for(const g of [thigh,shin,pantsTop,pantsBottom,bareArm,oldSleeve,jacket,cuffs,shirt,darkTop,darkBottom,boot,downSleeve,downCuff])pack(g,false)
     oval(suit, cream, i * 0.081, 0.363, 0.114, 0.092, 0.056, 0.048, 12)
     for (let y of [0.186, 0.257]) oval(suit, brass, 0.074 * i, y, 0.148, 0.021, 0.021, 0.017)
     pipe(suit, oak, [i * 0.176, 0.23, 0.079], [i * 0.136, 0.449, 0.018], 0.029)
@@ -224,7 +269,45 @@ export function resident(parent) {
   oval(hat, oak, 0, 0.516, 0, 0.049, 0.071, 0.04)
   flower(hat, 0.324, 0.325, 0.341, 0.114, cream, 1.36, 7)
   for (let i of [1, 2]) petal(hat, 0x53995b, 0.372, 0.384, 0.248, 0.113, i, -0.8)
-  for (let o of [face, hat, eyes, suit, cloth, winter, denim]) pack(o,false)
+  knit.rotation.z=-.095
+  lathe(knit,0x749a89,0,.19,-.015,[[.405,.012],[.46,.028],[.454,.126],[.408,.232],
+    [.303,.339],[.152,.394],[0,.412]],32)
+  lathe(knit,0xa4c0a5,0,.19,-.015,[[.414,.014],[.466,.027],[.467,.094],[.443,.113]],32)
+  for(let i=0;i<26;i++){
+    const a=i*tau/26
+    pipe(knit,0x92b39b,[.452*sin(a),.216,.452*cos(a)-.015],[.454*sin(a),.285,.454*cos(a)-.015],.012,.015,6)
+  }
+  oval(knit,wool,0,.654,-.018,.126,.115,.125,14)
+  for(let i=0;i<8;i++){
+    const a=i*tau/8
+    oval(knit,cream,.067*sin(a),.664,.063*cos(a)-.018,.073,.076,.071,10)
+  }
+  const yarn=0xf0acb2, rib=0xf7bbc1, bit=0xefd5ba
+  pink.rotation.z=-.018
+  lathe(pink,yarn,0,.157,-.009,[[.411,0],[.465,.014],[.459,.151],[.42,.272],[.339,.366],[.207,.426],[.063,.49],[0,.49]],38)
+  lathe(pink,rib,0,.102,.008,[[.398,.002],[.459,.015],[.479,.091],[.461,.157],[.447,.168]],38)
+  lathe(pink,bit,0,.354,-.009,[[.435,0],[.431,.087],[.409,.111]],36)
+  for(let i=0;i<34;i++){
+    const a=i*tau/34, cy=cos(a),sy=sin(a)
+    pipe(pink,tint(rib,.94+(i%3)*.046),[sy*.46,.138,cy*.46+.008],[sy*.467,.248,cy*.467+.008],.013,.014,6)
+    if(i%3!==0){
+      const p=oval(pink,(i%3===1)?0xd96788:0x91a5c7,sy*.426,.397,cy*.426-.009,.028,.022,.008,8)
+      p.rotation.y=a
+    }
+  }
+  for(const i of [-1,1]){
+    oval(pink,yarn,i*.404,.099,.042,.104,.192,.118,15).rotation.z=-i*.22
+    line(pink,rib,[[i*.422,-.048,.143],[i*.383,-.24,.197],[i*.338,-.45,.20],[i*.286,-.635,.249]],.027,16,8)
+    oval(pink,rib,i*.286,-.634,.249,.031,.047,.028,8)
+  }
+  const badge=box(pink,0xffe7ac,0,.228,.480,.147,.05,.016,.009);badge.rotation.z=-.04
+  line(pink,0xa98b66,[[-.046,.230,.493],[-.019,.225,.494],[.018,.230,.494],[.044,.225,.493]],.004,5,5)
+  const scarf=group(hips)
+  lathe(scarf,0xdc9a42,0,.427,0,[[.121,0],[.194,.012],[.198,.067],[.16,.105],[.121,.103]],24)
+  const scarfTail=box(scarf,0xe0a248,.14,.328,.174,.096,.219,.056,.024)
+  scarfTail.rotation.z=.24
+  for(let i=0;i<5;i++)pipe(scarf,wool,[.119+i*.017,.226,.177],[.115+i*.019,.199,.177],.008,.008,5)
+  for (let o of [face, hat, knit, pink, scarf, eyes, suit, cloth, winter, denim, puffer]) pack(o,false)
   const mug=group(elbows[1],.012,-.182,.083)
   mug.name='手里的茶杯'
   cup(mug,0,0,0,.063)
@@ -233,7 +316,7 @@ export function resident(parent) {
   const shadeGround=shade(root, 0, .028, 0, .94, .689, .67)
   const clothPaint=paint.clone()
   cloth.children[0].material=clothPaint
-  let outfit='dress', action=null, phase=0
+  let outfit='dress', hatStyle='beret', scarfOn=false, action=null, phase=0
   function dress(c) {clothPaint.color.set(c)}
   function wear(id) {
     if(!Object.hasOwn(clothes,id))return false
@@ -242,9 +325,16 @@ export function resident(parent) {
       for(const item of [...clothes[name],...sleeves[name]])item.visible=name===id
     }
     for(const item of trousers)item.visible=id==='overalls'
+    for(const item of darkLegs)item.visible=id==='snowday'
+    for(const item of regularShoes)item.visible=id!=='snowday'
     return true
   }
-  dress(0x287f80);wear('dress')
+  function headwear(id){
+    if(!['beret','knit','pink','none'].includes(id))return false
+    hatStyle=id;hat.visible=id==='beret';knit.visible=id==='knit';pink.visible=id==='pink';return true
+  }
+  function setScarf(on){scarfOn=!!on;scarf.visible=scarfOn}
+  dress(0x287f80);wear('dress');headwear('beret');setScarf(false)
   const actions={wave:1.52,jump:1.0,twirl:1.57,sip:2.55,sit:Infinity}
   function play(name,time){
     if(!Object.hasOwn(actions,name))return false
@@ -258,12 +348,13 @@ export function resident(parent) {
     const walking = dist > .00008, gait = walking ? sin(phase) : 0
     hips.position.y = .437+(walking?.055*abs(gait):.012*sin(t*2.4))
     hips.rotation.set(walking?.065:0,0,0)
+    head.position.set(0,.641,0)
     head.rotation.set(0,0,.044*sin(t*1.6)+.045*gait)
     eyes.scale.y=t%4.6<.12?.08:1
     mug.visible=false;shadeGround.visible=action?.name!=='sit'
     legs.forEach((leg,i)=>{
       const sign=i?1:-1
-      leg.rotation.set(sign*gait*.735,0,0)
+      leg.rotation.set(sign*gait*(outfit==='snowday'?.51:.735),0,0)
       knees[i].rotation.set(walking?Math.max(0,-sign*gait*.24):0,0,0)
       arms[i].rotation.set(-leg.rotation.x*.87+.05*sin(t*2.15),0,sign*.05)
       elbows[i].rotation.set(-.09,0,0)
@@ -289,10 +380,11 @@ export function resident(parent) {
       head.rotation.z=.105*b
     }else if(action.name==='sip'){
       const sip=smooth(.28,.88,age)*(1-smooth(1.62,2.2,age))
-      arms[1].rotation.set(-.85*b-.34*sip,-.44*b,.15*b)
-      elbows[1].rotation.set(-.69*b-.68*sip,-.19*b,-.16*b)
-      head.rotation.x=.15*sip;head.rotation.z=-.10*sip
-      mug.rotation.x=1.36*b+.30*sip
+      arms[1].rotation.set(-.72*b-.62*sip,-.01*b,-.05*b)
+      elbows[1].rotation.set(-.24*b+.13*sip,.01*b,-.12*b-.18*sip)
+      head.rotation.x=.23*sip;head.rotation.z=-.035*sip
+      head.position.y-=.041*sip
+      mug.rotation.x=.96*b+.65*sip
       mug.visible=age>.15&&age<2.35
     }else if(action.name==='sit'){
       hips.position.y=mix(.437,.532,b)
@@ -300,7 +392,7 @@ export function resident(parent) {
       legs.forEach((l,i)=>{l.rotation.x=-1.40*b;knees[i].rotation.x=1.23*b;arms[i].rotation.x=-.29*b})
     }
   }
-  return {root,dress,wear,hat,play,clearAction,step,get action(){return action?.name||null},
+  return {root,dress,wear,hat,headwear,setScarf,play,clearAction,step,get hatStyle(){return hatStyle},get scarfOn(){return scarfOn},get action(){return action?.name||null},
     get outfit(){return outfit},get pose(){return {height:hips.position.y,turn:hips.rotation.y,arm:arms[1].rotation.z,
       elbow:elbows[1].rotation.z,knee:knees[0].rotation.x,cup:mug.visible}}}
 }

@@ -8,11 +8,26 @@
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./island.css?v=time-mail1" />
     <style>
-    .wardrobe-options{display:grid;gap:.45rem;margin:.45rem 0}
-    #content .wardrobe-options button{display:grid;gap:.12rem;text-align:left;width:100%;margin:0}
-    #content .wardrobe-options button.selected{outline:2px solid #439786;outline-offset:-2px;background:#fff2c6}
-    #content .wardrobe-options small{opacity:.84;line-height:1.2}
-    #content .row[hidden]{display:none}
+    dialog.closet-window{width:min(720px,calc(100vw - 20px));max-width:none}
+    .closet-play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:14px}
+    .closet-view{position:relative;min-width:0}
+    .closet-stage{height:300px;width:100%;overflow:hidden;background:radial-gradient(ellipse at 52% 73%,#fbdfb1 8%,#fff3d8 45%,#e9eee2 100%);border-radius:18px;border:1px solid #dbbc8b;touch-action:none}
+    .closet-stage canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+    .closet-stage canvas:active{cursor:grabbing}
+    #content .closet-rotate{position:absolute;top:12px;right:10px;width:auto;margin:0;padding:.32rem .55rem;font-size:.78rem}
+    .closet-tabs,.closet-footer,.closet-colors{display:flex;gap:.38rem}
+    #content .closet-tabs button,#content .closet-footer button{width:auto;flex:1;margin:0}
+    .closet-list{display:grid;gap:.36rem;margin:.5rem 0}
+    #content .closet-choice{display:flex;gap:.55rem;align-items:center;text-align:left;width:100%;margin:0;padding:.47rem .59rem}
+    #content .closet-choice strong,#content .closet-choice small{display:block}
+    #content .closet-choice small{font-size:.75rem;line-height:1.25}
+    #content .closet-choice.selected,#content .closet-tabs .selected{outline:2px solid #439786;outline-offset:-2px;background:#fff2c6}
+    .closet-tone{width:1.22rem;height:1.22rem;border:1px solid #805e45;border-radius:46%;flex-shrink:0}
+    #content .closet-colors{margin:.48rem 0}
+    #content .closet-colors[hidden]{display:none}
+    #content .closet-colors .swatch{width:32px;height:32px;margin:0;padding:0;min-width:0}
+    #content .closet-note,#content .closet-helpline{margin:.5rem 0 0;color:#69513a;font-size:.76rem;line-height:1.38}
+    @media(max-width:550px){.closet-play{grid-template-columns:1fr;gap:8px}.closet-stage{height:206px}}
     </style>
     <script type="importmap">
       { "imports": { "three": "../vendor/three.module.min.js" } }
@@ -86,7 +101,7 @@
     </dialog>
     <div id="loading"><span>花溪小岛</span><small>正在沿着溪流回家…</small></div>
     <script type="module">
-      import('./game.js?v=wardrobe1').catch((error) => {
+      import('./game.js?v=boutique1').catch((error) => {
         document.querySelector('#loading small').textContent =
           '暂时无法进入，请确认已开启 WebGL 2 并刷新页面。'
         console.error(error)

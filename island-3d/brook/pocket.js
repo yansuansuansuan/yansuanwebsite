@@ -1,3 +1,4 @@
+import {dressUp,putOn,shades,styles} from './closet.js?v=1'
 import {openDotLedger} from './dot-ledger.js?v=2'
 const icons = {
   map: '<path fill="#e7b562" d="m2 8 11-4 12 4 12-4v27l-11 5-13-5-11 5z"/><path fill="#8fb971" d="m2 8 11-4v27L2 36zm23 0 12-4v27l-12 5z"/><path stroke="#fff8d6" stroke-width="3" d="M4 27q12-13 16-3t15-2"/><path fill="#e96846" d="M12 13a8 8 0 1116 0q0 5-8 13-8-8-8-13Z"/><circle cx="20" cy="13" r="3" fill="#fff7ca"/>',
@@ -64,21 +65,27 @@ export function notify(s) {
 }
 export function pocket({ sites, visitor, travel, overview, leave, act, stop, toggle, follow, weatherInfo, perform, redraw, calendarNow, noteDate, travelTime, luckyTime }) {
   for (const el of document.querySelectorAll('[data-icon]')) el.innerHTML = svg(el.dataset.icon)
-  const colors = ['#208681', '#c64345', '#985590', '#385b98', '#e48a31']
-  const dresses = ['松石绿', '莓果红', '紫丁香', '雾海蓝', '蜜橘黄']
-  const wear = (i) => {
-    visitor.dress(colors[i])
-    visitor.wear(read('outfit')||'dress')
-    visitor.hat.visible = read('hat') !== 'off'
+  let disposeCloset=null
+  const dispose=()=>{disposeCloset?.();disposeCloset=null;panel.classList.remove('closet-window')}
+  function getLook() {
+    try{
+      const v=JSON.parse(read('look')||'null')
+      if(v&&styles.some(x=>x.id===v.outfit)&&shades.some(x=>x[1]===v.color)&&['beret','none','knit','pink'].includes(v.hat))
+        return {...v,scarf:!!v.scarf}
+    }catch{}
+    return {outfit:styles.some(x=>x.id===read('outfit'))?read('outfit'):'dress',
+      color:shades.some(x=>x[1]===read('color'))?read('color'):shades[0][1],hat:read('hat')==='off'?'none':'beret',scarf:false}
   }
-  wear(Math.max(0, colors.indexOf(read('color'))))
+  let look=getLook()
+  putOn(visitor,look)
   $('close').onclick = () => panel.close()
-  panel.addEventListener('close',()=>{body.replaceChildren();body.classList.remove('dot-ledger','book-frame');panel.classList.remove('ledger-window','book-window')})
+  panel.addEventListener('close',()=>{if(panel.open)return;dispose();body.replaceChildren();body.classList.remove('dot-ledger','book-frame');panel.classList.remove('ledger-window','book-window')})
   window.addEventListener('message',e=>{const frame=body.querySelector('iframe');if(e.origin===location.origin&&e.source===frame?.contentWindow&&e.data?.type==='brook-close-reader')panel.close()})
   panel.onclick = (e) => {
     if (e.target === panel) panel.close()
   }
   function open(title) {
+    dispose()
     stop()
     body.replaceChildren()
     body.classList.remove('dot-ledger','book-frame')
@@ -128,45 +135,12 @@ export function pocket({ sites, visitor, travel, overview, leave, act, stop, tog
       for (let s of ['茉莉花茶', '桂花乌龙', '蜂蜜热牛奶'])
         button(s, () => {panel.close();perform('sip')}, 'tea')
     } else if (key === 'outfit') {
-      open('试衣镜')
-      const styles=[
-        ['dress','花溪连衣裙','原来的小裙子，保留五个颜色。'],
-        ['coat','莓红冬大衣','毛领、厚袖、木扣和两个大口袋。'],
-        ['overalls','丹宁背带裤','姜黄衬衣、背带和双管裤脚。']
-      ]
-      const cards=add('div','','wardrobe-options')
-      const choices=[]
-      const colorsRow=add('div','','row')
-      for(const [id,title,detail] of styles){
-        const card=document.createElement('button')
-        card.type='button'
-        const name=document.createElement('strong');name.textContent=title
-        const note=document.createElement('small');note.textContent=detail
-        card.append(name,note);cards.append(card);choices.push([id,card])
-        card.onclick=()=>{
-          visitor.wear(id);write('outfit',id);update();redraw()
-        }
-      }
-      function update(){
-        for(const [id,card] of choices){
-          const selected=visitor.outfit===id
-          card.classList.toggle('selected',selected);card.setAttribute('aria-pressed',String(selected))
-        }
-        colorsRow.hidden=visitor.outfit!=='dress'
-      }
-      const swatches=colors.map((color,i)=>{
-        const b=document.createElement('button')
-        b.type='button';b.className='swatch';b.setAttribute('aria-label',dresses[i]);b.style.background=color
-        b.onclick=()=>{write('color',color);visitor.dress(color);swatches.forEach(o=>o.classList.toggle('selected',o===b));redraw()}
-        b.classList.toggle('selected',(read('color')||colors[0])===color); colorsRow.append(b);return b
-      })
-      update()
-      const hat=button(visitor.hat.visible?'摘下贝雷帽':'戴上贝雷帽',()=>{
-        visitor.hat.visible=!visitor.hat.visible;write('hat',visitor.hat.visible?'on':'off')
-        hat.textContent=visitor.hat.visible?'摘下贝雷帽':'戴上贝雷帽'
-        redraw()
-      })
-      button('穿好了',()=>panel.close(),null,'primary')
+      open('晴湾衣橱')
+      panel.classList.add('closet-window')
+      disposeCloset=dressUp(body,look,next=>{
+        if(!write('look',JSON.stringify(next)))return
+        look=next;putOn(visitor,look);panel.close();redraw()
+      },()=>panel.close())
     } else if (key === 'bank') {
       openDotLedger({open,body,panel})
     } else if (key === 'note' || key === 'archive') {
