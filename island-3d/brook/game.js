@@ -1,3 +1,4 @@
+import { createSnowTerrain } from './snow-terrain.js?v=1'
 import { weatherMoments } from './lived-weather.js?v=known1'
 import { knownPlaces } from './known-place.js?v=1'
 import { surfaceSnowLevel, showSurfaceSnow, excludeSnowFromPicking } from './snow.js?v=lived1'
@@ -22,7 +23,6 @@ import {
   v,
   clamp,
   mix,
-  smooth,
   reset,
   group,
   worldTime,
@@ -149,14 +149,11 @@ const historyClock=createTimeMailbox({
   clear:()=>{if(liveState)setWuhan(liveState);else $('return-now').hidden=true},
 })
 $('return-now').onclick=()=>historyClock.now()
-let world = { phase: 'day', kind: 'unknown', strength: null, cover:'unknown', cloud:null, surfaceLevel:0, preview: false, look:null, timeKey:'' },
-  groundOriginal = soil.geometry.getAttribute('color').array.slice()
+let world = { phase: 'day', kind: 'unknown', strength: null, cover:'unknown', cloud:null, surfaceLevel:0, preview: false, look:null, timeKey:'' }
 const meadow=out.children.find(x=>x.name==='grass')?.children.find(m=>m.isMesh)
-const grassBase=meadow&&{
-  p:meadow.geometry.attributes.position.array.slice(),
-  c:meadow.geometry.attributes.color.array.slice()
-}
-let surfaceMask=null, groundY=null, previousSnow=0, seated=false
+const snowTerrain=createSnowTerrain({soil,meadow,path,bank})
+const walkHeight=(x,z)=>ground(x,z)+(onBridge(x,z)?0:snowTerrain.lift(x,z))
+let seated=false
 let locked = false,
   hovering = null,
   wide = false,
@@ -217,42 +214,6 @@ function lighting(n) {
   ui.showNight(n,world.preview)
 }
 // Keep snow on land, independent of whether flakes are falling. Paths and low banks retain some colour.
-function paintSnow(cover,depth){
-  const colors=soil.geometry.attributes.color, p=soil.geometry.attributes.position
-  const density=cover==='deep'?1:cover==='settled'?clamp(.87+(depth-3)*.022,.87,1):cover==='dusting'?.62:0
-  if(density===previousSnow)return
-  previousSnow=density
-  if(!surfaceMask){
-    surfaceMask=new Float32Array(p.count);groundY=new Float32Array(p.count)
-    for(let i=0;i<p.count;i++){
-      const x=p.getX(i), y=p.getY(i), z=p.getZ(i);groundY[i]=y
-      const green=clamp(.32+4*(groundOriginal[i*3+1]-groundOriginal[i*3]),.15,1)
-      const beach=clamp((bank(x,z)-.22)*2.45,0,1), away=smooth(-.24,.56,path(x,z))
-      surfaceMask[i]=beach*mix(.21,.98,Math.max(away,green*.76))
-    }
-  }
-  const pale=new T.Color(0xf6fbff), c=colors.array
-  for(let i=0,k=0;i<p.count;i++,k+=3){
-    const x=p.getX(i), z=p.getZ(i)
-    const ripple=.89+.052*sin(x*2.37+z*1.42)+.052*cos(x*1.21-z*1.4)
-    const mass=density*surfaceMask[i]
-    const a=clamp(mass*ripple*1.16,0,.995)
-    c[k]=mix(groundOriginal[k],pale.r,a);c[k+1]=mix(groundOriginal[k+1],pale.g,a);c[k+2]=mix(groundOriginal[k+2],pale.b,a)
-    p.setY(i,groundY[i]+mass**2*(.023+.045*ripple))
-  }
-  colors.needsUpdate=true;p.needsUpdate=true;soil.geometry.computeVertexNormals()
-  if(grassBase){
-    const g=meadow.geometry.attributes
-    const soften=density*.72
-    for(let j=0;j<grassBase.p.length;j+=3){
-      g.position.array[j+1]=grassBase.p[j+1]-density*.08
-      g.color.array[j]=mix(grassBase.c[j],pale.r,soften)
-      g.color.array[j+1]=mix(grassBase.c[j+1],pale.g,soften)
-      g.color.array[j+2]=mix(grassBase.c[j+2],pale.b,soften)
-    }
-    g.position.needsUpdate=true;g.color.needsUpdate=true
-  }
-}
 function setWuhan(s) {
   const kind=s.weather?.kind||'unknown', phase=s.phase, strength=s.weather?.strength||null
   const cover=s.weather?.cover||'unknown', depth=s.weather?.depth, cloud=s.weather?.cloud??null
@@ -275,7 +236,7 @@ function setWuhan(s) {
   document.body.dataset.wuhanSource=s.source
   document.body.dataset.precipitation=strength||'normal'
   document.body.dataset.snowCover=cover
-  if(world.cover!==cover||world.depth!==depth)paintSnow(cover,depth??0)
+  if(world.cover!==cover||world.depth!==depth)snowTerrain.apply(cover,depth??0)
   const surfaceLevel=surfaceSnowLevel(cover,kind,s.weather?.temperature)
   if(world.surfaceLevel!==surfaceLevel)showSurfaceSnow(surfaceLevel)
   if(world.kind!==kind||world.strength!==strength){
@@ -349,7 +310,7 @@ function followPlayer() {
   manual = true
   distance = compact() ? 14.62 : 11.76
   pitch = 0.459
-  focus.set(pos.x, ground(pos.x, pos.z) + 1.06, pos.z)
+  focus.set(pos.x, walkHeight(pos.x, pos.z) + 1.06, pos.z)
 }
 function positionCamera() {
   if (active) {
@@ -381,7 +342,7 @@ function positionCamera() {
       for (let t = 0.25; t < distance; t += 0.3) {
         let x = mix(pos.x, camera.position.x, t / distance),
           z = mix(pos.z, camera.position.z, t / distance)
-        let y = mix(ground(pos.x, pos.z) + 1, camera.position.y, t / distance)
+        let y = mix(walkHeight(pos.x, pos.z) + 1, camera.position.y, t / distance)
         if (y > 6.5) break
         if (abs(x - s.x) < 2.65 && abs(z - s.z) < 2.08 && y < s.y + 5.12 - abs(z - s.z) * 0.72) {
           occludes = true
@@ -584,7 +545,7 @@ function advance(dt) {
     }
   }
   if (!active && tracking) {
-    let dest = v(pos.x, ground(pos.x, pos.z) + 1.07, pos.z)
+    let dest = v(pos.x, walkHeight(pos.x, pos.z) + 1.07, pos.z)
     focus.lerp(dest, 1 - Math.exp(-5.68 * dt))
     if (focus.distanceToSquared(dest) < 0.0001) focus.copy(dest)
   }
@@ -592,7 +553,7 @@ function advance(dt) {
 }
 function draw() {
   worldTime.value = clock
-  visitor.root.position.set(seated?benchX:pos.x,seated?level(benchX,benchZ):active?.id?0.052:ground(pos.x,pos.z)+0.016,seated?benchZ:pos.z)
+  visitor.root.position.set(seated?benchX:pos.x,seated?level(benchX,benchZ):active?.id?0.052:walkHeight(pos.x,pos.z)+0.016,seated?benchZ:pos.z)
   let current = positionCamera()
   marker.scale.setScalar(1 + 0.08 * sin(7 * clock))
   const precipitation=['snow','rain','storm'].includes(world.kind)
@@ -758,6 +719,7 @@ if (review) {
     bench,
     tap,
     weather:setWuhan,
+    snowTerrain,
     enter,
     leave,
     pass,
