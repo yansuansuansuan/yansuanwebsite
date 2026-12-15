@@ -1,4 +1,4 @@
-import {dressUp,putOn,shades,styles} from './closet.js?v=storyface1'
+import {dressUp,putOn,shades,styles} from './closet.js?v=storyface2'
 import {mountHealthLog} from './health-log.js?v=1'
 import {openDotLedger} from './dot-ledger.js?v=receipt1'
 const icons = {

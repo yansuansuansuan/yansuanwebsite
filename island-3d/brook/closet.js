@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {resident,normalizeFace,defaultFace} from './visitor.js?v=catknit1'
+import {resident,normalizeFace,defaultFace} from './visitor.js?v=facev2'
 
 export const styles=[
   {id:'snowday',name:'雪天 OOTD',desc:'粉色猫耳帽、拉好拉链的黑羽绒服、黑裤和浅卡其短靴',tone:'#323846'},

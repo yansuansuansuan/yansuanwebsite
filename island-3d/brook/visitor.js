@@ -136,7 +136,8 @@ export function resident(parent) {
     box(puffer,piping,i*.171,.089,.136,.105,.027,.031,.012).rotation.z=i*-.32
   }
   oval(puffer,0x333641,0,.386,-.153,.203,.105,.096,18)
-  const skinShape=oval(features,skin,0,0,.025,.389,.368,.361,36)
+  const skinShape=group(head)
+  oval(skinShape,skin,0,0,.025,.389,.368,.361,36);pack(skinShape,false)
   oval(face, hair, 0, 0.021, -0.052, 0.432, 0.429, 0.394, 32)
   for (let i of [-1, 1]) {
     const leg = group(hips, i * 0.103, -0.045, 0),
@@ -197,7 +198,8 @@ export function resident(parent) {
     pack(eye,false);eyeShapes.push([i,eye])
     const cheek=group(cheeks,i*.223,-.101,.309)
     cheek.rotation.y=i*.46
-    oval(cheek,0xff8f83,0,0,0,.069,.036,.027,20)
+    const tintLayer=group(cheek)
+    oval(tintLayer,0xff8f83,0,0,0,.069,.036,.027,20);pack(tintLayer,false)
     const strokes=group(cheek)
     for(let k=-1;k<=1;k++)line(strokes,0xef7769,[[k*.023-.005,-.006,.025],[k*.023+.005,.009,.027]],.0034,5)
     pack(strokes,false);blushes.push([i,cheek,strokes])
@@ -333,7 +335,7 @@ export function resident(parent) {
   const scarfTail=box(scarf,0xe0a248,.14,.328,.174,.096,.219,.056,.024)
   scarfTail.rotation.z=.24
   for(let i=0;i<5;i++)pipe(scarf,wool,[.119+i*.017,.226,.177],[.115+i*.019,.199,.177],.008,.008,5)
-  for (let o of [face, hat, knit, pink, scarf, suit, cloth, winter, denim, puffer]) pack(o,false)
+  for (let o of [face, features, hat, knit, pink, scarf, suit, cloth, winter, denim, puffer]) pack(o,false)
   const mug=group(elbows[1],.012,-.182,.083)
   mug.name='手里的茶杯'
   cup(mug,0,0,0,.063)
@@ -357,7 +359,7 @@ export function resident(parent) {
     const f=faceStyle, round=f.roundness/100, pupils=f.eyes/100, pinkness=f.blush/100
     const w=mix(.946,1.085,round), h=mix(1.046,.970,round)
     // Shape only the skin, never the hat, hair or earrings.
-    skinShape.scale.set(.389*w,.368*h,.361)
+    skinShape.scale.set(w,h,1)
     skinShape.position.y=mix(.010,-.009,round)
     for(const [i,eye] of eyeShapes){
       eye.position.x=i*mix(.142,.163,round)
