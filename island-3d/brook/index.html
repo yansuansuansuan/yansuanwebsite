@@ -7,6 +7,13 @@
     <meta name="robots" content="noindex" />
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./island.css?v=time-mail1" />
+    <style>
+    .wardrobe-options{display:grid;gap:.45rem;margin:.45rem 0}
+    #content .wardrobe-options button{display:grid;gap:.12rem;text-align:left;width:100%;margin:0}
+    #content .wardrobe-options button.selected{outline:2px solid #439786;outline-offset:-2px;background:#fff2c6}
+    #content .wardrobe-options small{opacity:.84;line-height:1.2}
+    #content .row[hidden]{display:none}
+    </style>
     <script type="importmap">
       { "imports": { "three": "../vendor/three.module.min.js" } }
     </script>
@@ -65,6 +72,7 @@
       <div id="actions">
         <button id="exit" hidden>出门</button>
         <button id="action" hidden></button>
+        <button id="motions" class="round" aria-label="角色动作" title="角色动作" data-icon="motion"></button>
         <button id="journal" class="round" aria-label="随身手帐" title="随身手帐" data-icon="book"></button>
       </div>
       <div role="status" id="toast" hidden></div>
@@ -78,7 +86,7 @@
     </dialog>
     <div id="loading"><span>花溪小岛</span><small>正在沿着溪流回家…</small></div>
     <script type="module">
-      import('./game.js?v=known-place1').catch((error) => {
+      import('./game.js?v=wardrobe1').catch((error) => {
         document.querySelector('#loading small').textContent =
           '暂时无法进入，请确认已开启 WebGL 2 并刷新页面。'
         console.error(error)

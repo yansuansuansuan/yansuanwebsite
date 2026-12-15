@@ -2,7 +2,7 @@ import { weatherMoments } from './lived-weather.js?v=known1'
 import { knownPlaces } from './known-place.js?v=1'
 import { surfaceSnowLevel, showSurfaceSnow, excludeSnowFromPicking } from './snow.js?v=lived1'
 import { brookLife } from './guests.js'
-import { pocket, notify, $ } from './pocket.js?v=known1'
+import { pocket, notify, $ } from './pocket.js?v=wardrobe1'
 import { startWuhanSync, PHASE_LABELS, cityTime, WUHAN } from './wuhan-weather.js?v=known1'
 import { createTimeMailbox } from './time-mail.js?v=known1'
 import { horizon } from './sky.js?v=lived1'
@@ -22,6 +22,7 @@ import {
   v,
   clamp,
   mix,
+  smooth,
   reset,
   group,
   worldTime,
@@ -29,11 +30,11 @@ import {
   paint,
   glass,
 } from './studio.js'
-import { sites, land, ground, stream } from './valley.js'
+import { sites, land, ground, stream, level, bank, path } from './valley.js'
 import { nursery, plant, wild, crossing, yard } from './garden.js?v=lived1'
 import { build } from './cottages.js?v=lived1'
 import { atmosphere, lamps, occlusion } from './ambience.js?v=wuhan-live1'
-import { resident } from './visitor.js'
+import { resident } from './visitor.js?v=wardrobe1'
 
 const query = new URLSearchParams(location.search),
   review = query.has('review')
@@ -80,7 +81,15 @@ trees = plant(out, library)
 reset(109)
 crossing(out)
 const timePost={id:'time-mail',key:'time-mail',name:'时光邮箱',model:yard(out),door:{x:0.42,z:2.57}}
-const outsideTargets=[...sites,timePost]
+const benchAngle=2, benchX=.71, benchZ=5.94
+const seatProxy=new T.Mesh(new T.BoxGeometry(1.84,1.15,.48),new T.MeshBasicMaterial())
+seatProxy.visible=false
+seatProxy.position.set(benchX,level(benchX,benchZ)+.43,benchZ)
+seatProxy.rotation.y=benchAngle
+out.add(seatProxy)
+const bench={id:'bench',key:'bench',name:'在长椅坐下',model:seatProxy,
+  door:{x:benchX+sin(benchAngle)*.96,z:benchZ+cos(benchAngle)*.96}}
+const outsideTargets=[...sites,timePost,bench]
 reset(934)
 wild(out)
 reset(333)
@@ -129,6 +138,8 @@ const ui = pocket({
   travelTime: (date,time) => historyClock.go(date,time,sync?.getCity()||WUHAN),
   luckyTime: () => historyClock.random(sync?.getCity()||WUHAN),
   follow: followPlayer,
+  perform,
+  redraw:draw,
 })
 const compact = () => innerWidth / innerHeight < 0.89
 let sync = null, liveState=null, places=null
@@ -140,6 +151,12 @@ const historyClock=createTimeMailbox({
 $('return-now').onclick=()=>historyClock.now()
 let world = { phase: 'day', kind: 'unknown', strength: null, cover:'unknown', cloud:null, surfaceLevel:0, preview: false, look:null, timeKey:'' },
   groundOriginal = soil.geometry.getAttribute('color').array.slice()
+const meadow=out.children.find(x=>x.name==='grass')?.children.find(m=>m.isMesh)
+const grassBase=meadow&&{
+  p:meadow.geometry.attributes.position.array.slice(),
+  c:meadow.geometry.attributes.color.array.slice()
+}
+let surfaceMask=null, groundY=null, previousSnow=0, seated=false
 let locked = false,
   hovering = null,
   wide = false,
@@ -200,19 +217,41 @@ function lighting(n) {
   ui.showNight(n,world.preview)
 }
 // Keep snow on land, independent of whether flakes are falling. Paths and low banks retain some colour.
-function paintSnow(cover){
-  const colors=soil.geometry.getAttribute('color'), positions=soil.geometry.getAttribute('position')
-  const density={dusting:.35,settled:.66,deep:.91}[cover]||0, cold=new T.Color(0xf1f9ff)
-  const c=colors.array
-  for(let i=0,k=0;i<positions.count;i++,k+=3){
-    const x=positions.getX(i),y=positions.getY(i),z=positions.getZ(i)
-    const grass=clamp((groundOriginal[k+1]-groundOriginal[k]) * 5 + .32, .12, 1)
-    const land=clamp((y-.12)*3.2,0,1)
-    const patches=clamp(.65+.25*sin(x*1.3+sin(z))+.22*cos(z*1.7+x),0,1)
-    const a=density*land*mix(grass,1,density)*mix(patches,1,density)
-    c[k]=mix(groundOriginal[k],cold.r,a);c[k+1]=mix(groundOriginal[k+1],cold.g,a);c[k+2]=mix(groundOriginal[k+2],cold.b,a)
+function paintSnow(cover,depth){
+  const colors=soil.geometry.attributes.color, p=soil.geometry.attributes.position
+  const density=cover==='deep'?1:cover==='settled'?clamp(.87+(depth-3)*.022,.87,1):cover==='dusting'?.62:0
+  if(density===previousSnow)return
+  previousSnow=density
+  if(!surfaceMask){
+    surfaceMask=new Float32Array(p.count);groundY=new Float32Array(p.count)
+    for(let i=0;i<p.count;i++){
+      const x=p.getX(i), y=p.getY(i), z=p.getZ(i);groundY[i]=y
+      const green=clamp(.32+4*(groundOriginal[i*3+1]-groundOriginal[i*3]),.15,1)
+      const beach=clamp((bank(x,z)-.22)*2.45,0,1), away=smooth(-.24,.56,path(x,z))
+      surfaceMask[i]=beach*mix(.21,.98,Math.max(away,green*.76))
+    }
   }
-  colors.needsUpdate=true
+  const pale=new T.Color(0xf6fbff), c=colors.array
+  for(let i=0,k=0;i<p.count;i++,k+=3){
+    const x=p.getX(i), z=p.getZ(i)
+    const ripple=.89+.052*sin(x*2.37+z*1.42)+.052*cos(x*1.21-z*1.4)
+    const mass=density*surfaceMask[i]
+    const a=clamp(mass*ripple*1.16,0,.995)
+    c[k]=mix(groundOriginal[k],pale.r,a);c[k+1]=mix(groundOriginal[k+1],pale.g,a);c[k+2]=mix(groundOriginal[k+2],pale.b,a)
+    p.setY(i,groundY[i]+mass**2*(.023+.045*ripple))
+  }
+  colors.needsUpdate=true;p.needsUpdate=true;soil.geometry.computeVertexNormals()
+  if(grassBase){
+    const g=meadow.geometry.attributes
+    const soften=density*.72
+    for(let j=0;j<grassBase.p.length;j+=3){
+      g.position.array[j+1]=grassBase.p[j+1]-density*.08
+      g.color.array[j]=mix(grassBase.c[j],pale.r,soften)
+      g.color.array[j+1]=mix(grassBase.c[j+1],pale.g,soften)
+      g.color.array[j+2]=mix(grassBase.c[j+2],pale.b,soften)
+    }
+    g.position.needsUpdate=true;g.color.needsUpdate=true
+  }
 }
 function setWuhan(s) {
   const kind=s.weather?.kind||'unknown', phase=s.phase, strength=s.weather?.strength||null
@@ -236,7 +275,7 @@ function setWuhan(s) {
   document.body.dataset.wuhanSource=s.source
   document.body.dataset.precipitation=strength||'normal'
   document.body.dataset.snowCover=cover
-  if(world.cover!==cover)paintSnow(cover)
+  if(world.cover!==cover||world.depth!==depth)paintSnow(cover,depth??0)
   const surfaceLevel=surfaceSnowLevel(cover,kind,s.weather?.temperature)
   if(world.surfaceLevel!==surfaceLevel)showSurfaceSnow(surfaceLevel)
   if(world.kind!==kind||world.strength!==strength){
@@ -256,7 +295,7 @@ function setWuhan(s) {
   }
   const timeKey=s.city.id+':'+s.local.key+':'+s.local.minute+':'+(s.look?.elevation?.toFixed(2)||'preview')
   if(world.phase!==phase||world.kind!==kind||world.preview!==s.preview||world.strength!==strength||world.cloud!==cloud||world.cover!==cover||world.surfaceLevel!==surfaceLevel||world.timeKey!==timeKey){
-    world={phase,kind,strength,cloud,cover,surfaceLevel,preview:s.preview,look:s.look,timeKey}
+    world={phase,kind,strength,cloud,cover,depth,surfaceLevel,preview:s.preview,look:s.look,timeKey}
     lighting(s.night)
   }
 }
@@ -356,7 +395,22 @@ function positionCamera() {
   return camera
 }
 const pass = (x, z) => (active ? inside.pass(x, z) : walkable(x, z))
+function standUp(){
+  seated=false
+  visitor.clearAction()
+}
+function perform(name){
+  stop()
+  if(name==='wave'||name==='twirl'||name==='sip'){
+    const cam=active?roomCamera:camera
+    visitor.root.rotation.y=Math.atan2(cam.position.x-pos.x,cam.position.z-pos.z)
+  }
+  const ok=visitor.play(name,clock)
+  if(ok)draw()
+  return ok
+}
 function stop() {
+  standUp()
   journey = []
   arrival = null
   keys.clear()
@@ -406,6 +460,11 @@ function act() {
 }
 function activate(o) {
   if(o===timePost){ui.interact(o.key);return}
+  if(o===bench){
+    if(seated){standUp();refresh();return}
+    if(hypot(pos.x-bench.door.x,pos.z-bench.door.z)>.29)return go(bench.door,bench)
+    seated=true;visitor.root.rotation.y=benchAngle;visitor.play('sit',clock);refresh();return
+  }
   if (active) ui.interact(o.key)
   else enter(o)
 }
@@ -447,11 +506,12 @@ function refresh() {
     .map((a) => [a, hypot(pos.x - a.door.x, pos.z - a.door.z)])
     .sort((a, b) => a[1] - b[1])[0]
   let next = close[1] < (active ? 1.02 : 1.156) && !journey.length && !wide ? close[0] : null
-  if (next !== hovering) {
+  if (next !== hovering || (next===bench&&$('action').dataset.seated!==String(seated))) {
+    $('action').dataset.seated=String(seated)
     hovering = next
     $('action').hidden = !next
     if (next) {
-      $('action').textContent = active || next===timePost ? next.name : next.id === 'home' ? '回家' : '进入' + next.name
+      $('action').textContent = active || next===timePost || next===bench ? (next===bench&&seated?'起身':next.name) : next.id === 'home' ? '回家' : '进入' + next.name
       $('action').insertAdjacentHTML('beforeend', '<kbd>E</kbd>')
     }
   }
@@ -480,6 +540,7 @@ function advance(dt) {
     stickY + Number(keys.has('s') || keys.has('arrowdown')) - Number(keys.has('w') || keys.has('arrowup'))
   let left = dt * (active ? 2.11 : keys.has('shift') ? 5 : 3.14)
   if (dx || dz) {
+    if(seated)standUp()
     journey = []
     arrival = null
     marker.visible = false
@@ -531,7 +592,7 @@ function advance(dt) {
 }
 function draw() {
   worldTime.value = clock
-  visitor.root.position.set(pos.x, active ? 0.052 : ground(pos.x, pos.z) + 0.016, pos.z)
+  visitor.root.position.set(seated?benchX:pos.x,seated?level(benchX,benchZ):active?.id?0.052:ground(pos.x,pos.z)+0.016,seated?benchZ:pos.z)
   let current = positionCamera()
   marker.scale.setScalar(1 + 0.08 * sin(7 * clock))
   const precipitation=['snow','rain','storm'].includes(world.kind)
@@ -693,6 +754,10 @@ if (review) {
     scene,
     sites,
     visitor,
+    perform,
+    bench,
+    tap,
+    weather:setWuhan,
     enter,
     leave,
     pass,
