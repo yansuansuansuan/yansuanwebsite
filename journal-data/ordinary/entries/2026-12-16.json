@@ -1,0 +1,439 @@
+{
+  "version": 1,
+  "owner": "day:2026-12-16",
+  "pageSize": {
+    "width": 600,
+    "height": 850
+  },
+  "assets": {
+    "supper": "journal-media/ordinary/2026-12-16/supper-collage.webp",
+    "receipt": "journal-media/ordinary/2026-12-15/receipt.svg",
+    "seal": "assets/journal/stickers/postmark.svg"
+  },
+  "record": {
+    "id": "dec16",
+    "date": "2026-12-16",
+    "title": "热乎一锅",
+    "small": "下班买面包，回家炖粉条。",
+    "events": [
+      {
+        "time": "19:10",
+        "title": "热乎一锅",
+        "topic": "饮食",
+        "body": "下班在地铁站买了些面包，又买了菜。回家炖了酸菜五花肉、排骨和粉条。"
+      },
+      {
+        "time": "21:41",
+        "title": "金桔",
+        "topic": "饮食",
+        "body": "这家的金桔特别好吃！"
+      }
+    ],
+    "expenses": {
+      "currency": "CNY",
+      "asOf": "已知小计",
+      "total": 168.82,
+      "items": [
+        {
+          "name": "早上地铁",
+          "amount": 4.5
+        },
+        {
+          "name": "晚上地铁",
+          "amount": 4.5
+        },
+        {
+          "name": "尚酥坊面包",
+          "amount": 38.93
+        },
+        {
+          "name": "盒马买菜",
+          "amount": 120.89
+        }
+      ]
+    },
+    "calendar": {
+      "caption": "下班后，热乎一锅。"
+    }
+  },
+  "pages": [
+    {
+      "title": "热乎一锅",
+      "templateId": "free",
+      "pageNumber": false,
+      "paper": "plain",
+      "palette": {
+        "sheet": "#f7edd8",
+        "ink": "#50392a"
+      },
+      "elements": [
+        {
+          "id": "collage",
+          "type": "illustration",
+          "src": "@supper",
+          "x": 0,
+          "y": 25,
+          "width": 600,
+          "height": 800,
+          "alt": "暖色纸材、手绘锅和金桔，右上角贴着炖粉条的实拍",
+          "objectFit": "fill",
+          "z": 0
+        },
+        {
+          "id": "label-0-0",
+          "type": "text",
+          "x": 82.57,
+          "y": 147.48,
+          "width": 214.0,
+          "height": 75.41,
+          "content": "12.16",
+          "rotation": -10.0,
+          "font": "hand-xiaolai",
+          "fontSize": 67.33,
+          "lineHeight": 1,
+          "color": "#a34a2d",
+          "z": 5
+        },
+        {
+          "id": "label-0-1",
+          "type": "text",
+          "x": 103.16,
+          "y": 228.32,
+          "width": 81.0,
+          "height": 28.37,
+          "content": "下班后",
+          "rotation": -10.0,
+          "font": "hand-xiaolai",
+          "fontSize": 25.33,
+          "lineHeight": 1,
+          "color": "#a34a2d",
+          "z": 5
+        },
+        {
+          "id": "label-1-0",
+          "type": "text",
+          "x": 80.92,
+          "y": 305.76,
+          "width": 137.0,
+          "height": 24.64,
+          "content": "下班在地铁站",
+          "rotation": -7.0,
+          "font": "hand-xiaolai",
+          "fontSize": 22.0,
+          "lineHeight": 1,
+          "color": "#50392a",
+          "z": 5
+        },
+        {
+          "id": "label-1-1",
+          "type": "text",
+          "x": 84.42,
+          "y": 334.21,
+          "width": 137.0,
+          "height": 24.64,
+          "content": "买了些面包。",
+          "rotation": -7.0,
+          "font": "hand-xiaolai",
+          "fontSize": 22.0,
+          "lineHeight": 1,
+          "color": "#50392a",
+          "z": 5
+        },
+        {
+          "id": "label-2-0",
+          "type": "text",
+          "x": 250.6,
+          "y": 314.01,
+          "width": 202.33,
+          "height": 55.25,
+          "content": "热乎一锅",
+          "rotation": 7.0,
+          "font": "hand-xiaolai",
+          "fontSize": 49.33,
+          "lineHeight": 1,
+          "color": "#683229",
+          "z": 5
+        },
+        {
+          "id": "label-2-1",
+          "type": "text",
+          "x": 244.69,
+          "y": 387.71,
+          "width": 278.34,
+          "height": 30.61,
+          "content": "回家炖了酸菜五花肉、",
+          "rotation": 7.0,
+          "font": "hand-xiaolai",
+          "fontSize": 27.33,
+          "lineHeight": 1,
+          "color": "#683229",
+          "z": 5
+        },
+        {
+          "id": "label-2-2",
+          "type": "text",
+          "x": 240.38,
+          "y": 419.42,
+          "width": 169.0,
+          "height": 30.61,
+          "content": "排骨和粉条。",
+          "rotation": 7.0,
+          "font": "hand-xiaolai",
+          "fontSize": 27.33,
+          "lineHeight": 1,
+          "color": "#683229",
+          "z": 5
+        },
+        {
+          "id": "label-3-0",
+          "type": "text",
+          "x": 334.2,
+          "y": 645.36,
+          "width": 161.67,
+          "height": 35.09,
+          "content": "这家的金桔",
+          "rotation": -7.0,
+          "font": "hand-xiaolai",
+          "fontSize": 31.33,
+          "lineHeight": 1,
+          "color": "#4b5e3e",
+          "z": 5
+        },
+        {
+          "id": "label-3-1",
+          "type": "text",
+          "x": 339.85,
+          "y": 685.44,
+          "width": 165.0,
+          "height": 35.84,
+          "content": "特别好吃！",
+          "rotation": -7.0,
+          "font": "hand-xiaolai",
+          "fontSize": 32.0,
+          "lineHeight": 1,
+          "color": "#4b5e3e",
+          "z": 5
+        }
+      ]
+    },
+    {
+      "id": "receipt",
+      "title": "今日花销",
+      "templateId": "free",
+      "pageNumber": false,
+      "paper": "cotton",
+      "palette": {
+        "sheet": "#eee2d3",
+        "ink": "#463631"
+      },
+      "elements": [
+        {
+          "id": "title",
+          "type": "text",
+          "x": 44,
+          "y": 43,
+          "width": 510,
+          "height": 54,
+          "rotation": 0,
+          "z": 6,
+          "font": "hand-xiaolai",
+          "fontSize": 38,
+          "lineHeight": 1.07,
+          "color": "#463631",
+          "content": "今日花销"
+        },
+        {
+          "id": "paper",
+          "type": "illustration",
+          "src": "@receipt",
+          "x": 72.0,
+          "y": 118.0,
+          "width": 460,
+          "height": 565,
+          "rotation": 2,
+          "z": 2,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "stamp",
+          "type": "text",
+          "x": 127.49,
+          "y": 164.05,
+          "width": 130,
+          "height": 40,
+          "rotation": 2,
+          "z": 6,
+          "font": "hand-xiaolai",
+          "fontSize": 27,
+          "lineHeight": 1.07,
+          "color": "#463631",
+          "content": "12 / 16"
+        },
+        {
+          "id": "seal",
+          "type": "illustration",
+          "src": "@seal",
+          "x": 408.4,
+          "y": 531.91,
+          "width": 63,
+          "height": 63,
+          "rotation": 2,
+          "z": 4,
+          "objectFit": "fill",
+          "alt": ""
+        },
+        {
+          "id": "entry0",
+          "type": "text",
+          "x": 124.5,
+          "y": 253.09,
+          "width": 250,
+          "height": 35,
+          "rotation": 2,
+          "z": 6,
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.07,
+          "color": "#463631",
+          "content": "早上地铁"
+        },
+        {
+          "id": "amt0",
+          "type": "text",
+          "x": 403.38,
+          "y": 260.3,
+          "width": 105,
+          "height": 35,
+          "rotation": 2,
+          "z": 6,
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.07,
+          "color": "#463631",
+          "content": "4.50"
+        },
+        {
+          "id": "entry1",
+          "type": "text",
+          "x": 122.76,
+          "y": 303.06,
+          "width": 250,
+          "height": 35,
+          "rotation": 2,
+          "z": 6,
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.07,
+          "color": "#463631",
+          "content": "晚上地铁"
+        },
+        {
+          "id": "amt1",
+          "type": "text",
+          "x": 401.63,
+          "y": 310.26,
+          "width": 105,
+          "height": 35,
+          "rotation": 2,
+          "z": 6,
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.07,
+          "color": "#463631",
+          "content": "4.50"
+        },
+        {
+          "id": "entry2",
+          "type": "text",
+          "x": 121.01,
+          "y": 353.03,
+          "width": 250,
+          "height": 35,
+          "rotation": 2,
+          "z": 6,
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.07,
+          "color": "#463631",
+          "content": "尚酥坊面包"
+        },
+        {
+          "id": "amt2",
+          "type": "text",
+          "x": 399.89,
+          "y": 360.23,
+          "width": 105,
+          "height": 35,
+          "rotation": 2,
+          "z": 6,
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.07,
+          "color": "#463631",
+          "content": "38.93"
+        },
+        {
+          "id": "entry3",
+          "type": "text",
+          "x": 119.27,
+          "y": 403.0,
+          "width": 250,
+          "height": 35,
+          "rotation": 2,
+          "z": 6,
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.07,
+          "color": "#463631",
+          "content": "盒马买菜"
+        },
+        {
+          "id": "amt3",
+          "type": "text",
+          "x": 398.14,
+          "y": 410.2,
+          "width": 105,
+          "height": 35,
+          "rotation": 2,
+          "z": 6,
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.07,
+          "color": "#463631",
+          "content": "120.89"
+        },
+        {
+          "id": "total-name",
+          "type": "text",
+          "x": 115.81,
+          "y": 495.84,
+          "width": 175,
+          "height": 45,
+          "rotation": 2,
+          "z": 6,
+          "font": "hand-xiaolai",
+          "fontSize": 31,
+          "lineHeight": 1.07,
+          "color": "#463631",
+          "content": "已知小计"
+        },
+        {
+          "id": "total",
+          "type": "text",
+          "x": 327.69,
+          "y": 502.11,
+          "width": 180,
+          "height": 48,
+          "rotation": 2,
+          "z": 6,
+          "font": "hand-xiaolai",
+          "fontSize": 31,
+          "lineHeight": 1.07,
+          "color": "#463631",
+          "content": "¥168.82"
+        }
+      ]
+    }
+  ]
+}
