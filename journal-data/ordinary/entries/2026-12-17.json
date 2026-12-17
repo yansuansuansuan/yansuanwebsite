@@ -1,0 +1,369 @@
+{
+  "version": 1,
+  "owner": "day:2026-12-17",
+  "pageSize": {
+    "width": 600,
+    "height": 850
+  },
+  "assets": {
+    "lunch": "journal-media/ordinary/2026-12-17/lunch.webp",
+    "melon": "journal-media/ordinary/2026-12-17/melon.webp",
+    "paper1": "journal-media/ordinary/2026-12-17/paper1.svg",
+    "paper2": "journal-media/ordinary/2026-12-17/paper2.svg",
+    "receipt": "journal-media/ordinary/2026-12-15/receipt.svg",
+    "seal": "assets/journal/stickers/postmark.svg"
+  },
+  "record": {
+    "id": "dec17",
+    "date": "2026-12-17",
+    "title": "晚上也能过早",
+    "small": "香草蛋糕、剩菜便当，和一碗咸咸的牛腩面。",
+    "events": [
+      {
+        "time": "09:53",
+        "title": "香草蛋糕",
+        "topic": "饮食",
+        "body": "赠送的香草蛋糕意外是这次最好吃的，还喝了小杯牛奶。"
+      },
+      {
+        "time": "13:13",
+        "title": "午饭",
+        "topic": "饮食",
+        "body": "昨晚的排骨炖粉条，胡萝卜和西芹配芝麻沙拉酱与蛋黄酱。"
+      },
+      {
+        "time": "21:07",
+        "title": "晚上也能过早",
+        "topic": "饮食",
+        "body": "在川贝牛杂吃牛腩面、面窝和干子。甜瓜还是像冰淇淋。"
+      }
+    ],
+    "expenses": {
+      "currency": "CNY",
+      "asOf": "已知小计",
+      "total": 9,
+      "items": [
+        {
+          "name": "早上地铁",
+          "amount": 4.5
+        },
+        {
+          "name": "晚上地铁",
+          "amount": 4.5
+        }
+      ]
+    },
+    "calendar": {
+      "caption": "晚上坐在外面吃牛腩面，有种老武汉过早的感觉。"
+    }
+  },
+  "pages": [
+    {
+      "title": "香草蛋糕和剩菜便当",
+      "templateId": "free",
+      "pageNumber": false,
+      "paper": "plain",
+      "palette": {
+        "sheet": "#e6c69e",
+        "ink": "#453d2e"
+      },
+      "elements": [
+        {
+          "id": "paper",
+          "type": "illustration",
+          "src": "@paper1",
+          "x": 0,
+          "y": 0,
+          "width": 600,
+          "height": 850,
+          "z": 1,
+          "objectFit": "contain",
+          "alt": "暖杏色纸底与手绘小花"
+        },
+        {
+          "id": "lunch",
+          "type": "illustration",
+          "src": "@lunch",
+          "x": 93,
+          "y": 118,
+          "width": 380,
+          "height": 285,
+          "z": 2,
+          "objectFit": "contain",
+          "alt": "午饭的排骨炖粉条和蘸酱蔬菜"
+        },
+        {
+          "id": "date",
+          "type": "text",
+          "x": 65,
+          "y": 42,
+          "width": 390,
+          "height": 51,
+          "content": "12.17  今天的便当",
+          "font": "hand-xiaolai",
+          "fontSize": 38,
+          "lineHeight": 1.21,
+          "color": "#824a38",
+          "z": 5
+        },
+        {
+          "id": "breakfast",
+          "type": "text",
+          "x": 88,
+          "y": 491,
+          "width": 418,
+          "height": 104,
+          "content": "早上把昨天买蛋糕时送的香草蛋糕吃了。没想到，赠品居然是这次买的里面最好吃的。还喝了一小杯牛奶。",
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.21,
+          "color": "#453d2e",
+          "z": 5
+        },
+        {
+          "id": "note",
+          "type": "text",
+          "x": 90,
+          "y": 630,
+          "width": 418,
+          "height": 98,
+          "content": "中午带了昨晚的排骨炖粉条，胡萝卜和西芹蘸芝麻沙拉酱和蛋黄酱调的酱。又是快吃完了才想起拍照。",
+          "font": "hand-xiaolai",
+          "fontSize": 24,
+          "lineHeight": 1.21,
+          "color": "#453d2e",
+          "z": 5
+        }
+      ],
+      "id": "dec17-p1"
+    },
+    {
+      "title": "晚上也能过早",
+      "templateId": "free",
+      "pageNumber": false,
+      "paper": "plain",
+      "palette": {
+        "sheet": "#c8ce9b",
+        "ink": "#453d2e"
+      },
+      "elements": [
+        {
+          "id": "paper",
+          "type": "illustration",
+          "src": "@paper2",
+          "x": 0,
+          "y": 0,
+          "width": 600,
+          "height": 850,
+          "z": 1,
+          "objectFit": "contain",
+          "alt": "瓜绿色纸底，配手绘瓜片与两张浅色写字纸"
+        },
+        {
+          "id": "melon",
+          "type": "illustration",
+          "src": "@melon",
+          "x": 50,
+          "y": 482,
+          "width": 182,
+          "height": 266,
+          "z": 2,
+          "objectFit": "contain",
+          "alt": "切块的浅绿色甜瓜"
+        },
+        {
+          "id": "title",
+          "type": "text",
+          "x": 68,
+          "y": 60,
+          "width": 390,
+          "height": 61,
+          "content": "晚上也能过早",
+          "font": "hand-xiaolai",
+          "fontSize": 46,
+          "lineHeight": 1.21,
+          "color": "#465735",
+          "z": 5
+        },
+        {
+          "id": "dinner",
+          "type": "text",
+          "x": 77,
+          "y": 156,
+          "width": 447,
+          "height": 220,
+          "content": "晚上和男朋友在川贝牛杂坐外面吃，明明是晚上，却很有老武汉过早的感觉。店里只剩牛腩，我点了面，他点了粉。牛腩给得多，牛筋好吃也不咸，就是面和干子都咸得厉害。我把牛腩和面窝吃完了，面剩一半，绿豆汤没买。他觉得难吃，我还是给七分，承认有点童年滤镜。",
+          "font": "hand-xiaolai",
+          "fontSize": 24,
+          "lineHeight": 1.21,
+          "color": "#453d2e",
+          "z": 5
+        },
+        {
+          "id": "fruit-title",
+          "type": "text",
+          "x": 294,
+          "y": 520,
+          "width": 229,
+          "height": 41,
+          "content": "又买了那个瓜",
+          "font": "hand-xiaolai",
+          "fontSize": 29,
+          "lineHeight": 1.21,
+          "color": "#465735",
+          "z": 5
+        },
+        {
+          "id": "fruit",
+          "type": "text",
+          "x": 293,
+          "y": 566,
+          "width": 229,
+          "height": 196,
+          "content": "又去七里小区那家水果店买了上次的瓜。还是软糯，像冰淇淋，不过这次没有上回那么软，也没上回那么甜。上次大概刚好卡在熟过头之前。",
+          "font": "hand-xiaolai",
+          "fontSize": 22,
+          "lineHeight": 1.21,
+          "color": "#453d2e",
+          "z": 5
+        }
+      ],
+      "id": "dec17-p2"
+    },
+    {
+      "title": "今日花销",
+      "templateId": "free",
+      "pageNumber": false,
+      "paper": "plain",
+      "palette": {
+        "sheet": "#eadcbe",
+        "ink": "#453d2e"
+      },
+      "elements": [
+        {
+          "id": "receipt",
+          "type": "illustration",
+          "src": "@receipt",
+          "x": 70,
+          "y": 145,
+          "width": 460,
+          "height": 565,
+          "z": 1,
+          "objectFit": "contain",
+          "alt": "奶油白锯齿小票纸"
+        },
+        {
+          "id": "title",
+          "type": "text",
+          "x": 131,
+          "y": 192,
+          "width": 350,
+          "height": 59,
+          "content": "今日花销",
+          "font": "hand-xiaolai",
+          "fontSize": 44,
+          "lineHeight": 1.21,
+          "color": "#934e40",
+          "z": 5
+        },
+        {
+          "id": "date",
+          "type": "text",
+          "x": 133,
+          "y": 250,
+          "width": 330,
+          "height": 33,
+          "content": "2026.12.17",
+          "font": "hand-xiaolai",
+          "fontSize": 23,
+          "lineHeight": 1.21,
+          "color": "#934e40",
+          "z": 5
+        },
+        {
+          "id": "a",
+          "type": "text",
+          "x": 130,
+          "y": 330,
+          "width": 290,
+          "height": 37,
+          "content": "早上地铁",
+          "font": "hand-xiaolai",
+          "fontSize": 26,
+          "lineHeight": 1.21,
+          "color": "#453d2e",
+          "z": 5
+        },
+        {
+          "id": "b",
+          "type": "text",
+          "x": 130,
+          "y": 385,
+          "width": 290,
+          "height": 37,
+          "content": "晚上地铁",
+          "font": "hand-xiaolai",
+          "fontSize": 26,
+          "lineHeight": 1.21,
+          "color": "#453d2e",
+          "z": 5
+        },
+        {
+          "id": "c",
+          "type": "text",
+          "x": 418,
+          "y": 330,
+          "width": 85,
+          "height": 37,
+          "content": "4.50",
+          "font": "hand-xiaolai",
+          "fontSize": 26,
+          "lineHeight": 1.21,
+          "color": "#453d2e",
+          "z": 5
+        },
+        {
+          "id": "d",
+          "type": "text",
+          "x": 418,
+          "y": 385,
+          "width": 85,
+          "height": 37,
+          "content": "4.50",
+          "font": "hand-xiaolai",
+          "fontSize": 26,
+          "lineHeight": 1.21,
+          "color": "#453d2e",
+          "z": 5
+        },
+        {
+          "id": "total",
+          "type": "text",
+          "x": 131,
+          "y": 523,
+          "width": 350,
+          "height": 48,
+          "content": "已知小计   ¥9.00",
+          "font": "hand-xiaolai",
+          "fontSize": 35,
+          "lineHeight": 1.21,
+          "color": "#934e40",
+          "z": 5
+        },
+        {
+          "id": "seal",
+          "type": "illustration",
+          "src": "@seal",
+          "x": 390,
+          "y": 580,
+          "width": 80,
+          "height": 80,
+          "z": 2,
+          "objectFit": "contain",
+          "alt": "小圆邮戳"
+        }
+      ],
+      "id": "dec17-p3"
+    }
+  ]
+}
