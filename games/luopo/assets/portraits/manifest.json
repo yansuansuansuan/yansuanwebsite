@@ -37,6 +37,46 @@
       "style": "清透粉蓝古风游戏立绘"
     },
     {
+      "id": "F05",
+      "path": "heroine/F05_20-39.png",
+      "category": "heroine",
+      "gender": "female",
+      "ageGroup": "少女",
+      "appearanceRange": {
+        "min": 20,
+        "max": 39
+      },
+      "features": [
+        "圆脸",
+        "柔和平眉",
+        "自然杏眼",
+        "圆润鼻尖"
+      ],
+      "width": 1024,
+      "height": 1536,
+      "style": "清透古风游戏立绘，简化服饰"
+    },
+    {
+      "id": "F21",
+      "path": "heroine/F21_60-74.png",
+      "category": "heroine",
+      "gender": "female",
+      "ageGroup": "少女",
+      "appearanceRange": {
+        "min": 60,
+        "max": 74
+      },
+      "features": [
+        "温婉清秀",
+        "鹅蛋脸",
+        "柔和眉眼",
+        "淡粉唇"
+      ],
+      "width": 1024,
+      "height": 1536,
+      "style": "清透古风游戏立绘，简化服饰"
+    },
+    {
       "id": "F48",
       "path": "heroine/F48_98-100.png",
       "category": "heroine",
