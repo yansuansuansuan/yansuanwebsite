@@ -1,0 +1,567 @@
+{
+  "version": 1,
+  "owner": "day:2026-12-18",
+  "pageSize": {
+    "width": 600,
+    "height": 850
+  },
+  "assets": {
+    "noodles": "journal-media/ordinary/2026-12-18/noodles.webp",
+    "pot": "journal-media/ordinary/2026-12-18/pot.webp",
+    "ingredients": "journal-media/ordinary/2026-12-18/ingredients.webp",
+    "peachpaper": "journal-media/ordinary/2026-12-18/peachpaper.svg",
+    "greenpaper": "journal-media/ordinary/2026-12-18/greenpaper.svg",
+    "tag": "journal-media/ordinary/2026-12-18/tag.svg",
+    "pinpaper": "assets/journal/lizzzi/pin-note.png",
+    "flower": "assets/journal/stickers/flower.svg",
+    "berry": "assets/journal/stickers/berry.svg",
+    "sprig": "assets/journal/stickers/sprig.svg",
+    "stars": "assets/journal/stickers/stars.svg",
+    "book": "assets/journal/stickers/book.svg",
+    "moon": "assets/journal/stickers/moon.svg",
+    "receipt": "journal-media/ordinary/2026-12-15/receipt.svg"
+  },
+  "record": {
+    "id": "dec18",
+    "date": "2026-12-18",
+    "title": "请假日，冬天吃火锅",
+    "small": "一碗豌杂面、热乎乎的火锅，还有忙碌的求职准备。",
+    "coverImage": "@pot",
+    "events": [
+      {
+        "time": "09:59",
+        "title": "请假",
+        "topic": "日常",
+        "body": "今天请假，没有去上班。"
+      },
+      {
+        "time": "12:31",
+        "title": "午饭",
+        "topic": "饮食",
+        "body": "王家湾豌杂面，想吃汤面却像干拌。给男朋友点了老妈烫饭；他另吃了昨天剩的紫燕百味鸡。点了两杯喜茶。"
+      },
+      {
+        "time": "16:40",
+        "title": "作品集与找工作",
+        "topic": "工作",
+        "body": "调整领英档案与线上作品集，准备寻找外企及远程的工作机会。"
+      },
+      {
+        "time": "19:05",
+        "title": "牛油火锅",
+        "topic": "饮食",
+        "body": "在家吃火锅，肥牛卷、千张、芝士年糕，蘸醋和蒜，吃了半个榴莲蜜薯。睡前喝完一整杯水。"
+      },
+      {
+        "time": "01:13",
+        "title": "报错学校",
+        "topic": "日常",
+        "body": "发现报考学校是武汉科技大学而非武汉理工大学，决定不参加考试。明天想在家用哑铃运动。"
+      }
+    ],
+    "expenses": {
+      "currency": "CNY",
+      "asOf": "暂无确认金额",
+      "items": []
+    },
+    "calendar": {
+      "caption": "请假日：豌杂面、牛油火锅和准备求职。",
+      "media": [
+        {
+          "src": "@pot",
+          "alt": "牛油火锅",
+          "frame": "round"
+        },
+        {
+          "src": "@noodles",
+          "alt": "豌杂面",
+          "frame": "polaroid"
+        }
+      ]
+    }
+  },
+  "pages": [
+    {
+      "id": "dec18-p1",
+      "title": "请假日的午餐",
+      "templateId": "free",
+      "paper": "plain",
+      "palette": {
+        "sheet": "#f5e5cd",
+        "ink": "#634b39"
+      },
+      "pageNumber": false,
+      "elements": [
+        {
+          "id": "tag",
+          "type": "illustration",
+          "src": "@tag",
+          "alt": "tag",
+          "x": 45,
+          "y": 40,
+          "width": 330,
+          "height": 76,
+          "z": 2,
+          "rotation": 0,
+          "objectFit": "contain"
+        },
+        {
+          "id": "title",
+          "type": "text",
+          "content": "12.18  请假日",
+          "font": "hand-xiaolai",
+          "fontSize": 35,
+          "lineHeight": 1.25,
+          "x": 70,
+          "y": 56,
+          "width": 284,
+          "height": 52,
+          "z": 5,
+          "rotation": 0,
+          "color": "#fff5dc"
+        },
+        {
+          "id": "flower1",
+          "type": "illustration",
+          "src": "@flower",
+          "alt": "flower1",
+          "x": 406,
+          "y": 24,
+          "width": 140,
+          "height": 140,
+          "z": 3,
+          "rotation": 12,
+          "objectFit": "contain"
+        },
+        {
+          "id": "lunch",
+          "type": "photo",
+          "src": "@noodles",
+          "alt": "我的豌杂面",
+          "x": 39,
+          "y": 146,
+          "width": 260,
+          "height": 347,
+          "z": 2,
+          "rotation": -5,
+          "objectFit": "contain",
+          "frame": "polaroid"
+        },
+        {
+          "id": "pin",
+          "type": "illustration",
+          "src": "@pinpaper",
+          "alt": "圆扣纸质便签",
+          "x": 294,
+          "y": 196,
+          "width": 268,
+          "height": 287,
+          "z": 3,
+          "rotation": 0,
+          "objectFit": "contain"
+        },
+        {
+          "id": "lunch-note",
+          "type": "text",
+          "content": "今天请假了，没去上班。午饭点的是王家湾店的豌杂面，我特意说要煮成汤面，结果还是像干拌的。",
+          "font": "hand-xiaolai",
+          "fontSize": 24,
+          "lineHeight": 1.25,
+          "x": 318,
+          "y": 250,
+          "width": 223,
+          "height": 188,
+          "z": 5,
+          "rotation": 0,
+          "color": "#634b39"
+        },
+        {
+          "id": "peach",
+          "type": "illustration",
+          "src": "@peachpaper",
+          "alt": "浅杏手撕纸",
+          "x": 46,
+          "y": 520,
+          "width": 506,
+          "height": 292,
+          "z": 2,
+          "rotation": 0,
+          "objectFit": "contain"
+        },
+        {
+          "id": "other",
+          "type": "text",
+          "content": "给男朋友点了老妈烫饭。他觉得里面素菜还不错，荤菜就不太好吃，还吃了昨晚剩下的紫燕百味鸡。我还点了两杯喜茶。以后吃饭前可要记得先拍照片！",
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.25,
+          "x": 81,
+          "y": 566,
+          "width": 435,
+          "height": 199,
+          "z": 5,
+          "rotation": 0,
+          "color": "#634b39"
+        },
+        {
+          "id": "berry",
+          "type": "illustration",
+          "src": "@berry",
+          "alt": "berry",
+          "x": 449,
+          "y": 449,
+          "width": 118,
+          "height": 118,
+          "z": 4,
+          "rotation": 10,
+          "objectFit": "contain"
+        }
+      ]
+    },
+    {
+      "id": "dec18-p2",
+      "title": "冬天的牛油火锅",
+      "templateId": "free",
+      "paper": "plain",
+      "palette": {
+        "sheet": "#ead6ba",
+        "ink": "#634b39"
+      },
+      "pageNumber": false,
+      "elements": [
+        {
+          "id": "title",
+          "type": "text",
+          "content": "今晚吃火锅！",
+          "font": "hand-xiaolai",
+          "fontSize": 48,
+          "lineHeight": 1.25,
+          "x": 53,
+          "y": 43,
+          "width": 420,
+          "height": 69,
+          "z": 5,
+          "rotation": 0,
+          "color": "#a15e4d"
+        },
+        {
+          "id": "pot",
+          "type": "photo",
+          "src": "@pot",
+          "alt": "家里牛油火锅的实拍",
+          "x": 37,
+          "y": 121,
+          "width": 228,
+          "height": 403,
+          "z": 2,
+          "rotation": -5,
+          "objectFit": "contain",
+          "frame": "polaroid"
+        },
+        {
+          "id": "ingredients",
+          "type": "photo",
+          "src": "@ingredients",
+          "alt": "千张等火锅食材实拍",
+          "x": 311,
+          "y": 143,
+          "width": 204,
+          "height": 361,
+          "z": 3,
+          "rotation": 5,
+          "objectFit": "contain",
+          "frame": "plain"
+        },
+        {
+          "id": "sprig",
+          "type": "illustration",
+          "src": "@sprig",
+          "alt": "sprig",
+          "x": 516,
+          "y": 372,
+          "width": 70,
+          "height": 100,
+          "z": 4,
+          "rotation": -12,
+          "objectFit": "contain"
+        },
+        {
+          "id": "green",
+          "type": "illustration",
+          "src": "@greenpaper",
+          "alt": "暖绿色衬纸和米黄手帐纸",
+          "x": 42,
+          "y": 511,
+          "width": 520,
+          "height": 300,
+          "z": 3,
+          "rotation": 0,
+          "objectFit": "contain"
+        },
+        {
+          "id": "dinner",
+          "type": "text",
+          "content": "晚上在家准备牛油火锅，吃了好多肥牛卷，芝士年糕基本都是我吃掉的。锅里的是千张，蘸料就醋加蒜。之前买的榴莲蜜薯也吃掉了半个。\n吃完肚子撑得不行，睡前喝完一整杯水。",
+          "font": "hand-xiaolai",
+          "fontSize": 24,
+          "lineHeight": 1.25,
+          "x": 100,
+          "y": 557,
+          "width": 400,
+          "height": 230,
+          "z": 5,
+          "rotation": 0,
+          "color": "#634b39"
+        },
+        {
+          "id": "stars",
+          "type": "illustration",
+          "src": "@stars",
+          "alt": "stars",
+          "x": 444,
+          "y": 31,
+          "width": 120,
+          "height": 120,
+          "z": 3,
+          "rotation": 10,
+          "objectFit": "contain"
+        }
+      ]
+    },
+    {
+      "id": "dec18-p3",
+      "title": "想做的事情",
+      "templateId": "free",
+      "paper": "plain",
+      "palette": {
+        "sheet": "#f2e6d0",
+        "ink": "#634b39"
+      },
+      "pageNumber": false,
+      "elements": [
+        {
+          "id": "book",
+          "type": "illustration",
+          "src": "@book",
+          "alt": "book",
+          "x": 390,
+          "y": 22,
+          "width": 159,
+          "height": 159,
+          "z": 3,
+          "rotation": -8,
+          "objectFit": "contain"
+        },
+        {
+          "id": "tag",
+          "type": "illustration",
+          "src": "@tag",
+          "alt": "tag",
+          "x": 43,
+          "y": 38,
+          "width": 330,
+          "height": 76,
+          "z": 2,
+          "rotation": 0,
+          "objectFit": "contain"
+        },
+        {
+          "id": "title",
+          "type": "text",
+          "content": "今天的一点事",
+          "font": "hand-xiaolai",
+          "fontSize": 35,
+          "lineHeight": 1.25,
+          "x": 65,
+          "y": 54,
+          "width": 285,
+          "height": 50,
+          "z": 5,
+          "rotation": 0,
+          "color": "#fff5dc"
+        },
+        {
+          "id": "green",
+          "type": "illustration",
+          "src": "@greenpaper",
+          "alt": "浅绿手写纸",
+          "x": 38,
+          "y": 136,
+          "width": 522,
+          "height": 300,
+          "z": 2,
+          "rotation": 0,
+          "objectFit": "contain"
+        },
+        {
+          "id": "work",
+          "type": "text",
+          "content": "今天折腾了很久领英上的中英文档案和作品集。作品集不能只是把一张张海报贴上去，我想把自己设计的形象拆出来，讲清思路、做过什么，以及真正落地的成果。也开始认真看看外企和远程工作的机会。",
+          "font": "hand-xiaolai",
+          "fontSize": 24,
+          "lineHeight": 1.25,
+          "x": 100,
+          "y": 182,
+          "width": 399,
+          "height": 221,
+          "z": 5,
+          "rotation": 0,
+          "color": "#634b39"
+        },
+        {
+          "id": "peach",
+          "type": "illustration",
+          "src": "@peachpaper",
+          "alt": "暖杏色书写纸",
+          "x": 60,
+          "y": 447,
+          "width": 490,
+          "height": 283,
+          "z": 2,
+          "rotation": 0,
+          "objectFit": "contain"
+        },
+        {
+          "id": "exam",
+          "type": "text",
+          "content": "晚上才发现，原本以为报的是武汉理工，结果报成了武汉科技大学！想了想，没必要为这个项目花三年时间，决定不去考试了。明天在家得动一动，家里还有哑铃。",
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.25,
+          "x": 95,
+          "y": 492,
+          "width": 415,
+          "height": 196,
+          "z": 5,
+          "rotation": 0,
+          "color": "#634b39"
+        },
+        {
+          "id": "moon",
+          "type": "illustration",
+          "src": "@moon",
+          "alt": "moon",
+          "x": 453,
+          "y": 702,
+          "width": 105,
+          "height": 105,
+          "z": 4,
+          "rotation": 12,
+          "objectFit": "contain"
+        }
+      ]
+    },
+    {
+      "id": "dec18-p4",
+      "title": "今日花销",
+      "templateId": "free",
+      "paper": "plain",
+      "palette": {
+        "sheet": "#f5e5cd",
+        "ink": "#634b39"
+      },
+      "pageNumber": false,
+      "elements": [
+        {
+          "id": "receipt",
+          "type": "illustration",
+          "src": "@receipt",
+          "alt": "锯齿票纸",
+          "x": 65,
+          "y": 135,
+          "width": 470,
+          "height": 575,
+          "z": 2,
+          "rotation": 0,
+          "objectFit": "contain"
+        },
+        {
+          "id": "title",
+          "type": "text",
+          "content": "今日花销",
+          "font": "hand-xiaolai",
+          "fontSize": 46,
+          "lineHeight": 1.25,
+          "x": 113,
+          "y": 170,
+          "width": 378,
+          "height": 65,
+          "z": 5,
+          "rotation": 0,
+          "color": "#a15e4d"
+        },
+        {
+          "id": "date",
+          "type": "text",
+          "content": "2026.12.18",
+          "font": "hand-xiaolai",
+          "fontSize": 23,
+          "lineHeight": 1.25,
+          "x": 116,
+          "y": 225,
+          "width": 361,
+          "height": 28,
+          "z": 5,
+          "rotation": 0,
+          "color": "#a15e4d"
+        },
+        {
+          "id": "lines",
+          "type": "text",
+          "content": "豌杂面、老妈烫饭\n喜茶（两杯）",
+          "font": "hand-xiaolai",
+          "fontSize": 27,
+          "lineHeight": 1.25,
+          "x": 116,
+          "y": 301,
+          "width": 360,
+          "height": 115,
+          "z": 5,
+          "rotation": 0,
+          "color": "#634b39"
+        },
+        {
+          "id": "subtotal",
+          "type": "text",
+          "content": "暂无确认金额",
+          "font": "hand-xiaolai",
+          "fontSize": 37,
+          "lineHeight": 1.25,
+          "x": 115,
+          "y": 536,
+          "width": 360,
+          "height": 70,
+          "z": 5,
+          "rotation": 0,
+          "color": "#a15e4d"
+        },
+        {
+          "id": "flower",
+          "type": "illustration",
+          "src": "@flower",
+          "alt": "flower",
+          "x": 425,
+          "y": 82,
+          "width": 110,
+          "height": 110,
+          "z": 3,
+          "rotation": 12,
+          "objectFit": "contain"
+        },
+        {
+          "id": "sprig",
+          "type": "illustration",
+          "src": "@sprig",
+          "alt": "sprig",
+          "x": 75,
+          "y": 675,
+          "width": 135,
+          "height": 135,
+          "z": 3,
+          "rotation": -13,
+          "objectFit": "contain"
+        }
+      ]
+    }
+  ]
+}
