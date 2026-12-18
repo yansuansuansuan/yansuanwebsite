@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "plannedTotal": 154,
+  "categories": {
+    "heroine": "女主角",
+    "young_male": "青年男性",
+    "young_female": "同龄女性",
+    "adult_female": "中年女性",
+    "adult_male": "中年男性",
+    "elderly_female": "老年女性",
+    "elderly_male": "老年男性",
+    "maid": "年轻丫鬟",
+    "servant": "男性仆从",
+    "girl": "女童",
+    "boy": "男童"
+  },
+  "portraits": [
+    {
+      "id": "F01",
+      "path": "heroine/F01_00-19.png",
+      "category": "heroine",
+      "gender": "female",
+      "ageGroup": "少女",
+      "appearanceRange": {
+        "min": 0,
+        "max": 19
+      },
+      "features": [
+        "短宽脸",
+        "小眼睛",
+        "低鼻梁",
+        "较宽鼻翼",
+        "较厚嘴唇"
+      ],
+      "width": 1024,
+      "height": 1536
+    },
+    {
+      "id": "F48",
+      "path": "heroine/F48_98-100.png",
+      "category": "heroine",
+      "gender": "female",
+      "ageGroup": "少女",
+      "appearanceRange": {
+        "min": 98,
+        "max": 100
+      },
+      "features": [
+        "明丽古典气质",
+        "鹅蛋脸",
+        "杏眼",
+        "精致鼻唇",
+        "五官协调"
+      ],
+      "width": 1024,
+      "height": 1536
+    }
+  ]
+}
