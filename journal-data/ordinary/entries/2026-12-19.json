@@ -1,0 +1,301 @@
+{
+  "version": 1,
+  "owner": "day:2026-12-19",
+  "pageSize": {
+    "width": 600,
+    "height": 850
+  },
+  "assets": {
+    "fish": "journal-media/ordinary/2026-12-19/fish.webp",
+    "egg": "journal-media/ordinary/2026-12-19/egg.webp",
+    "rice": "journal-media/ordinary/2026-12-19/rice.webp",
+    "paper": "assets/journal/lizzzi/pin-note.png",
+    "ticket": "journal-media/ordinary/2026-12-15/receipt.svg",
+    "flowers": "assets/journal/stickers/flower.svg",
+    "leaf": "assets/journal/stickers/sprig.svg",
+    "stars": "assets/journal/stickers/stars.svg",
+    "tag": "journal-media/ordinary/2026-12-18/tag.svg"
+  },
+  "record": {
+    "id": "dec19",
+    "date": "2026-12-19",
+    "title": "蒸蛋拌饭",
+    "small": "糍粑鱼，肉末蒸蛋，还有一盒拌着吃的米饭。",
+    "coverImage": "@egg",
+    "events": [
+      {
+        "time": "13:23",
+        "title": "糍粑鱼和肉末蒸蛋",
+        "topic": "饮食",
+        "body": "午饭拍了三张照。糍粑鱼配肉末蒸蛋，把蒸蛋舀到米饭里拌着吃。"
+      }
+    ],
+    "expenses": {
+      "currency": "CNY",
+      "asOf": "暂无确认记录",
+      "items": []
+    },
+    "calendar": {
+      "caption": "糍粑鱼和肉末蒸蛋。",
+      "media": [
+        {
+          "src": "@egg",
+          "alt": "肉末蒸蛋",
+          "frame": "polaroid"
+        },
+        {
+          "src": "@fish",
+          "alt": "糍粑鱼",
+          "frame": "polaroid"
+        }
+      ]
+    }
+  },
+  "pages": [
+    {
+      "id": "dec19-lunch",
+      "title": "蒸蛋拌饭",
+      "templateId": "free",
+      "paper": "plain",
+      "palette": {
+        "sheet": "#f4e5cb",
+        "ink": "#684935"
+      },
+      "pageNumber": false,
+      "elements": [
+        {
+          "id": "tag",
+          "type": "illustration",
+          "src": "@tag",
+          "alt": "棕红色标题签",
+          "x": 45,
+          "y": 38,
+          "width": 330,
+          "height": 76,
+          "z": 2,
+          "rotation": 0,
+          "objectFit": "contain"
+        },
+        {
+          "id": "title",
+          "type": "text",
+          "content": "12.19  蒸蛋拌饭",
+          "font": "hand-xiaolai",
+          "fontSize": 33,
+          "lineHeight": 1.24,
+          "x": 67,
+          "y": 58,
+          "width": 276,
+          "height": 48,
+          "z": 6,
+          "rotation": 0,
+          "color": "#fff5dc"
+        },
+        {
+          "id": "flowers",
+          "type": "illustration",
+          "src": "@flowers",
+          "alt": "手绘小花",
+          "x": 449,
+          "y": 19,
+          "width": 123,
+          "height": 116,
+          "z": 3,
+          "rotation": 8,
+          "objectFit": "contain"
+        },
+        {
+          "id": "rice",
+          "type": "photo",
+          "src": "@rice",
+          "alt": "肉末蒸蛋舀到了米饭上",
+          "x": 370,
+          "y": 118,
+          "width": 194,
+          "height": 146,
+          "z": 3,
+          "rotation": 6,
+          "objectFit": "contain"
+        },
+        {
+          "id": "egg",
+          "type": "photo",
+          "src": "@egg",
+          "alt": "午饭的肉末蒸蛋",
+          "x": 44,
+          "y": 218,
+          "width": 392,
+          "height": 294,
+          "z": 3,
+          "rotation": -5,
+          "objectFit": "contain"
+        },
+        {
+          "id": "leaf",
+          "type": "illustration",
+          "src": "@leaf",
+          "alt": "手绘叶片",
+          "x": 485,
+          "y": 327,
+          "width": 80,
+          "height": 110,
+          "z": 4,
+          "rotation": 12,
+          "objectFit": "contain"
+        },
+        {
+          "id": "fish",
+          "type": "photo",
+          "src": "@fish",
+          "alt": "糍粑鱼",
+          "x": 42,
+          "y": 493,
+          "width": 171,
+          "height": 228,
+          "z": 4,
+          "rotation": -8,
+          "objectFit": "contain",
+          "frame": "polaroid"
+        },
+        {
+          "id": "note",
+          "type": "illustration",
+          "src": "@paper",
+          "alt": "圆扣便签",
+          "x": 211,
+          "y": 471,
+          "width": 348,
+          "height": 332,
+          "z": 3,
+          "rotation": 0,
+          "objectFit": "contain"
+        },
+        {
+          "id": "lunch",
+          "type": "text",
+          "content": "今天午饭拍了三张照。糍粑鱼配肉末蒸蛋，再把蒸蛋舀到米饭里拌着吃。",
+          "font": "hand-xiaolai",
+          "fontSize": 26,
+          "lineHeight": 1.24,
+          "x": 247,
+          "y": 559,
+          "width": 277,
+          "height": 166,
+          "z": 6,
+          "rotation": 0,
+          "color": "#684935"
+        },
+        {
+          "id": "stars",
+          "type": "illustration",
+          "src": "@stars",
+          "alt": "装饰星星",
+          "x": 98,
+          "y": 718,
+          "width": 93,
+          "height": 91,
+          "z": 2,
+          "rotation": -13,
+          "objectFit": "contain"
+        }
+      ]
+    },
+    {
+      "id": "dec19-ticket",
+      "title": "今日花销",
+      "templateId": "free",
+      "paper": "plain",
+      "palette": {
+        "sheet": "#eaddc6",
+        "ink": "#684935"
+      },
+      "pageNumber": false,
+      "elements": [
+        {
+          "id": "leaf",
+          "type": "illustration",
+          "src": "@leaf",
+          "alt": "手绘叶片",
+          "x": 425,
+          "y": 97,
+          "width": 133,
+          "height": 142,
+          "z": 2,
+          "rotation": 21,
+          "objectFit": "contain"
+        },
+        {
+          "id": "ticket",
+          "type": "illustration",
+          "src": "@ticket",
+          "alt": "奶油色小票纸",
+          "x": 92,
+          "y": 190,
+          "width": 418,
+          "height": 500,
+          "z": 3,
+          "rotation": 0,
+          "objectFit": "contain"
+        },
+        {
+          "id": "title",
+          "type": "text",
+          "content": "今日花销",
+          "font": "hand-xiaolai",
+          "fontSize": 43,
+          "lineHeight": 1.24,
+          "x": 140,
+          "y": 240,
+          "width": 311,
+          "height": 68,
+          "z": 6,
+          "rotation": 0,
+          "color": "#a15e4d"
+        },
+        {
+          "id": "date",
+          "type": "text",
+          "content": "2026.12.19",
+          "font": "hand-xiaolai",
+          "fontSize": 29,
+          "lineHeight": 1.24,
+          "x": 143,
+          "y": 318,
+          "width": 300,
+          "height": 47,
+          "z": 6,
+          "rotation": 0,
+          "color": "#a15e4d"
+        },
+        {
+          "id": "spending",
+          "type": "text",
+          "content": "暂无确认记录",
+          "font": "hand-xiaolai",
+          "fontSize": 31,
+          "lineHeight": 1.24,
+          "x": 141,
+          "y": 470,
+          "width": 305,
+          "height": 80,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "flowers",
+          "type": "illustration",
+          "src": "@flowers",
+          "alt": "手绘小花",
+          "x": 54,
+          "y": 600,
+          "width": 123,
+          "height": 117,
+          "z": 4,
+          "rotation": -14,
+          "objectFit": "contain"
+        }
+      ]
+    }
+  ]
+}
