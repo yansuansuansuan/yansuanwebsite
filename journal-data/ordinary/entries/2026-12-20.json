@@ -1,0 +1,387 @@
+{
+  "version": 1,
+  "pageSize": {
+    "width": 600,
+    "height": 850
+  },
+  "owner": "day:2026-12-20",
+  "assets": {
+    "paper": "assets/journal/lizzzi/pin-note.png",
+    "flowers": "assets/journal/stickers/flower.svg",
+    "leaf": "assets/journal/stickers/sprig.svg",
+    "stars": "assets/journal/stickers/stars.svg",
+    "tag": "journal-media/ordinary/2026-12-18/tag.svg",
+    "ticket": "journal-media/ordinary/2026-12-15/receipt.svg",
+    "goose": "journal-media/ordinary/2026-12-20/goose.webp",
+    "noodles": "journal-media/ordinary/2026-12-20/noodles.webp"
+  },
+  "record": {
+    "id": "dec20",
+    "date": "2026-12-20",
+    "title": "烧鹅饭和三分之一碗面",
+    "small": "午饭烧鹅饭；晚上吃烧烤，面被分走了三分之二。",
+    "coverImage": "@goose",
+    "events": [
+      {
+        "title": "中午吃烧鹅饭",
+        "topic": "饮食",
+        "body": "中午我点了一份烧鹅饭。他点的是别的，桌上摆了好几盒。"
+      },
+      {
+        "title": "一碗面剩三分之一",
+        "topic": "饮食",
+        "body": "晚上吃了烧烤。我点的那碗面，居然被他吃掉了三分之二！轮到我就剩三分之一了。"
+      }
+    ],
+    "expenses": {
+      "currency": "CNY",
+      "asOf": "暂无确认记录",
+      "items": []
+    },
+    "calendar": {
+      "caption": "烧鹅饭和三分之一碗面。",
+      "media": [
+        {
+          "src": "@goose",
+          "alt": "烧鹅饭",
+          "frame": "polaroid"
+        },
+        {
+          "src": "@noodles",
+          "alt": "晚饭点的面",
+          "frame": "polaroid"
+        }
+      ]
+    }
+  },
+  "pages": [
+    {
+      "id": "dec20-lunch",
+      "title": "中午吃烧鹅饭",
+      "templateId": "free",
+      "paper": "grain",
+      "palette": {
+        "sheet": "#ecdbc0",
+        "ink": "#62443a"
+      },
+      "pageNumber": false,
+      "elements": [
+        {
+          "id": "tag",
+          "type": "illustration",
+          "src": "@tag",
+          "x": 36,
+          "y": 37,
+          "width": 315,
+          "height": 72,
+          "z": 2,
+          "rotation": 0,
+          "alt": "",
+          "objectFit": "contain"
+        },
+        {
+          "id": "head",
+          "type": "text",
+          "content": "12.20  烧鹅饭",
+          "x": 62,
+          "y": 55,
+          "width": 260,
+          "height": 48,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 31,
+          "lineHeight": 1.24,
+          "color": "#fff3dc"
+        },
+        {
+          "id": "flower",
+          "type": "illustration",
+          "src": "@flowers",
+          "x": 460,
+          "y": 58,
+          "width": 100,
+          "height": 108,
+          "z": 2,
+          "rotation": 12,
+          "alt": "",
+          "objectFit": "contain"
+        },
+        {
+          "id": "goose",
+          "type": "photo",
+          "src": "@goose",
+          "x": 46,
+          "y": 162,
+          "width": 506,
+          "height": 380,
+          "z": 3,
+          "rotation": -3,
+          "alt": "午饭的烧鹅饭",
+          "objectFit": "contain",
+          "frame": "plain"
+        },
+        {
+          "id": "note",
+          "type": "illustration",
+          "src": "@paper",
+          "x": 195,
+          "y": 478,
+          "width": 320,
+          "height": 336,
+          "z": 4,
+          "rotation": 0,
+          "alt": "",
+          "objectFit": "contain"
+        },
+        {
+          "id": "story",
+          "type": "text",
+          "content": "中午我点了一份烧鹅饭。他点的是别的，桌上摆了好几盒。",
+          "x": 232,
+          "y": 571,
+          "width": 245,
+          "height": 142,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 27,
+          "lineHeight": 1.24,
+          "color": "#62443a"
+        },
+        {
+          "id": "sprig",
+          "type": "illustration",
+          "src": "@leaf",
+          "x": 57,
+          "y": 580,
+          "width": 106,
+          "height": 150,
+          "z": 2,
+          "rotation": -17,
+          "alt": "",
+          "objectFit": "contain"
+        },
+        {
+          "id": "star",
+          "type": "illustration",
+          "src": "@stars",
+          "x": 98,
+          "y": 680,
+          "width": 78,
+          "height": 85,
+          "z": 2,
+          "rotation": 11,
+          "alt": "",
+          "objectFit": "contain"
+        }
+      ]
+    },
+    {
+      "id": "dec20-dinner",
+      "title": "一碗面剩三分之一",
+      "templateId": "free",
+      "paper": "grain",
+      "palette": {
+        "sheet": "#e7e5cf",
+        "ink": "#62443a"
+      },
+      "pageNumber": false,
+      "elements": [
+        {
+          "id": "tag",
+          "type": "illustration",
+          "src": "@tag",
+          "x": 31,
+          "y": 45,
+          "width": 400,
+          "height": 92,
+          "z": 2,
+          "rotation": 0,
+          "alt": "",
+          "objectFit": "contain"
+        },
+        {
+          "id": "head",
+          "type": "text",
+          "content": "一碗面剩三分之一",
+          "x": 68,
+          "y": 67,
+          "width": 320,
+          "height": 50,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 32,
+          "lineHeight": 1.24,
+          "color": "#fff3dc"
+        },
+        {
+          "id": "noodles",
+          "type": "photo",
+          "src": "@noodles",
+          "x": 294,
+          "y": 229,
+          "width": 250,
+          "height": 333,
+          "z": 3,
+          "rotation": 7,
+          "alt": "晚饭点的面",
+          "objectFit": "contain",
+          "frame": "polaroid"
+        },
+        {
+          "id": "note",
+          "type": "illustration",
+          "src": "@paper",
+          "x": 52,
+          "y": 400,
+          "width": 310,
+          "height": 334,
+          "z": 4,
+          "rotation": 0,
+          "alt": "",
+          "objectFit": "contain"
+        },
+        {
+          "id": "story",
+          "type": "text",
+          "content": "晚上吃了烧烤。我点的那碗面，居然被他吃掉了三分之二！轮到我就剩三分之一了。",
+          "x": 89,
+          "y": 493,
+          "width": 239,
+          "height": 185,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.24,
+          "color": "#62443a"
+        },
+        {
+          "id": "flower",
+          "type": "illustration",
+          "src": "@flowers",
+          "x": 66,
+          "y": 203,
+          "width": 144,
+          "height": 143,
+          "z": 2,
+          "rotation": -10,
+          "alt": "",
+          "objectFit": "contain"
+        },
+        {
+          "id": "stars",
+          "type": "illustration",
+          "src": "@stars",
+          "x": 440,
+          "y": 653,
+          "width": 112,
+          "height": 108,
+          "z": 2,
+          "rotation": 7,
+          "alt": "",
+          "objectFit": "contain"
+        }
+      ]
+    },
+    {
+      "id": "dec20-ticket",
+      "title": "今日花销",
+      "templateId": "free",
+      "paper": "plain",
+      "palette": {
+        "sheet": "#eaddc6",
+        "ink": "#684935"
+      },
+      "pageNumber": false,
+      "elements": [
+        {
+          "id": "leaf",
+          "type": "illustration",
+          "src": "@leaf",
+          "alt": "手绘叶片",
+          "x": 425,
+          "y": 97,
+          "width": 133,
+          "height": 142,
+          "z": 2,
+          "rotation": 21,
+          "objectFit": "contain"
+        },
+        {
+          "id": "ticket",
+          "type": "illustration",
+          "src": "@ticket",
+          "alt": "奶油色小票纸",
+          "x": 92,
+          "y": 190,
+          "width": 418,
+          "height": 500,
+          "z": 3,
+          "rotation": 0,
+          "objectFit": "contain"
+        },
+        {
+          "id": "title",
+          "type": "text",
+          "content": "今日花销",
+          "font": "hand-xiaolai",
+          "fontSize": 43,
+          "lineHeight": 1.24,
+          "x": 140,
+          "y": 240,
+          "width": 311,
+          "height": 68,
+          "z": 6,
+          "rotation": 0,
+          "color": "#a15e4d"
+        },
+        {
+          "id": "date",
+          "type": "text",
+          "content": "2026.12.20",
+          "font": "hand-xiaolai",
+          "fontSize": 29,
+          "lineHeight": 1.24,
+          "x": 143,
+          "y": 318,
+          "width": 300,
+          "height": 47,
+          "z": 6,
+          "rotation": 0,
+          "color": "#a15e4d"
+        },
+        {
+          "id": "spending",
+          "type": "text",
+          "content": "暂无确认记录",
+          "font": "hand-xiaolai",
+          "fontSize": 31,
+          "lineHeight": 1.24,
+          "x": 141,
+          "y": 470,
+          "width": 305,
+          "height": 80,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "flowers",
+          "type": "illustration",
+          "src": "@flowers",
+          "alt": "手绘小花",
+          "x": 54,
+          "y": 600,
+          "width": 123,
+          "height": 117,
+          "z": 4,
+          "rotation": -14,
+          "objectFit": "contain"
+        }
+      ]
+    }
+  ]
+}
