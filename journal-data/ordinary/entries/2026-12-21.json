@@ -1,0 +1,396 @@
+{
+  "version": 1,
+  "pageSize": {
+    "width": 600,
+    "height": 850
+  },
+  "owner": "day:2026-12-21",
+  "assets": {
+    "dinner": "journal-media/ordinary/2026-12-21/laksa.webp",
+    "peach": "assets/journal/stickers/peach.svg",
+    "sprig": "assets/journal/stickers/sprig.svg",
+    "stars": "assets/journal/stickers/stars.svg",
+    "paper": "journal-media/ordinary/2026-12-18/peachpaper.svg",
+    "ticket": "journal-media/ordinary/2026-12-15/receipt.svg"
+  },
+  "record": {
+    "id": "dec21",
+    "date": "2026-12-21",
+    "title": "一锅橘红色叻沙",
+    "small": "附近开了家阿瑟斯；晚饭是清蒸鲈鱼和鲜虾叻沙。",
+    "coverImage": "@dinner",
+    "events": [
+      {
+        "title": "附近也开了家阿瑟斯",
+        "topic": "饮食",
+        "body": "以前在蔡甸吃过阿瑟斯，印象里量很足、也划算。发现这边也开了家，就点了。吃完才想起来没拍，实际大概比参考图少四分之一，肉也没图里那么好。"
+      },
+      {
+        "title": "一锅橘红色叻沙",
+        "topic": "饮食",
+        "body": "晚上是清蒸鲈鱼，还有一锅鲜虾叻沙面。橘红色的汤盛进粉色小碗。"
+      }
+    ],
+    "calendar": {
+      "caption": "清蒸鲈鱼和一锅鲜虾叻沙。",
+      "media": [
+        {
+          "src": "@dinner",
+          "alt": "清蒸鲈鱼和鲜虾叻沙",
+          "frame": "plain"
+        }
+      ]
+    },
+    "expenses": {
+      "currency": "CNY",
+      "asOf": "暂无确认记录",
+      "items": []
+    }
+  },
+  "pages": [
+    {
+      "id": "dec21-lunch",
+      "title": "附近也开了家阿瑟斯",
+      "templateId": "free",
+      "paper": "grain",
+      "palette": {
+        "sheet": "#f1d6b8",
+        "ink": "#563c31"
+      },
+      "pageNumber": false,
+      "elements": [
+        {
+          "id": "date",
+          "type": "text",
+          "content": "12.21  /  午饭",
+          "x": 55,
+          "y": 59,
+          "width": 350,
+          "height": 55,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 32,
+          "lineHeight": 1.33,
+          "color": "#87482e"
+        },
+        {
+          "id": "sprig",
+          "type": "illustration",
+          "src": "@sprig",
+          "x": 69,
+          "y": 109,
+          "width": 228,
+          "height": 210,
+          "z": 2,
+          "rotation": -25,
+          "alt": "",
+          "objectFit": "contain"
+        },
+        {
+          "id": "peach",
+          "type": "illustration",
+          "src": "@peach",
+          "x": 314,
+          "y": 146,
+          "width": 184,
+          "height": 181,
+          "z": 3,
+          "rotation": 16,
+          "alt": "",
+          "objectFit": "contain"
+        },
+        {
+          "id": "stars",
+          "type": "illustration",
+          "src": "@stars",
+          "x": 469,
+          "y": 119,
+          "width": 72,
+          "height": 80,
+          "z": 2,
+          "rotation": -13,
+          "alt": "",
+          "objectFit": "contain"
+        },
+        {
+          "id": "paper",
+          "type": "illustration",
+          "src": "@paper",
+          "x": 38,
+          "y": 310,
+          "width": 523,
+          "height": 302,
+          "z": 4,
+          "rotation": 0,
+          "alt": "",
+          "objectFit": "contain"
+        },
+        {
+          "id": "head",
+          "type": "text",
+          "content": "附近也开了家阿瑟斯",
+          "x": 77,
+          "y": 352,
+          "width": 444,
+          "height": 54,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 38,
+          "lineHeight": 1.33,
+          "color": "#87482e"
+        },
+        {
+          "id": "body",
+          "type": "text",
+          "content": "以前在蔡甸吃过阿瑟斯，印象里量很足、也划算。发现这边也开了家，就点了。吃完才想起来没拍，实际大概比参考图少四分之一，肉也没图里那么好。",
+          "x": 79,
+          "y": 410,
+          "width": 427,
+          "height": 175,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 26,
+          "lineHeight": 1.33,
+          "color": "#563c31"
+        },
+        {
+          "id": "leaf-low",
+          "type": "illustration",
+          "src": "@sprig",
+          "x": 390,
+          "y": 640,
+          "width": 145,
+          "height": 110,
+          "z": 2,
+          "rotation": 35,
+          "alt": "",
+          "objectFit": "contain"
+        }
+      ]
+    },
+    {
+      "id": "dec21-dinner",
+      "title": "一锅橘红色叻沙",
+      "templateId": "free",
+      "paper": "grain",
+      "palette": {
+        "sheet": "#ecdbc3",
+        "ink": "#563c31"
+      },
+      "pageNumber": false,
+      "elements": [
+        {
+          "id": "date",
+          "type": "text",
+          "content": "晚饭  /  橘红色的叻沙",
+          "x": 58,
+          "y": 42,
+          "width": 480,
+          "height": 58,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 35,
+          "lineHeight": 1.33,
+          "color": "#944925"
+        },
+        {
+          "id": "dinner",
+          "type": "photo",
+          "src": "@dinner",
+          "x": 54,
+          "y": 111,
+          "width": 380,
+          "height": 506,
+          "z": 3,
+          "rotation": -4,
+          "alt": "清蒸鲈鱼、虾和橘红色的叻沙面",
+          "objectFit": "contain",
+          "frame": "plain"
+        },
+        {
+          "id": "peach",
+          "type": "illustration",
+          "src": "@peach",
+          "x": 435,
+          "y": 153,
+          "width": 102,
+          "height": 114,
+          "z": 2,
+          "rotation": 9,
+          "alt": "",
+          "objectFit": "contain"
+        },
+        {
+          "id": "sprig",
+          "type": "illustration",
+          "src": "@sprig",
+          "x": 460,
+          "y": 350,
+          "width": 104,
+          "height": 128,
+          "z": 2,
+          "rotation": 19,
+          "alt": "",
+          "objectFit": "contain"
+        },
+        {
+          "id": "paper",
+          "type": "illustration",
+          "src": "@paper",
+          "x": 154,
+          "y": 630,
+          "width": 406,
+          "height": 215,
+          "z": 5,
+          "rotation": 0,
+          "alt": "",
+          "objectFit": "contain"
+        },
+        {
+          "id": "head",
+          "type": "text",
+          "content": "鲈鱼是清蒸的",
+          "x": 190,
+          "y": 657,
+          "width": 319,
+          "height": 47,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 30,
+          "lineHeight": 1.33,
+          "color": "#944925"
+        },
+        {
+          "id": "body",
+          "type": "text",
+          "content": "晚上是清蒸鲈鱼，还有一锅鲜虾叻沙面。橘红色的汤盛进粉色小碗。",
+          "x": 190,
+          "y": 704,
+          "width": 324,
+          "height": 105,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.33,
+          "color": "#563c31"
+        },
+        {
+          "id": "stars",
+          "type": "illustration",
+          "src": "@stars",
+          "x": 49,
+          "y": 672,
+          "width": 93,
+          "height": 105,
+          "z": 2,
+          "rotation": 8,
+          "alt": "",
+          "objectFit": "contain"
+        }
+      ]
+    },
+    {
+      "id": "dec21-receipt",
+      "title": "今日花销",
+      "templateId": "free",
+      "paper": "grain",
+      "palette": {
+        "sheet": "#efddc7",
+        "ink": "#563c31"
+      },
+      "pageNumber": false,
+      "elements": [
+        {
+          "id": "sprig",
+          "type": "illustration",
+          "src": "@sprig",
+          "x": 429,
+          "y": 108,
+          "width": 130,
+          "height": 139,
+          "z": 2,
+          "rotation": 15,
+          "alt": "",
+          "objectFit": "contain"
+        },
+        {
+          "id": "ticket",
+          "type": "illustration",
+          "src": "@ticket",
+          "x": 91,
+          "y": 175,
+          "width": 418,
+          "height": 500,
+          "z": 3,
+          "rotation": 0,
+          "alt": "",
+          "objectFit": "contain"
+        },
+        {
+          "id": "head",
+          "type": "text",
+          "content": "今日花销",
+          "x": 143,
+          "y": 231,
+          "width": 311,
+          "height": 68,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 43,
+          "lineHeight": 1.33,
+          "color": "#944925"
+        },
+        {
+          "id": "date",
+          "type": "text",
+          "content": "2026.12.21",
+          "x": 145,
+          "y": 307,
+          "width": 300,
+          "height": 48,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 29,
+          "lineHeight": 1.33,
+          "color": "#563c31"
+        },
+        {
+          "id": "body",
+          "type": "text",
+          "content": "暂无确认记录",
+          "x": 146,
+          "y": 456,
+          "width": 305,
+          "height": 80,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 30,
+          "lineHeight": 1.33,
+          "color": "#563c31"
+        },
+        {
+          "id": "peach",
+          "type": "illustration",
+          "src": "@peach",
+          "x": 63,
+          "y": 573,
+          "width": 101,
+          "height": 99,
+          "z": 4,
+          "rotation": -10,
+          "alt": "",
+          "objectFit": "contain"
+        }
+      ]
+    }
+  ]
+}
