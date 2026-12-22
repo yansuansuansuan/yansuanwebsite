@@ -43,8 +43,18 @@
     },
     "expenses": {
       "currency": "CNY",
-      "asOf": "暂无确认记录",
-      "items": []
+      "asOf": "已知小计",
+      "items": [
+        {
+          "name": "武汉通充值",
+          "amount": 100
+        },
+        {
+          "name": "阿瑟斯午饭",
+          "amount": 26.88
+        }
+      ],
+      "total": 126.88
     }
   },
   "pages": [
@@ -363,21 +373,6 @@
           "color": "#563c31"
         },
         {
-          "id": "body",
-          "type": "text",
-          "content": "暂无确认记录",
-          "x": 146,
-          "y": 456,
-          "width": 305,
-          "height": 80,
-          "z": 8,
-          "rotation": 0,
-          "font": "hand-xiaolai",
-          "fontSize": 30,
-          "lineHeight": 1.33,
-          "color": "#563c31"
-        },
-        {
           "id": "peach",
           "type": "illustration",
           "src": "@peach",
@@ -389,6 +384,96 @@
           "rotation": -10,
           "alt": "",
           "objectFit": "contain"
+        },
+        {
+          "id": "row-0",
+          "type": "text",
+          "content": "武汉通充值",
+          "x": 146,
+          "y": 365,
+          "width": 190,
+          "height": 40,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 24,
+          "lineHeight": 1.33,
+          "color": "#563c31"
+        },
+        {
+          "id": "amount-0",
+          "type": "text",
+          "content": "¥100.00",
+          "x": 346,
+          "y": 365,
+          "width": 113,
+          "height": 40,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 24,
+          "lineHeight": 1.33,
+          "color": "#563c31"
+        },
+        {
+          "id": "row-1",
+          "type": "text",
+          "content": "阿瑟斯午饭",
+          "x": 146,
+          "y": 410,
+          "width": 190,
+          "height": 40,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 24,
+          "lineHeight": 1.33,
+          "color": "#563c31"
+        },
+        {
+          "id": "amount-1",
+          "type": "text",
+          "content": "¥26.88",
+          "x": 346,
+          "y": 410,
+          "width": 113,
+          "height": 40,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 24,
+          "lineHeight": 1.33,
+          "color": "#563c31"
+        },
+        {
+          "id": "subtotal",
+          "type": "text",
+          "content": "已知小计",
+          "x": 146,
+          "y": 505,
+          "width": 180,
+          "height": 40,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 26,
+          "lineHeight": 1.33,
+          "color": "#563c31"
+        },
+        {
+          "id": "total",
+          "type": "text",
+          "content": "¥126.88",
+          "x": 346,
+          "y": 505,
+          "width": 120,
+          "height": 40,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 28,
+          "lineHeight": 1.33,
+          "color": "#563c31"
         }
       ]
     }
