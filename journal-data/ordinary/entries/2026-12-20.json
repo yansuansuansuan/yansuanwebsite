@@ -40,9 +40,13 @@
         {
           "name": "姚丽金烧烤",
           "amount": 74.5
+        },
+        {
+          "name": "肥仔富烧鹅饭",
+          "amount": 44.24
         }
       ],
-      "total": 74.5
+      "total": 118.74
     },
     "calendar": {
       "caption": "烧鹅饭和三分之一碗面。",
@@ -420,7 +424,7 @@
         {
           "id": "total",
           "type": "text",
-          "content": "¥74.50",
+          "content": "¥118.74",
           "font": "hand-xiaolai",
           "fontSize": 27,
           "lineHeight": 1.24,
@@ -428,6 +432,36 @@
           "y": 520,
           "width": 120,
           "height": 44,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "goose-label",
+          "type": "text",
+          "content": "肥仔富烧鹅饭",
+          "font": "hand-xiaolai",
+          "fontSize": 27,
+          "lineHeight": 1.24,
+          "x": 141,
+          "y": 449,
+          "width": 201,
+          "height": 43,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "goose-amount",
+          "type": "text",
+          "content": "¥44.24",
+          "font": "hand-xiaolai",
+          "fontSize": 27,
+          "lineHeight": 1.24,
+          "x": 348,
+          "y": 449,
+          "width": 120,
+          "height": 43,
           "z": 6,
           "rotation": 0,
           "color": "#805644"
