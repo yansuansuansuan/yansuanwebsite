@@ -61,8 +61,14 @@
     ],
     "expenses": {
       "currency": "CNY",
-      "asOf": "暂无确认金额",
-      "items": []
+      "asOf": "已知小计",
+      "items": [
+        {
+          "name": "盒马火锅食材",
+          "amount": 184.54
+        }
+      ],
+      "total": 184.54
     },
     "calendar": {
       "caption": "请假日：豌杂面、牛油火锅和准备求职。",
@@ -523,7 +529,7 @@
         {
           "id": "subtotal",
           "type": "text",
-          "content": "暂无确认金额",
+          "content": "已知小计　¥184.54",
           "font": "hand-xiaolai",
           "fontSize": 37,
           "lineHeight": 1.25,
@@ -560,6 +566,21 @@
           "z": 3,
           "rotation": -13,
           "objectFit": "contain"
+        },
+        {
+          "id": "hotpot-shopping",
+          "type": "text",
+          "content": "盒马火锅食材　¥184.54",
+          "font": "hand-xiaolai",
+          "fontSize": 27,
+          "lineHeight": 1.25,
+          "x": 116,
+          "y": 422,
+          "width": 360,
+          "height": 48,
+          "z": 5,
+          "rotation": 0,
+          "color": "#634b39"
         }
       ]
     }
