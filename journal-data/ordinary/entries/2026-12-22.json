@@ -29,9 +29,13 @@
         {
           "name": "早上骑车",
           "amount": 1.8
+        },
+        {
+          "name": "黄油鸡咖喱＋烤饼（折后约）",
+          "amount": 26.91
         }
       ],
-      "total": 1.8
+      "total": 28.71
     }
   },
   "pages": [
@@ -163,7 +167,7 @@
         {
           "id": "total",
           "type": "text",
-          "content": "¥1.80",
+          "content": "约 ¥28.71",
           "font": "hand-xiaolai",
           "fontSize": 27,
           "lineHeight": 1.24,
@@ -171,6 +175,36 @@
           "y": 520,
           "width": 120,
           "height": 44,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "lunch-label",
+          "type": "text",
+          "content": "黄油鸡咖喱＋烤饼",
+          "font": "hand-xiaolai",
+          "fontSize": 22,
+          "lineHeight": 1.24,
+          "x": 141,
+          "y": 449,
+          "width": 201,
+          "height": 43,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "lunch-amount",
+          "type": "text",
+          "content": "约 ¥26.91",
+          "font": "hand-xiaolai",
+          "fontSize": 23,
+          "lineHeight": 1.24,
+          "x": 348,
+          "y": 449,
+          "width": 120,
+          "height": 43,
           "z": 6,
           "rotation": 0,
           "color": "#805644"
