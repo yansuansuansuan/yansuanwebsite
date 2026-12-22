@@ -74,9 +74,13 @@
         {
           "name": "老妈烫饭",
           "amount": 25.07
+        },
+        {
+          "name": "喜茶两杯",
+          "amount": 38.3
         }
       ],
-      "total": 231.41
+      "total": 269.71
     },
     "calendar": {
       "caption": "请假日：豌杂面、牛油火锅和准备求职。",
@@ -522,7 +526,7 @@
         {
           "id": "subtotal",
           "type": "text",
-          "content": "已知小计　¥231.41",
+          "content": "已知小计　¥269.71",
           "font": "hand-xiaolai",
           "fontSize": 37,
           "lineHeight": 1.25,
@@ -644,6 +648,36 @@
           "lineHeight": 1.25,
           "x": 356,
           "y": 408,
+          "width": 123,
+          "height": 37,
+          "z": 5,
+          "rotation": 0,
+          "color": "#634b39"
+        },
+        {
+          "id": "fix-expense-3-0",
+          "type": "text",
+          "content": "喜茶两杯",
+          "font": "hand-xiaolai",
+          "fontSize": 26,
+          "lineHeight": 1.25,
+          "x": 116,
+          "y": 457,
+          "width": 215,
+          "height": 37,
+          "z": 5,
+          "rotation": 0,
+          "color": "#634b39"
+        },
+        {
+          "id": "fix-expense-3-1",
+          "type": "text",
+          "content": "¥38.30",
+          "font": "hand-xiaolai",
+          "fontSize": 26,
+          "lineHeight": 1.25,
+          "x": 356,
+          "y": 457,
           "width": 123,
           "height": 37,
           "z": 5,
