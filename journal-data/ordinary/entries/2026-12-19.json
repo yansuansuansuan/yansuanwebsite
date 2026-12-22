@@ -32,8 +32,18 @@
     ],
     "expenses": {
       "currency": "CNY",
-      "asOf": "暂无确认记录",
-      "items": []
+      "asOf": "已知小计",
+      "items": [
+        {
+          "name": "东鑫肉末蒸蛋和米饭",
+          "amount": 13.8
+        },
+        {
+          "name": "东鑫干烹糍粑鱼",
+          "amount": 36.8
+        }
+      ],
+      "total": 50.6
     },
     "calendar": {
       "caption": "糍粑鱼和肉末蒸蛋。",
@@ -268,21 +278,6 @@
           "color": "#a15e4d"
         },
         {
-          "id": "spending",
-          "type": "text",
-          "content": "暂无确认记录",
-          "font": "hand-xiaolai",
-          "fontSize": 31,
-          "lineHeight": 1.24,
-          "x": 141,
-          "y": 470,
-          "width": 305,
-          "height": 80,
-          "z": 6,
-          "rotation": 0,
-          "color": "#805644"
-        },
-        {
           "id": "flowers",
           "type": "illustration",
           "src": "@flowers",
@@ -294,6 +289,51 @@
           "z": 4,
           "rotation": -14,
           "objectFit": "contain"
+        },
+        {
+          "id": "lunch-one",
+          "type": "text",
+          "content": "肉末蒸蛋和米饭　¥13.80",
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.24,
+          "x": 141,
+          "y": 391,
+          "width": 320,
+          "height": 45,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "lunch-two",
+          "type": "text",
+          "content": "干烹糍粑鱼　¥36.80",
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.24,
+          "x": 141,
+          "y": 439,
+          "width": 320,
+          "height": 45,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "lunch-total",
+          "type": "text",
+          "content": "已知小计　¥50.60",
+          "font": "hand-xiaolai",
+          "fontSize": 30,
+          "lineHeight": 1.24,
+          "x": 141,
+          "y": 525,
+          "width": 320,
+          "height": 56,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
         }
       ]
     }
