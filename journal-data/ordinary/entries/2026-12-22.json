@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "pageSize": {
+    "width": 600,
+    "height": 850
+  },
+  "owner": "day:2026-12-22",
+  "assets": {
+    "leaf": "assets/journal/stickers/sprig.svg",
+    "ticket": "journal-media/ordinary/2026-12-15/receipt.svg",
+    "flowers": "assets/journal/stickers/flower.svg"
+  },
+  "record": {
+    "id": "dec22",
+    "date": "2026-12-22",
+    "title": "12月22日记账",
+    "small": "早上骑车。",
+    "events": [
+      {
+        "title": "早上骑车",
+        "topic": "通勤",
+        "body": "早上骑车了。"
+      }
+    ],
+    "expenses": {
+      "currency": "CNY",
+      "asOf": "已知小计",
+      "items": [
+        {
+          "name": "早上骑车",
+          "amount": 1.8
+        }
+      ],
+      "total": 1.8
+    }
+  },
+  "pages": [
+    {
+      "id": "dec22-ticket",
+      "title": "今日花销",
+      "templateId": "free",
+      "paper": "plain",
+      "palette": {
+        "sheet": "#eaddc6",
+        "ink": "#684935"
+      },
+      "pageNumber": false,
+      "elements": [
+        {
+          "id": "leaf",
+          "type": "illustration",
+          "src": "@leaf",
+          "alt": "手绘叶片",
+          "x": 425,
+          "y": 97,
+          "width": 133,
+          "height": 142,
+          "z": 2,
+          "rotation": 21,
+          "objectFit": "contain"
+        },
+        {
+          "id": "ticket",
+          "type": "illustration",
+          "src": "@ticket",
+          "alt": "奶油色小票纸",
+          "x": 92,
+          "y": 190,
+          "width": 418,
+          "height": 500,
+          "z": 3,
+          "rotation": 0,
+          "objectFit": "contain"
+        },
+        {
+          "id": "title",
+          "type": "text",
+          "content": "今日花销",
+          "font": "hand-xiaolai",
+          "fontSize": 43,
+          "lineHeight": 1.24,
+          "x": 140,
+          "y": 240,
+          "width": 311,
+          "height": 68,
+          "z": 6,
+          "rotation": 0,
+          "color": "#a15e4d"
+        },
+        {
+          "id": "date",
+          "type": "text",
+          "content": "2026.12.22",
+          "font": "hand-xiaolai",
+          "fontSize": 29,
+          "lineHeight": 1.24,
+          "x": 143,
+          "y": 318,
+          "width": 300,
+          "height": 47,
+          "z": 6,
+          "rotation": 0,
+          "color": "#a15e4d"
+        },
+        {
+          "id": "flowers",
+          "type": "illustration",
+          "src": "@flowers",
+          "alt": "手绘小花",
+          "x": 54,
+          "y": 600,
+          "width": 123,
+          "height": 117,
+          "z": 4,
+          "rotation": -14,
+          "objectFit": "contain"
+        },
+        {
+          "id": "bbq-label",
+          "type": "text",
+          "content": "早上骑车",
+          "font": "hand-xiaolai",
+          "fontSize": 27,
+          "lineHeight": 1.24,
+          "x": 141,
+          "y": 403,
+          "width": 201,
+          "height": 43,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "bbq-amount",
+          "type": "text",
+          "content": "¥1.80",
+          "font": "hand-xiaolai",
+          "fontSize": 27,
+          "lineHeight": 1.24,
+          "x": 348,
+          "y": 403,
+          "width": 120,
+          "height": 43,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "subtotal",
+          "type": "text",
+          "content": "已知小计",
+          "font": "hand-xiaolai",
+          "fontSize": 27,
+          "lineHeight": 1.24,
+          "x": 141,
+          "y": 520,
+          "width": 188,
+          "height": 44,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "total",
+          "type": "text",
+          "content": "¥1.80",
+          "font": "hand-xiaolai",
+          "fontSize": 27,
+          "lineHeight": 1.24,
+          "x": 348,
+          "y": 520,
+          "width": 120,
+          "height": 44,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        }
+      ]
+    }
+  ]
+}
