@@ -35,8 +35,14 @@
     ],
     "expenses": {
       "currency": "CNY",
-      "asOf": "暂无确认记录",
-      "items": []
+      "asOf": "已知小计",
+      "items": [
+        {
+          "name": "姚丽金烧烤",
+          "amount": 74.5
+        }
+      ],
+      "total": 74.5
     },
     "calendar": {
       "caption": "烧鹅饭和三分之一碗面。",
@@ -354,21 +360,6 @@
           "color": "#a15e4d"
         },
         {
-          "id": "spending",
-          "type": "text",
-          "content": "暂无确认记录",
-          "font": "hand-xiaolai",
-          "fontSize": 31,
-          "lineHeight": 1.24,
-          "x": 141,
-          "y": 470,
-          "width": 305,
-          "height": 80,
-          "z": 6,
-          "rotation": 0,
-          "color": "#805644"
-        },
-        {
           "id": "flowers",
           "type": "illustration",
           "src": "@flowers",
@@ -380,6 +371,66 @@
           "z": 4,
           "rotation": -14,
           "objectFit": "contain"
+        },
+        {
+          "id": "bbq-label",
+          "type": "text",
+          "content": "姚丽金烧烤",
+          "font": "hand-xiaolai",
+          "fontSize": 27,
+          "lineHeight": 1.24,
+          "x": 141,
+          "y": 403,
+          "width": 201,
+          "height": 43,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "bbq-amount",
+          "type": "text",
+          "content": "¥74.50",
+          "font": "hand-xiaolai",
+          "fontSize": 27,
+          "lineHeight": 1.24,
+          "x": 348,
+          "y": 403,
+          "width": 120,
+          "height": 43,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "subtotal",
+          "type": "text",
+          "content": "已知小计",
+          "font": "hand-xiaolai",
+          "fontSize": 27,
+          "lineHeight": 1.24,
+          "x": 141,
+          "y": 520,
+          "width": 188,
+          "height": 44,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "total",
+          "type": "text",
+          "content": "¥74.50",
+          "font": "hand-xiaolai",
+          "fontSize": 27,
+          "lineHeight": 1.24,
+          "x": 348,
+          "y": 520,
+          "width": 120,
+          "height": 44,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
         }
       ]
     }
