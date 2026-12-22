@@ -66,9 +66,17 @@
         {
           "name": "盒马火锅食材",
           "amount": 184.54
+        },
+        {
+          "name": "重庆豌杂面",
+          "amount": 21.8
+        },
+        {
+          "name": "老妈烫饭",
+          "amount": 25.07
         }
       ],
-      "total": 184.54
+      "total": 231.41
     },
     "calendar": {
       "caption": "请假日：豌杂面、牛油火锅和准备求职。",
@@ -512,24 +520,9 @@
           "color": "#a15e4d"
         },
         {
-          "id": "lines",
-          "type": "text",
-          "content": "豌杂面、老妈烫饭\n喜茶（两杯）",
-          "font": "hand-xiaolai",
-          "fontSize": 27,
-          "lineHeight": 1.25,
-          "x": 116,
-          "y": 301,
-          "width": 360,
-          "height": 115,
-          "z": 5,
-          "rotation": 0,
-          "color": "#634b39"
-        },
-        {
           "id": "subtotal",
           "type": "text",
-          "content": "已知小计　¥184.54",
+          "content": "已知小计　¥231.41",
           "font": "hand-xiaolai",
           "fontSize": 37,
           "lineHeight": 1.25,
@@ -568,16 +561,91 @@
           "objectFit": "contain"
         },
         {
-          "id": "hotpot-shopping",
+          "id": "fix-expense-0-0",
           "type": "text",
-          "content": "盒马火锅食材　¥184.54",
+          "content": "火锅食材",
           "font": "hand-xiaolai",
-          "fontSize": 27,
+          "fontSize": 26,
           "lineHeight": 1.25,
           "x": 116,
-          "y": 422,
-          "width": 360,
-          "height": 48,
+          "y": 310,
+          "width": 215,
+          "height": 37,
+          "z": 5,
+          "rotation": 0,
+          "color": "#634b39"
+        },
+        {
+          "id": "fix-expense-0-1",
+          "type": "text",
+          "content": "¥184.54",
+          "font": "hand-xiaolai",
+          "fontSize": 26,
+          "lineHeight": 1.25,
+          "x": 356,
+          "y": 310,
+          "width": 123,
+          "height": 37,
+          "z": 5,
+          "rotation": 0,
+          "color": "#634b39"
+        },
+        {
+          "id": "fix-expense-1-0",
+          "type": "text",
+          "content": "重庆豌杂面",
+          "font": "hand-xiaolai",
+          "fontSize": 26,
+          "lineHeight": 1.25,
+          "x": 116,
+          "y": 359,
+          "width": 215,
+          "height": 37,
+          "z": 5,
+          "rotation": 0,
+          "color": "#634b39"
+        },
+        {
+          "id": "fix-expense-1-1",
+          "type": "text",
+          "content": "¥21.80",
+          "font": "hand-xiaolai",
+          "fontSize": 26,
+          "lineHeight": 1.25,
+          "x": 356,
+          "y": 359,
+          "width": 123,
+          "height": 37,
+          "z": 5,
+          "rotation": 0,
+          "color": "#634b39"
+        },
+        {
+          "id": "fix-expense-2-0",
+          "type": "text",
+          "content": "老妈烫饭",
+          "font": "hand-xiaolai",
+          "fontSize": 26,
+          "lineHeight": 1.25,
+          "x": 116,
+          "y": 408,
+          "width": 215,
+          "height": 37,
+          "z": 5,
+          "rotation": 0,
+          "color": "#634b39"
+        },
+        {
+          "id": "fix-expense-2-1",
+          "type": "text",
+          "content": "¥25.07",
+          "font": "hand-xiaolai",
+          "fontSize": 26,
+          "lineHeight": 1.25,
+          "x": 356,
+          "y": 408,
+          "width": 123,
+          "height": 37,
           "z": 5,
           "rotation": 0,
           "color": "#634b39"
