@@ -8,23 +8,47 @@
   "assets": {
     "leaf": "assets/journal/stickers/sprig.svg",
     "ticket": "journal-media/ordinary/2026-12-15/receipt.svg",
-    "flowers": "assets/journal/stickers/flower.svg"
+    "flowers": "assets/journal/stickers/flower.svg",
+    "dinner": "journal-media/ordinary/2026-12-24/dinner.webp",
+    "pinpaper": "assets/journal/lizzzi/pin-note.png",
+    "green": "journal-media/ordinary/2026-12-18/greenpaper.svg",
+    "peach": "journal-media/ordinary/2026-12-18/peachpaper.svg",
+    "stars": "assets/journal/stickers/stars.svg",
+    "moon": "assets/journal/stickers/moon.svg",
+    "book": "assets/journal/stickers/book.svg",
+    "snow": "assets/journal/stickers/snow.svg",
+    "berry": "assets/journal/stickers/berry.svg"
   },
   "record": {
     "id": "dec24",
     "date": "2026-12-24",
-    "title": "12月24日记账",
-    "small": "午餐和盒马买菜两笔。",
+    "title": "平安夜，热乎乎的一桌菜",
+    "small": "无限流的梦，忙着准备活动和网站，晚上蒜蓉烤鱼。",
     "events": [
+      {
+        "title": "无限流的梦",
+        "topic": "生活",
+        "body": "梦到穿越进无限流游戏，车上有玩家与怪物混杂，只有小道具，苦恼如何解决。醒来还记得着急的感受。"
+      },
+      {
+        "title": "准备志愿者礼品与网站",
+        "topic": "工作",
+        "body": "给大学生志愿者准备文具和明信片，感谢陪孩子上课；临近学期末，想把感谢说得自然。继续改美德少年网站，准备次日演示。"
+      },
       {
         "title": "午餐",
         "topic": "饮食",
-        "body": "鸡公煲、热干面和米饭。"
+        "body": "鸡公煲、金针菇、千张、鱼丸、鹌鹑蛋、油麦菜、热干面和米饭。"
       },
       {
-        "title": "晚上买菜",
-        "topic": "消费",
-        "body": "盒马蒜香烤鱼、辣椒小炒肉、土豆片、车厘子及牛奶；待发货，不记录为已食用。"
+        "title": "晚饭",
+        "topic": "饮食",
+        "body": "盒马蒜蓉烤鱼、青椒炒肉，桌上有车厘子；全天喝了两杯 Owala 的水。"
+      },
+      {
+        "title": "睡前灵感",
+        "topic": "生活",
+        "body": "关注动态手帐、冬至绘本和带露台复式家的灵感；希望多个AI共用日常与项目记录，让Dot负责总协调。"
       }
     ],
     "expenses": {
@@ -41,9 +65,476 @@
         }
       ],
       "total": 144.56
+    },
+    "coverImage": "@dinner",
+    "calendar": {
+      "caption": "平安夜 · 蒜蓉烤鱼",
+      "media": [
+        {
+          "src": "@dinner",
+          "alt": "晚饭实拍",
+          "frame": "plain"
+        }
+      ]
     }
   },
   "pages": [
+    {
+      "id": "dec24-morning",
+      "title": "平安夜的早晨",
+      "templateId": "free",
+      "paper": "plain",
+      "palette": {
+        "sheet": "#eee8e3",
+        "ink": "#544a42"
+      },
+      "pageNumber": false,
+      "elements": [
+        {
+          "id": "date",
+          "type": "text",
+          "x": 45,
+          "y": 30,
+          "width": 450,
+          "height": 50,
+          "z": 5,
+          "rotation": 0,
+          "content": "12.24  /  星期四",
+          "font": "hand-xiaolai",
+          "fontSize": 30,
+          "lineHeight": 1.28,
+          "color": "#946555"
+        },
+        {
+          "id": "moon",
+          "type": "illustration",
+          "x": 410,
+          "y": 43,
+          "width": 140,
+          "height": 128,
+          "z": 2,
+          "rotation": -8,
+          "src": "@moon",
+          "alt": "",
+          "objectFit": "contain"
+        },
+        {
+          "id": "stars",
+          "type": "illustration",
+          "x": 466,
+          "y": 153,
+          "width": 85,
+          "height": 72,
+          "z": 3,
+          "rotation": 14,
+          "src": "@stars",
+          "alt": "",
+          "objectFit": "contain"
+        },
+        {
+          "id": "title",
+          "type": "text",
+          "x": 45,
+          "y": 114,
+          "width": 375,
+          "height": 70,
+          "z": 5,
+          "rotation": 0,
+          "content": "无限流的梦",
+          "font": "hand-xiaolai",
+          "fontSize": 42,
+          "lineHeight": 1.28,
+          "color": "#815b6f"
+        },
+        {
+          "id": "dream",
+          "type": "illustration",
+          "x": 42,
+          "y": 211,
+          "width": 512,
+          "height": 434,
+          "z": 2,
+          "rotation": 0,
+          "src": "@pinpaper",
+          "alt": "",
+          "objectFit": "contain"
+        },
+        {
+          "id": "dream-text",
+          "type": "text",
+          "x": 132,
+          "y": 317,
+          "width": 335,
+          "height": 258,
+          "z": 5,
+          "rotation": 0,
+          "content": "昨晚梦到自己穿越进一个无限流游戏。玩家坐上车去下一个副本，但有些人其实是怪物，车外的怪物还会趁机上来。只有几个小道具，我一直在苦恼怎么才能解决，甚至怀疑是不是自己不够聪明。",
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.28,
+          "color": "#5a4b42"
+        },
+        {
+          "id": "snow",
+          "type": "illustration",
+          "x": 44,
+          "y": 654,
+          "width": 96,
+          "height": 97,
+          "z": 3,
+          "rotation": -9,
+          "src": "@snow",
+          "alt": "",
+          "objectFit": "contain"
+        },
+        {
+          "id": "after",
+          "type": "text",
+          "x": 157,
+          "y": 688,
+          "width": 401,
+          "height": 70,
+          "z": 5,
+          "rotation": 0,
+          "content": "醒来还记得那种着急的感觉。",
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.28,
+          "color": "#815b6f"
+        }
+      ]
+    },
+    {
+      "id": "dec24-afternoon",
+      "title": "忙忙碌碌的平安夜",
+      "templateId": "free",
+      "paper": "plain",
+      "palette": {
+        "sheet": "#e9e8d9",
+        "ink": "#544a42"
+      },
+      "pageNumber": false,
+      "elements": [
+        {
+          "id": "title",
+          "type": "text",
+          "x": 45,
+          "y": 37,
+          "width": 470,
+          "height": 68,
+          "z": 5,
+          "rotation": 0,
+          "content": "今天的工作",
+          "font": "hand-xiaolai",
+          "fontSize": 39,
+          "lineHeight": 1.28,
+          "color": "#47705b"
+        },
+        {
+          "id": "book",
+          "type": "illustration",
+          "x": 440,
+          "y": 29,
+          "width": 116,
+          "height": 104,
+          "z": 3,
+          "rotation": 9,
+          "src": "@book",
+          "alt": "",
+          "objectFit": "contain"
+        },
+        {
+          "id": "morning",
+          "type": "illustration",
+          "x": 34,
+          "y": 130,
+          "width": 532,
+          "height": 340,
+          "z": 2,
+          "rotation": 0,
+          "src": "@green",
+          "alt": "",
+          "objectFit": "contain"
+        },
+        {
+          "id": "morning-text",
+          "type": "text",
+          "x": 72,
+          "y": 180,
+          "width": 453,
+          "height": 230,
+          "z": 5,
+          "rotation": 0,
+          "content": "在准备送大学生志愿者的礼品：编织袋、两盒笔、一个本子，还有感谢明信片。我想表达的是，谢谢他们来给孩子们上课。刚好是学期末，写成“承包一学期的文具”总觉得有点奇怪。",
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.28,
+          "color": "#5a4b42"
+        },
+        {
+          "id": "afternoon",
+          "type": "illustration",
+          "x": 42,
+          "y": 485,
+          "width": 516,
+          "height": 300,
+          "z": 2,
+          "rotation": 0,
+          "src": "@peach",
+          "alt": "",
+          "objectFit": "contain"
+        },
+        {
+          "id": "afternoon-text",
+          "type": "text",
+          "x": 87,
+          "y": 534,
+          "width": 430,
+          "height": 208,
+          "z": 5,
+          "rotation": 0,
+          "content": "一整天都在改美德的网站，明天要给大家演示！看到自己做的芽芽真的能和人对话，还是挺有意思的。就是想把它做到好看又好用，怎么有这么多东西要改啊。",
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.28,
+          "color": "#5a4b42"
+        },
+        {
+          "id": "stars",
+          "type": "illustration",
+          "x": 464,
+          "y": 741,
+          "width": 92,
+          "height": 70,
+          "z": 3,
+          "rotation": -8,
+          "src": "@stars",
+          "alt": "",
+          "objectFit": "contain"
+        }
+      ]
+    },
+    {
+      "id": "dec24-dinner",
+      "title": "晚饭蒜蓉烤鱼",
+      "templateId": "free",
+      "paper": "plain",
+      "palette": {
+        "sheet": "#f5e5d2",
+        "ink": "#544a42"
+      },
+      "pageNumber": false,
+      "elements": [
+        {
+          "id": "title",
+          "type": "text",
+          "x": 38,
+          "y": 31,
+          "width": 522,
+          "height": 62,
+          "z": 5,
+          "rotation": 0,
+          "content": "热乎乎的一桌菜",
+          "font": "hand-xiaolai",
+          "fontSize": 40,
+          "lineHeight": 1.28,
+          "color": "#a05b47"
+        },
+        {
+          "id": "lunch",
+          "type": "illustration",
+          "x": 44,
+          "y": 99,
+          "width": 512,
+          "height": 214,
+          "z": 2,
+          "rotation": 0,
+          "src": "@green",
+          "alt": "",
+          "objectFit": "contain"
+        },
+        {
+          "id": "lunch-text",
+          "type": "text",
+          "x": 151,
+          "y": 138,
+          "width": 300,
+          "height": 134,
+          "z": 5,
+          "rotation": 0,
+          "content": "中午点了鸡公煲，加金针菇、千张、鱼丸、鹌鹑蛋，还有油麦菜、热干面和米饭。",
+          "font": "hand-xiaolai",
+          "fontSize": 22,
+          "lineHeight": 1.28,
+          "color": "#5a4b42"
+        },
+        {
+          "id": "dinner",
+          "type": "photo",
+          "x": 44,
+          "y": 321,
+          "width": 512,
+          "height": 346,
+          "z": 3,
+          "rotation": -1,
+          "src": "@dinner",
+          "alt": "盒马蒜蓉烤鱼、青椒炒肉和车厘子",
+          "objectFit": "contain",
+          "frame": "plain"
+        },
+        {
+          "id": "supper",
+          "type": "illustration",
+          "x": 48,
+          "y": 669,
+          "width": 504,
+          "height": 176,
+          "z": 2,
+          "rotation": 0,
+          "src": "@peach",
+          "alt": "",
+          "objectFit": "contain"
+        },
+        {
+          "id": "supper-text",
+          "type": "text",
+          "x": 166,
+          "y": 699,
+          "width": 266,
+          "height": 109,
+          "z": 5,
+          "rotation": 0,
+          "content": "晚饭是盒马的蒜蓉烤鱼和青椒炒肉，旁边还有一小碗车厘子。今天还喝了两杯 Owala 的水。",
+          "font": "hand-xiaolai",
+          "fontSize": 21,
+          "lineHeight": 1.28,
+          "color": "#5a4b42"
+        },
+        {
+          "id": "berry",
+          "type": "illustration",
+          "x": 467,
+          "y": 613,
+          "width": 85,
+          "height": 84,
+          "z": 4,
+          "rotation": 8,
+          "src": "@berry",
+          "alt": "",
+          "objectFit": "contain"
+        }
+      ]
+    },
+    {
+      "id": "dec24-night",
+      "title": "想把生活好好记下来",
+      "templateId": "free",
+      "paper": "plain",
+      "palette": {
+        "sheet": "#eee5dd",
+        "ink": "#544a42"
+      },
+      "pageNumber": false,
+      "elements": [
+        {
+          "id": "title",
+          "type": "text",
+          "x": 46,
+          "y": 32,
+          "width": 480,
+          "height": 76,
+          "z": 5,
+          "rotation": 0,
+          "content": "睡前的灵感",
+          "font": "hand-xiaolai",
+          "fontSize": 38,
+          "lineHeight": 1.28,
+          "color": "#815b6f"
+        },
+        {
+          "id": "stars",
+          "type": "illustration",
+          "x": 457,
+          "y": 35,
+          "width": 104,
+          "height": 81,
+          "z": 3,
+          "rotation": 12,
+          "src": "@stars",
+          "alt": "",
+          "objectFit": "contain"
+        },
+        {
+          "id": "journal",
+          "type": "illustration",
+          "x": 43,
+          "y": 118,
+          "width": 514,
+          "height": 293,
+          "z": 2,
+          "rotation": 0,
+          "src": "@peach",
+          "alt": "",
+          "objectFit": "contain"
+        },
+        {
+          "id": "journal-text",
+          "type": "text",
+          "x": 79,
+          "y": 165,
+          "width": 441,
+          "height": 190,
+          "z": 5,
+          "rotation": 0,
+          "content": "今天刷到别人的电子手帐，有动态的小动物，又刷到了冬至手帐、带露台的复式小家。感觉这种有生活气息的小世界真的好可爱。",
+          "font": "hand-xiaolai",
+          "fontSize": 26,
+          "lineHeight": 1.28,
+          "color": "#5a4b42"
+        },
+        {
+          "id": "aiflow",
+          "type": "illustration",
+          "x": 58,
+          "y": 424,
+          "width": 483,
+          "height": 402,
+          "z": 2,
+          "rotation": 0,
+          "src": "@pinpaper",
+          "alt": "",
+          "objectFit": "contain"
+        },
+        {
+          "id": "aiflow-text",
+          "type": "text",
+          "x": 142,
+          "y": 515,
+          "width": 316,
+          "height": 220,
+          "z": 5,
+          "rotation": 0,
+          "content": "最近同时用好多 AI，想让它们互相知道已经做了什么，而不是每次我都得重新解释一遍。\n以后让 Dot 当主力，统一把我的日常和项目进展都记在一处。",
+          "font": "hand-xiaolai",
+          "fontSize": 24,
+          "lineHeight": 1.28,
+          "color": "#5a4b42"
+        },
+        {
+          "id": "book",
+          "type": "illustration",
+          "x": 42,
+          "y": 706,
+          "width": 105,
+          "height": 91,
+          "z": 3,
+          "rotation": -12,
+          "src": "@book",
+          "alt": "",
+          "objectFit": "contain"
+        }
+      ]
+    },
     {
       "id": "dec24-ticket",
       "title": "今日花销",
@@ -157,9 +648,9 @@
         {
           "id": "expense-label-1",
           "type": "text",
-          "content": "盒马买菜及水果牛奶",
+          "content": "盒马菜、水果牛奶",
           "font": "hand-xiaolai",
-          "fontSize": 22,
+          "fontSize": 20,
           "lineHeight": 1.24,
           "x": 141,
           "y": 393,
