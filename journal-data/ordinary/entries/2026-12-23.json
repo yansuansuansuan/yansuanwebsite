@@ -1,0 +1,357 @@
+{
+  "version": 1,
+  "pageSize": {
+    "width": 600,
+    "height": 850
+  },
+  "owner": "day:2026-12-23",
+  "assets": {
+    "leaf": "assets/journal/stickers/sprig.svg",
+    "ticket": "journal-media/ordinary/2026-12-15/receipt.svg",
+    "flowers": "assets/journal/stickers/flower.svg"
+  },
+  "record": {
+    "id": "dec23",
+    "date": "2026-12-23",
+    "title": "12月23日记账",
+    "small": "中午和好朋友去GAGA，晚上外食。",
+    "events": [
+      {
+        "title": "午餐探店",
+        "topic": "饮食",
+        "body": "和好朋友在GAGA吃牛肉恰巴塔、肉桂卷等，带走小汤圆吐司。"
+      },
+      {
+        "title": "晚餐",
+        "topic": "饮食",
+        "body": "与男朋友在半秋山吃海鲜汤饭、牛排套餐。"
+      }
+    ],
+    "expenses": {
+      "currency": "CNY",
+      "asOf": "已知小计",
+      "items": [
+        {
+          "name": "早餐",
+          "amount": 5.99
+        },
+        {
+          "name": "GAGA面包及吐司",
+          "amount": 96
+        },
+        {
+          "name": "阿嬷手作两杯",
+          "amount": 59.5
+        },
+        {
+          "name": "Google AI Plus",
+          "amount": 8.1,
+          "approx": true
+        },
+        {
+          "name": "半秋山单人餐",
+          "amount": 53
+        },
+        {
+          "name": "半秋山双人牛排餐",
+          "amount": 167.9
+        }
+      ],
+      "total": 390.49
+    }
+  },
+  "pages": [
+    {
+      "id": "dec23-ticket",
+      "title": "今日花销",
+      "templateId": "free",
+      "paper": "plain",
+      "palette": {
+        "sheet": "#eaddc6",
+        "ink": "#684935"
+      },
+      "pageNumber": false,
+      "elements": [
+        {
+          "id": "leaf",
+          "type": "illustration",
+          "src": "@leaf",
+          "alt": "手绘叶片",
+          "x": 425,
+          "y": 97,
+          "width": 133,
+          "height": 142,
+          "z": 2,
+          "rotation": 21,
+          "objectFit": "contain"
+        },
+        {
+          "id": "ticket",
+          "type": "illustration",
+          "src": "@ticket",
+          "alt": "奶油色小票纸",
+          "x": 92,
+          "y": 190,
+          "width": 418,
+          "height": 500,
+          "z": 3,
+          "rotation": 0,
+          "objectFit": "contain"
+        },
+        {
+          "id": "title",
+          "type": "text",
+          "content": "今日花销",
+          "font": "hand-xiaolai",
+          "fontSize": 43,
+          "lineHeight": 1.24,
+          "x": 140,
+          "y": 214,
+          "width": 311,
+          "height": 68,
+          "z": 6,
+          "rotation": 0,
+          "color": "#a15e4d"
+        },
+        {
+          "id": "date",
+          "type": "text",
+          "content": "2026.12.23",
+          "font": "hand-xiaolai",
+          "fontSize": 29,
+          "lineHeight": 1.24,
+          "x": 143,
+          "y": 287,
+          "width": 300,
+          "height": 47,
+          "z": 6,
+          "rotation": 0,
+          "color": "#a15e4d"
+        },
+        {
+          "id": "flowers",
+          "type": "illustration",
+          "src": "@flowers",
+          "alt": "手绘小花",
+          "x": 54,
+          "y": 600,
+          "width": 123,
+          "height": 117,
+          "z": 4,
+          "rotation": -14,
+          "objectFit": "contain"
+        },
+        {
+          "id": "expense-label-0",
+          "type": "text",
+          "content": "早餐",
+          "font": "hand-xiaolai",
+          "fontSize": 22,
+          "lineHeight": 1.24,
+          "x": 141,
+          "y": 350,
+          "width": 201,
+          "height": 43,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "expense-amount-0",
+          "type": "text",
+          "content": "¥5.99",
+          "font": "hand-xiaolai",
+          "fontSize": 21,
+          "lineHeight": 1.24,
+          "x": 348,
+          "y": 350,
+          "width": 120,
+          "height": 43,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "expense-label-1",
+          "type": "text",
+          "content": "GAGA面包及吐司",
+          "font": "hand-xiaolai",
+          "fontSize": 22,
+          "lineHeight": 1.24,
+          "x": 141,
+          "y": 393,
+          "width": 201,
+          "height": 43,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "expense-amount-1",
+          "type": "text",
+          "content": "¥96.00",
+          "font": "hand-xiaolai",
+          "fontSize": 21,
+          "lineHeight": 1.24,
+          "x": 348,
+          "y": 393,
+          "width": 120,
+          "height": 43,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "expense-label-2",
+          "type": "text",
+          "content": "阿嬷手作两杯",
+          "font": "hand-xiaolai",
+          "fontSize": 22,
+          "lineHeight": 1.24,
+          "x": 141,
+          "y": 436,
+          "width": 201,
+          "height": 43,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "expense-amount-2",
+          "type": "text",
+          "content": "¥59.50",
+          "font": "hand-xiaolai",
+          "fontSize": 21,
+          "lineHeight": 1.24,
+          "x": 348,
+          "y": 436,
+          "width": 120,
+          "height": 43,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "expense-label-3",
+          "type": "text",
+          "content": "Google AI Plus",
+          "font": "hand-xiaolai",
+          "fontSize": 18,
+          "lineHeight": 1.24,
+          "x": 141,
+          "y": 479,
+          "width": 201,
+          "height": 43,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "expense-amount-3",
+          "type": "text",
+          "content": "约 ¥8.10",
+          "font": "hand-xiaolai",
+          "fontSize": 21,
+          "lineHeight": 1.24,
+          "x": 348,
+          "y": 479,
+          "width": 120,
+          "height": 43,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "expense-label-4",
+          "type": "text",
+          "content": "半秋山单人餐",
+          "font": "hand-xiaolai",
+          "fontSize": 22,
+          "lineHeight": 1.24,
+          "x": 141,
+          "y": 522,
+          "width": 201,
+          "height": 43,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "expense-amount-4",
+          "type": "text",
+          "content": "¥53.00",
+          "font": "hand-xiaolai",
+          "fontSize": 21,
+          "lineHeight": 1.24,
+          "x": 348,
+          "y": 522,
+          "width": 120,
+          "height": 43,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "expense-label-5",
+          "type": "text",
+          "content": "半秋山双人牛排餐",
+          "font": "hand-xiaolai",
+          "fontSize": 22,
+          "lineHeight": 1.24,
+          "x": 141,
+          "y": 565,
+          "width": 201,
+          "height": 43,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "expense-amount-5",
+          "type": "text",
+          "content": "¥167.90",
+          "font": "hand-xiaolai",
+          "fontSize": 21,
+          "lineHeight": 1.24,
+          "x": 348,
+          "y": 565,
+          "width": 120,
+          "height": 43,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "subtotal",
+          "type": "text",
+          "content": "已知小计",
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.24,
+          "x": 141,
+          "y": 626,
+          "width": 201,
+          "height": 43,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "total",
+          "type": "text",
+          "content": "约 ¥390.49",
+          "font": "hand-xiaolai",
+          "fontSize": 22,
+          "lineHeight": 1.24,
+          "x": 348,
+          "y": 626,
+          "width": 120,
+          "height": 43,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        }
+      ]
+    }
+  ]
+}
