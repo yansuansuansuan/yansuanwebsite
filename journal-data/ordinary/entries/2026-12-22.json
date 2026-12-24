@@ -38,9 +38,17 @@
         {
           "name": "黄油鸡咖喱＋烤饼（折后约）",
           "amount": 26.91
+        },
+        {
+          "name": "盒马买菜",
+          "amount": 52.05
+        },
+        {
+          "name": "盒马鲜奶1.5L",
+          "amount": 16.9
         }
       ],
-      "total": 28.71
+      "total": 97.66
     }
   },
   "pages": [
@@ -162,7 +170,7 @@
           "fontSize": 27,
           "lineHeight": 1.24,
           "x": 141,
-          "y": 520,
+          "y": 600,
           "width": 188,
           "height": 44,
           "z": 6,
@@ -172,12 +180,12 @@
         {
           "id": "total",
           "type": "text",
-          "content": "约 ¥28.71",
+          "content": "约 ¥97.66",
           "font": "hand-xiaolai",
-          "fontSize": 27,
+          "fontSize": 24,
           "lineHeight": 1.24,
           "x": 348,
-          "y": 520,
+          "y": 600,
           "width": 120,
           "height": 44,
           "z": 6,
@@ -208,6 +216,66 @@
           "lineHeight": 1.24,
           "x": 348,
           "y": 449,
+          "width": 120,
+          "height": 43,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "hema-grocery-label",
+          "type": "text",
+          "content": "盒马买菜",
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.24,
+          "x": 141,
+          "y": 495,
+          "width": 201,
+          "height": 43,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "hema-grocery-amount",
+          "type": "text",
+          "content": "¥52.05",
+          "font": "hand-xiaolai",
+          "fontSize": 24,
+          "lineHeight": 1.24,
+          "x": 348,
+          "y": 495,
+          "width": 120,
+          "height": 43,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "hema-milk-label",
+          "type": "text",
+          "content": "盒马鲜奶1.5L",
+          "font": "hand-xiaolai",
+          "fontSize": 24,
+          "lineHeight": 1.24,
+          "x": 141,
+          "y": 541,
+          "width": 201,
+          "height": 43,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "hema-milk-amount",
+          "type": "text",
+          "content": "¥16.90",
+          "font": "hand-xiaolai",
+          "fontSize": 24,
+          "lineHeight": 1.24,
+          "x": 348,
+          "y": 541,
           "width": 120,
           "height": 43,
           "z": 6,
