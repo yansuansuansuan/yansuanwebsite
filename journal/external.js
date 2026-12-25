@@ -134,7 +134,7 @@ export async function openPlain() {
   invariant(index?.version===VERSION && Array.isArray(index.entries) && index.entries.length<=30000 &&
     new Set(index.entries).size===index.entries.length && index.entries.every(x=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,100}\.json$/.test(x)), '普通日记索引无效');
   const packets=await Promise.all(index.entries.map(async name=>{
-    const packet=validatePacket(await requestJson('journal-data/ordinary/entries/'+name),'ordinary');
+    const packet=validatePacket(await requestJson('journal-data/ordinary/entries/'+name, {latest:true}),'ordinary');
     invariant(packet.record?.fictional!==true,'虚构样张不能进入真实日记索引');
     for(const path of Object.values(packet.assets)) invariant(/^journal-media\/ordinary\//.test(path)||siteStock(path),'普通素材路径无效');
     return packet;
