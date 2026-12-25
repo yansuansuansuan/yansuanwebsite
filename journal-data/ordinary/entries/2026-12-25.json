@@ -20,6 +20,11 @@
         "title": "早餐",
         "topic": "饮食",
         "body": "便利店买了碰一碰优惠牛奶和包子。"
+      },
+      {
+        "title": "傍晚买菜",
+        "topic": "消费",
+        "body": "小象超市下单川味冷吃猪肉类150g、好欢螺加臭加辣螺蛳粉400g、海苔松松蛋糕卷180g，实付29.68元（含打包和配送）。尚未确认食用。"
       }
     ],
     "expenses": {
@@ -33,9 +38,13 @@
         {
           "name": "包子",
           "amount": 2.5
+        },
+        {
+          "name": "小象超市食品及配送",
+          "amount": 29.68
         }
       ],
-      "total": 4.49
+      "total": 34.17
     }
   },
   "pages": [
@@ -197,12 +206,42 @@
         {
           "id": "total",
           "type": "text",
-          "content": "¥4.49",
+          "content": "¥34.17",
           "font": "hand-xiaolai",
           "fontSize": 22,
           "lineHeight": 1.24,
           "x": 348,
           "y": 520,
+          "width": 120,
+          "height": 43,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "expense-label-2",
+          "type": "text",
+          "content": "小象超市食品",
+          "font": "hand-xiaolai",
+          "fontSize": 20,
+          "lineHeight": 1.24,
+          "x": 141,
+          "y": 436,
+          "width": 201,
+          "height": 43,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "expense-amount-2",
+          "type": "text",
+          "content": "¥29.68",
+          "font": "hand-xiaolai",
+          "fontSize": 21,
+          "lineHeight": 1.24,
+          "x": 348,
+          "y": 436,
           "width": 120,
           "height": 43,
           "z": 6,
