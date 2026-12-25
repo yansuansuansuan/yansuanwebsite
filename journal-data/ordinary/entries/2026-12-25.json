@@ -1,0 +1,215 @@
+{
+  "version": 1,
+  "pageSize": {
+    "width": 600,
+    "height": 850
+  },
+  "owner": "day:2026-12-25",
+  "assets": {
+    "leaf": "assets/journal/stickers/sprig.svg",
+    "ticket": "journal-media/ordinary/2026-12-15/receipt.svg",
+    "flowers": "assets/journal/stickers/flower.svg"
+  },
+  "record": {
+    "id": "dec25",
+    "date": "2026-12-25",
+    "title": "12月25日",
+    "small": "便利店早餐",
+    "events": [
+      {
+        "title": "早餐",
+        "topic": "饮食",
+        "body": "便利店买了碰一碰优惠牛奶和包子。"
+      }
+    ],
+    "expenses": {
+      "currency": "CNY",
+      "asOf": "已知小计",
+      "items": [
+        {
+          "name": "便利店牛奶（碰一碰）",
+          "amount": 1.99
+        },
+        {
+          "name": "包子",
+          "amount": 2.5
+        }
+      ],
+      "total": 4.49
+    }
+  },
+  "pages": [
+    {
+      "id": "dec25-ticket",
+      "title": "今日花销",
+      "templateId": "free",
+      "paper": "plain",
+      "palette": {
+        "sheet": "#eaddc6",
+        "ink": "#684935"
+      },
+      "pageNumber": false,
+      "elements": [
+        {
+          "id": "leaf",
+          "type": "illustration",
+          "src": "@leaf",
+          "alt": "手绘叶片",
+          "x": 425,
+          "y": 97,
+          "width": 133,
+          "height": 142,
+          "z": 2,
+          "rotation": 21,
+          "objectFit": "contain"
+        },
+        {
+          "id": "ticket",
+          "type": "illustration",
+          "src": "@ticket",
+          "alt": "奶油色小票纸",
+          "x": 92,
+          "y": 190,
+          "width": 418,
+          "height": 500,
+          "z": 3,
+          "rotation": 0,
+          "objectFit": "contain"
+        },
+        {
+          "id": "title",
+          "type": "text",
+          "content": "今日花销",
+          "font": "hand-xiaolai",
+          "fontSize": 43,
+          "lineHeight": 1.24,
+          "x": 140,
+          "y": 214,
+          "width": 311,
+          "height": 68,
+          "z": 6,
+          "rotation": 0,
+          "color": "#a15e4d"
+        },
+        {
+          "id": "date",
+          "type": "text",
+          "content": "2026.12.25",
+          "font": "hand-xiaolai",
+          "fontSize": 29,
+          "lineHeight": 1.24,
+          "x": 143,
+          "y": 287,
+          "width": 300,
+          "height": 47,
+          "z": 6,
+          "rotation": 0,
+          "color": "#a15e4d"
+        },
+        {
+          "id": "flowers",
+          "type": "illustration",
+          "src": "@flowers",
+          "alt": "手绘小花",
+          "x": 54,
+          "y": 600,
+          "width": 123,
+          "height": 117,
+          "z": 4,
+          "rotation": -14,
+          "objectFit": "contain"
+        },
+        {
+          "id": "expense-label-0",
+          "type": "text",
+          "content": "便利店牛奶（碰一碰）",
+          "font": "hand-xiaolai",
+          "fontSize": 19,
+          "lineHeight": 1.24,
+          "x": 141,
+          "y": 350,
+          "width": 201,
+          "height": 43,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "expense-amount-0",
+          "type": "text",
+          "content": "¥1.99",
+          "font": "hand-xiaolai",
+          "fontSize": 21,
+          "lineHeight": 1.24,
+          "x": 348,
+          "y": 350,
+          "width": 120,
+          "height": 43,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "expense-label-1",
+          "type": "text",
+          "content": "包子",
+          "font": "hand-xiaolai",
+          "fontSize": 20,
+          "lineHeight": 1.24,
+          "x": 141,
+          "y": 393,
+          "width": 201,
+          "height": 43,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "expense-amount-1",
+          "type": "text",
+          "content": "¥2.50",
+          "font": "hand-xiaolai",
+          "fontSize": 21,
+          "lineHeight": 1.24,
+          "x": 348,
+          "y": 393,
+          "width": 120,
+          "height": 43,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "subtotal",
+          "type": "text",
+          "content": "已知小计",
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.24,
+          "x": 141,
+          "y": 520,
+          "width": 201,
+          "height": 43,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        },
+        {
+          "id": "total",
+          "type": "text",
+          "content": "¥4.49",
+          "font": "hand-xiaolai",
+          "fontSize": 22,
+          "lineHeight": 1.24,
+          "x": 348,
+          "y": 520,
+          "width": 120,
+          "height": 43,
+          "z": 6,
+          "rotation": 0,
+          "color": "#805644"
+        }
+      ]
+    }
+  ]
+}
