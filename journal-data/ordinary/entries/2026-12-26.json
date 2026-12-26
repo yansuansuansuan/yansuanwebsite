@@ -1,0 +1,348 @@
+{
+  "version": 1,
+  "owner": "day:2026-12-26",
+  "pageSize": {
+    "width": 600,
+    "height": 850
+  },
+  "assets": {
+    "ticket": "journal-media/ordinary/2026-12-15/receipt.svg",
+    "leaf": "assets/journal/stickers/sprig.svg",
+    "flowers": "assets/journal/stickers/flower.svg"
+  },
+  "record": {
+    "id": "dec26",
+    "date": "2026-12-26",
+    "title": "爸爸的生日",
+    "small": "上午笔试，山姆买草莓蛋糕，下午做美甲，晚上回家吃火锅给爸爸过生日。",
+    "events": [
+      {
+        "title": "笔试",
+        "topic": "生活",
+        "body": "上午去参加禁毒社工岗笔试。考了保密、禁毒、十五五规划，还有400字的工作开展通知和800字的社戒社康人员平安建设项目方案。通知格式不太熟，方案倒是会写，只觉得800字不够发挥。考完就算了。"
+      },
+      {
+        "title": "山姆的草莓蛋糕",
+        "topic": "生活",
+        "body": "昨天预订的蛋糕退掉了，今天到了山姆刚好碰上新补货的草莓蛋糕。网上买不到，跑了一趟还花了不少车费。等车时司机绕了很久，旁边有人突然大声叫喊、又念念有词，我有点害怕。"
+      },
+      {
+        "title": "下午做美甲",
+        "topic": "生活",
+        "body": "我从山姆赶回来，本来怕自己迟到十分钟，客人说会比我晚到，结果晚了一个小时。认真做到晚上七点，原本想拍点宣传素材，做完手机没电关机了。借客人的手机拍，照片效果不好，视频还没有录上，真是无语。"
+      },
+      {
+        "title": "爸爸生日",
+        "topic": "生活",
+        "body": "七点半左右到爸妈家，晚上是火锅和草莓蛋糕。蛋糕上有草莓和蓝莓，爸爸戴着纸皇冠吹蜡烛。男朋友送了爸爸一瓶酒，妈妈有一点吃醋，我想过年前给她挑一件暖和、又不老气的羽绒服。"
+      }
+    ],
+    "expenses": {
+      "currency": "CNY",
+      "asOf": "已知小计",
+      "items": [
+        {
+          "name": "考试打车",
+          "amount": 20
+        },
+        {
+          "name": "去硚口山姆打车",
+          "amount": 10
+        },
+        {
+          "name": "山姆采购",
+          "amount": 520.2
+        },
+        {
+          "name": "山姆另笔支付",
+          "amount": 1.7
+        },
+        {
+          "name": "山姆返程打车",
+          "amount": 11
+        }
+      ],
+      "total": 562.9
+    },
+    "calendar": {
+      "caption": "爸爸生日 · 草莓蛋糕与火锅",
+      "media": []
+    }
+  },
+  "pages": [
+    {
+      "id": "dec26-ticket",
+      "title": "今日花销",
+      "templateId": "free",
+      "paper": "plain",
+      "palette": {
+        "sheet": "#eaddc6",
+        "ink": "#684935"
+      },
+      "pageNumber": false,
+      "elements": [
+        {
+          "id": "leaf",
+          "type": "illustration",
+          "src": "@leaf",
+          "x": 427,
+          "y": 85,
+          "width": 140,
+          "height": 153,
+          "z": 1,
+          "rotation": 18,
+          "objectFit": "contain"
+        },
+        {
+          "id": "paper",
+          "type": "illustration",
+          "src": "@ticket",
+          "x": 50,
+          "y": 103,
+          "width": 500,
+          "height": 614,
+          "z": 3,
+          "rotation": 0,
+          "objectFit": "contain"
+        },
+        {
+          "id": "flowers",
+          "type": "illustration",
+          "src": "@flowers",
+          "x": 22,
+          "y": 688,
+          "width": 135,
+          "height": 125,
+          "z": 4,
+          "rotation": -12,
+          "objectFit": "contain"
+        },
+        {
+          "id": "title",
+          "type": "text",
+          "content": "今日花销",
+          "x": 121,
+          "y": 148,
+          "width": 330,
+          "height": 58,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 42,
+          "lineHeight": 1.24,
+          "color": "#A15E4D"
+        },
+        {
+          "id": "date",
+          "type": "text",
+          "content": "2026.12.26",
+          "x": 124,
+          "y": 203,
+          "width": 325,
+          "height": 42,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 27,
+          "lineHeight": 1.24,
+          "color": "#A15E4D"
+        },
+        {
+          "id": "label0",
+          "type": "text",
+          "content": "考试打车",
+          "x": 113,
+          "y": 271,
+          "width": 260,
+          "height": 37,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.24,
+          "color": "#705039"
+        },
+        {
+          "id": "amount0",
+          "type": "text",
+          "content": "¥20.00",
+          "x": 386,
+          "y": 271,
+          "width": 134,
+          "height": 37,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.24,
+          "color": "#705039"
+        },
+        {
+          "id": "label1",
+          "type": "text",
+          "content": "去硚口山姆打车",
+          "x": 113,
+          "y": 315,
+          "width": 260,
+          "height": 37,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.24,
+          "color": "#705039"
+        },
+        {
+          "id": "amount1",
+          "type": "text",
+          "content": "¥10.00",
+          "x": 386,
+          "y": 315,
+          "width": 134,
+          "height": 37,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.24,
+          "color": "#705039"
+        },
+        {
+          "id": "label2",
+          "type": "text",
+          "content": "山姆采购",
+          "x": 113,
+          "y": 359,
+          "width": 260,
+          "height": 37,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.24,
+          "color": "#705039"
+        },
+        {
+          "id": "amount2",
+          "type": "text",
+          "content": "¥520.20",
+          "x": 386,
+          "y": 359,
+          "width": 134,
+          "height": 37,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.24,
+          "color": "#705039"
+        },
+        {
+          "id": "label3",
+          "type": "text",
+          "content": "山姆另笔支付",
+          "x": 113,
+          "y": 403,
+          "width": 260,
+          "height": 37,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.24,
+          "color": "#705039"
+        },
+        {
+          "id": "amount3",
+          "type": "text",
+          "content": "¥1.70",
+          "x": 386,
+          "y": 403,
+          "width": 134,
+          "height": 37,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.24,
+          "color": "#705039"
+        },
+        {
+          "id": "label4",
+          "type": "text",
+          "content": "山姆返程打车",
+          "x": 113,
+          "y": 447,
+          "width": 260,
+          "height": 37,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.24,
+          "color": "#705039"
+        },
+        {
+          "id": "amount4",
+          "type": "text",
+          "content": "¥11.00",
+          "x": 386,
+          "y": 447,
+          "width": 134,
+          "height": 37,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.24,
+          "color": "#705039"
+        },
+        {
+          "id": "subtotal",
+          "type": "text",
+          "content": "已知小计",
+          "x": 115,
+          "y": 555,
+          "width": 200,
+          "height": 45,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 30,
+          "lineHeight": 1.24,
+          "color": "#A15E4D"
+        },
+        {
+          "id": "total",
+          "type": "text",
+          "content": "¥562.90",
+          "x": 335,
+          "y": 550,
+          "width": 185,
+          "height": 50,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 34,
+          "lineHeight": 1.24,
+          "color": "#A15E4D"
+        },
+        {
+          "id": "note",
+          "type": "text",
+          "content": "昨天预订蛋糕已退款",
+          "x": 115,
+          "y": 624,
+          "width": 330,
+          "height": 43,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 22,
+          "lineHeight": 1.24,
+          "color": "#705039"
+        }
+      ]
+    }
+  ]
+}
