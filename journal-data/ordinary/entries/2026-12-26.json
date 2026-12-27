@@ -6,9 +6,13 @@
     "height": 850
   },
   "assets": {
-    "ticket": "journal-media/ordinary/2026-12-15/receipt.svg",
-    "leaf": "assets/journal/stickers/sprig.svg",
-    "flowers": "assets/journal/stickers/flower.svg"
+    "exam": "journal-media/ordinary/2026-12-26/exam-art.jpg",
+    "sams": "journal-media/ordinary/2026-12-26/sams-art.jpg",
+    "nail": "journal-media/ordinary/2026-12-26/nail-art.jpg",
+    "birthday": "journal-media/ordinary/2026-12-26/birthday-art.jpg",
+    "receipt": "journal-media/ordinary/2026-12-26/receipt-art.jpg",
+    "nailPhoto": "journal-media/ordinary/2026-12-26/nail-photo.jpg",
+    "dinner": "journal-media/ordinary/2026-12-26/dinner.jpg"
   },
   "record": {
     "id": "dec26",
@@ -19,22 +23,22 @@
       {
         "title": "笔试",
         "topic": "生活",
-        "body": "上午去参加禁毒社工岗笔试。考了保密、禁毒、十五五规划，还有400字的工作开展通知和800字的社戒社康人员平安建设项目方案。通知格式不太熟，方案倒是会写，只觉得800字不够发挥。考完就算了。"
+        "body": "上午去参加禁毒社工岗笔试。前面是选择、多选、判断和填空，主要考保密、禁毒和十五五规划，后面是400字工作开展通知和800字社戒社康人员平安建设项目方案。通知不知道对象写哪儿，基本照题目写；方案倒会，只觉得800字有点短。平时工作可以查格式，这次考试要自己写，感觉一般。 考场管理让我觉得挺不正规的，不过我没有带手机。"
       },
       {
         "title": "山姆的草莓蛋糕",
         "topic": "生活",
-        "body": "昨天预订的蛋糕退掉了，今天到了山姆刚好碰上新补货的草莓蛋糕。网上买不到，跑了一趟还花了不少车费。等车时司机绕了很久，旁边有人突然大声叫喊、又念念有词，我有点害怕。"
+        "body": "昨天预订的蛋糕退掉了，今天到硚口山姆刚好补了一批草莓蛋糕，网上又买不到。早晨考试打车20元、去山姆10元、回家11元。山姆所在商圈弯弯绕绕，司机绕了很久才找到我；旁边戴蓝色毛线帽的男的突然大叫、又念念有词地骂人，我真的很害怕。"
       },
       {
         "title": "下午做美甲",
         "topic": "生活",
-        "body": "我从山姆赶回来，本来怕自己迟到十分钟，客人说会比我晚到，结果晚了一个小时。认真做到晚上七点，原本想拍点宣传素材，做完手机没电关机了。借客人的手机拍，照片效果不好，视频还没有录上，真是无语。"
+        "body": "从山姆赶回来，本来怕自己迟到十分钟，客人说不用急、反正比我晚到，结果晚了一小时。到七点才做完，效果挺好的。本来想认真拍点宣传素材，可刚做完手机没电关机，借客人的手机照片拍得很差，视频也没录上，真的无语！"
       },
       {
         "title": "爸爸生日",
         "topic": "生活",
-        "body": "七点半左右到爸妈家，晚上是火锅和草莓蛋糕。蛋糕上有草莓和蓝莓，爸爸戴着纸皇冠吹蜡烛。男朋友送了爸爸一瓶酒，妈妈有一点吃醋，我想过年前给她挑一件暖和、又不老气的羽绒服。"
+        "body": "七点半左右到了爸妈家，晚上吃火锅和草莓蛋糕。蛋糕上还有蓝莓，爸爸戴着纸皇冠许愿吹蜡烛。男朋友送了爸爸一瓶酒，妈妈想起之前自己的生日礼物有一点吃醋。我想等发工资，过年前给她挑一件真的暖和、年轻一点的羽绒服。"
       }
     ],
     "expenses": {
@@ -66,281 +70,507 @@
     },
     "calendar": {
       "caption": "爸爸生日 · 草莓蛋糕与火锅",
-      "media": []
-    }
+      "media": [
+        {
+          "src": "@dinner",
+          "alt": "生日火锅实拍",
+          "frame": "polaroid"
+        },
+        {
+          "src": "@nailPhoto",
+          "alt": "下午完成的美甲",
+          "frame": "polaroid"
+        }
+      ]
+    },
+    "coverImage": "@dinner"
   },
   "pages": [
+    {
+      "id": "dec26-exam",
+      "title": "早上的笔试",
+      "templateId": "free",
+      "paper": "plain",
+      "palette": {
+        "sheet": "#F2DFC9",
+        "ink": "#694934"
+      },
+      "pageNumber": false,
+      "elements": [
+        {
+          "id": "art",
+          "type": "illustration",
+          "src": "@exam",
+          "x": 0,
+          "y": 0,
+          "width": 600,
+          "height": 850,
+          "z": 1,
+          "rotation": 0,
+          "objectFit": "contain",
+          "alt": "原创手绘拼贴插画"
+        },
+        {
+          "id": "heading",
+          "type": "text",
+          "content": "12.26  考试日",
+          "x": 56,
+          "y": 305,
+          "width": 470,
+          "height": 56,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 39,
+          "lineHeight": 1.27,
+          "color": "#8B4D3D"
+        },
+        {
+          "id": "story",
+          "type": "text",
+          "content": "上午去考了禁毒社工岗。\n考场管理有点松，我没带手机。\n选择、判断和填空，主要是保密、\n禁毒和十五五规划。\n最后写400字工作开展通知，\n还有800字社戒社康平安建设方案。\n通知不知道对象该写在哪儿，\n方案倒是会写，就是字数太少了。\n平时能查格式，考试只能靠自己。\n哎呀，无所谓吧。",
+          "x": 57,
+          "y": 379,
+          "width": 488,
+          "height": 352,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.27,
+          "color": "#694934"
+        }
+      ]
+    },
+    {
+      "id": "dec26-sams",
+      "title": "草莓蛋糕终于买到啦",
+      "templateId": "free",
+      "paper": "plain",
+      "palette": {
+        "sheet": "#F2DFC9",
+        "ink": "#694934"
+      },
+      "pageNumber": false,
+      "elements": [
+        {
+          "id": "art",
+          "type": "illustration",
+          "src": "@sams",
+          "x": 0,
+          "y": 0,
+          "width": 600,
+          "height": 850,
+          "z": 1,
+          "rotation": 0,
+          "objectFit": "contain",
+          "alt": "原创手绘拼贴插画"
+        },
+        {
+          "id": "heading",
+          "type": "text",
+          "content": "刚好补货！",
+          "x": 67,
+          "y": 330,
+          "width": 450,
+          "height": 53,
+          "z": 8,
+          "rotation": -1,
+          "font": "hand-xiaolai",
+          "fontSize": 41,
+          "lineHeight": 1.27,
+          "color": "#A64A42"
+        },
+        {
+          "id": "story",
+          "type": "text",
+          "content": "昨天的蛋糕退了，今天到硚口\n山姆刚好补了一批草莓蛋糕！\n网上买不到，不然也不用跑一趟。\n打车去考试20块、去山姆10块，\n从那边回家又11块。\n商圈里面弯弯绕绕，司机绕了好久。\n等车时旁边戴蓝毛线帽的人突然\n大喊，又念念有词地骂人。\n我真的好害怕。",
+          "x": 60,
+          "y": 399,
+          "width": 480,
+          "height": 345,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.27,
+          "color": "#694934"
+        }
+      ]
+    },
+    {
+      "id": "dec26-nails",
+      "title": "美甲做到七点",
+      "templateId": "free",
+      "paper": "plain",
+      "palette": {
+        "sheet": "#F2DFC9",
+        "ink": "#694934"
+      },
+      "pageNumber": false,
+      "elements": [
+        {
+          "id": "art",
+          "type": "illustration",
+          "src": "@nail",
+          "x": 0,
+          "y": 0,
+          "width": 600,
+          "height": 850,
+          "z": 1,
+          "rotation": 0,
+          "objectFit": "contain",
+          "alt": "原创手绘拼贴插画"
+        },
+        {
+          "id": "real-photo",
+          "type": "photo",
+          "src": "@nailPhoto",
+          "x": 101,
+          "y": 61,
+          "width": 393,
+          "height": 296,
+          "z": 3,
+          "rotation": -2,
+          "objectFit": "contain",
+          "alt": "实际完成的美甲，实拍",
+          "frame": "plain"
+        },
+        {
+          "id": "heading",
+          "type": "text",
+          "content": "美甲做到七点",
+          "x": 43,
+          "y": 365,
+          "width": 495,
+          "height": 54,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 34,
+          "lineHeight": 1.27,
+          "color": "#62433B"
+        },
+        {
+          "id": "story",
+          "type": "text",
+          "content": "从山姆赶回来，我本来怕迟到十分钟，\n客人说她会比我晚到。结果晚了一小时！\n精心做完，效果其实挺好的，\n本来还想拍点宣传素材。\n谁知道我的手机刚好没电关机……\n借她的手机拍，照片不好看，\n视频竟然没录上。真的服了！",
+          "x": 45,
+          "y": 436,
+          "width": 495,
+          "height": 259,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 23,
+          "lineHeight": 1.27,
+          "color": "#694934"
+        }
+      ]
+    },
+    {
+      "id": "dec26-birthday",
+      "title": "爸爸的生日火锅",
+      "templateId": "free",
+      "paper": "plain",
+      "palette": {
+        "sheet": "#F2DFC9",
+        "ink": "#694934"
+      },
+      "pageNumber": false,
+      "elements": [
+        {
+          "id": "art",
+          "type": "illustration",
+          "src": "@birthday",
+          "x": 0,
+          "y": 0,
+          "width": 600,
+          "height": 850,
+          "z": 1,
+          "rotation": 0,
+          "objectFit": "contain",
+          "alt": "原创手绘拼贴插画"
+        },
+        {
+          "id": "real-photo",
+          "type": "photo",
+          "src": "@dinner",
+          "x": 83,
+          "y": 70,
+          "width": 432,
+          "height": 324,
+          "z": 3,
+          "rotation": 0,
+          "objectFit": "contain",
+          "alt": "爸爸生日火锅与草莓蛋糕实拍",
+          "frame": "plain"
+        },
+        {
+          "id": "heading",
+          "type": "text",
+          "content": "爸爸生日快乐",
+          "x": 67,
+          "y": 480,
+          "width": 440,
+          "height": 48,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 34,
+          "lineHeight": 1.27,
+          "color": "#A24539"
+        },
+        {
+          "id": "story",
+          "type": "text",
+          "content": "七点半左右到爸妈家，吃火锅、\n草莓蛋糕。爸爸戴着纸皇冠许愿。\n男朋友送了爸爸一瓶酒，妈妈\n有一点点吃醋。我打算等发工资，\n过年前给妈妈挑件保暖又好看的\n羽绒服。",
+          "x": 63,
+          "y": 538,
+          "width": 475,
+          "height": 195,
+          "z": 8,
+          "rotation": 0,
+          "font": "hand-xiaolai",
+          "fontSize": 23,
+          "lineHeight": 1.27,
+          "color": "#694934"
+        }
+      ]
+    },
     {
       "id": "dec26-ticket",
       "title": "今日花销",
       "templateId": "free",
       "paper": "plain",
       "palette": {
-        "sheet": "#eaddc6",
-        "ink": "#684935"
+        "sheet": "#F2DFC9",
+        "ink": "#694934"
       },
       "pageNumber": false,
       "elements": [
         {
-          "id": "leaf",
+          "id": "art",
           "type": "illustration",
-          "src": "@leaf",
-          "x": 427,
-          "y": 85,
-          "width": 140,
-          "height": 153,
+          "src": "@receipt",
+          "x": 0,
+          "y": 0,
+          "width": 600,
+          "height": 850,
           "z": 1,
-          "rotation": 18,
-          "objectFit": "contain"
-        },
-        {
-          "id": "paper",
-          "type": "illustration",
-          "src": "@ticket",
-          "x": 50,
-          "y": 103,
-          "width": 500,
-          "height": 614,
-          "z": 3,
           "rotation": 0,
-          "objectFit": "contain"
+          "objectFit": "contain",
+          "alt": "原创手绘拼贴插画"
         },
         {
-          "id": "flowers",
-          "type": "illustration",
-          "src": "@flowers",
-          "x": 22,
-          "y": 688,
-          "width": 135,
-          "height": 125,
-          "z": 4,
-          "rotation": -12,
-          "objectFit": "contain"
-        },
-        {
-          "id": "title",
+          "id": "heading",
           "type": "text",
           "content": "今日花销",
-          "x": 121,
-          "y": 148,
-          "width": 330,
+          "x": 76,
+          "y": 205,
+          "width": 420,
           "height": 58,
           "z": 8,
           "rotation": 0,
           "font": "hand-xiaolai",
           "fontSize": 42,
-          "lineHeight": 1.24,
+          "lineHeight": 1.27,
           "color": "#A15E4D"
         },
         {
           "id": "date",
           "type": "text",
           "content": "2026.12.26",
-          "x": 124,
-          "y": 203,
-          "width": 325,
-          "height": 42,
+          "x": 79,
+          "y": 266,
+          "width": 350,
+          "height": 35,
           "z": 8,
           "rotation": 0,
           "font": "hand-xiaolai",
-          "fontSize": 27,
-          "lineHeight": 1.24,
+          "fontSize": 25,
+          "lineHeight": 1.27,
           "color": "#A15E4D"
         },
         {
           "id": "label0",
           "type": "text",
           "content": "考试打车",
-          "x": 113,
-          "y": 271,
-          "width": 260,
-          "height": 37,
+          "x": 82,
+          "y": 330,
+          "width": 320,
+          "height": 38,
           "z": 8,
           "rotation": 0,
           "font": "hand-xiaolai",
-          "fontSize": 25,
-          "lineHeight": 1.24,
-          "color": "#705039"
+          "fontSize": 27,
+          "lineHeight": 1.27,
+          "color": "#694934"
         },
         {
           "id": "amount0",
           "type": "text",
           "content": "¥20.00",
-          "x": 386,
-          "y": 271,
-          "width": 134,
-          "height": 37,
+          "x": 392,
+          "y": 330,
+          "width": 133,
+          "height": 38,
           "z": 8,
           "rotation": 0,
           "font": "hand-xiaolai",
-          "fontSize": 25,
-          "lineHeight": 1.24,
-          "color": "#705039"
+          "fontSize": 27,
+          "lineHeight": 1.27,
+          "color": "#694934"
         },
         {
           "id": "label1",
           "type": "text",
           "content": "去硚口山姆打车",
-          "x": 113,
-          "y": 315,
-          "width": 260,
-          "height": 37,
+          "x": 82,
+          "y": 384,
+          "width": 320,
+          "height": 38,
           "z": 8,
           "rotation": 0,
           "font": "hand-xiaolai",
-          "fontSize": 25,
-          "lineHeight": 1.24,
-          "color": "#705039"
+          "fontSize": 27,
+          "lineHeight": 1.27,
+          "color": "#694934"
         },
         {
           "id": "amount1",
           "type": "text",
           "content": "¥10.00",
-          "x": 386,
-          "y": 315,
-          "width": 134,
-          "height": 37,
+          "x": 392,
+          "y": 384,
+          "width": 133,
+          "height": 38,
           "z": 8,
           "rotation": 0,
           "font": "hand-xiaolai",
-          "fontSize": 25,
-          "lineHeight": 1.24,
-          "color": "#705039"
+          "fontSize": 27,
+          "lineHeight": 1.27,
+          "color": "#694934"
         },
         {
           "id": "label2",
           "type": "text",
           "content": "山姆采购",
-          "x": 113,
-          "y": 359,
-          "width": 260,
-          "height": 37,
+          "x": 82,
+          "y": 438,
+          "width": 320,
+          "height": 38,
           "z": 8,
           "rotation": 0,
           "font": "hand-xiaolai",
-          "fontSize": 25,
-          "lineHeight": 1.24,
-          "color": "#705039"
+          "fontSize": 27,
+          "lineHeight": 1.27,
+          "color": "#694934"
         },
         {
           "id": "amount2",
           "type": "text",
           "content": "¥520.20",
-          "x": 386,
-          "y": 359,
-          "width": 134,
-          "height": 37,
+          "x": 392,
+          "y": 438,
+          "width": 133,
+          "height": 38,
           "z": 8,
           "rotation": 0,
           "font": "hand-xiaolai",
-          "fontSize": 25,
-          "lineHeight": 1.24,
-          "color": "#705039"
+          "fontSize": 27,
+          "lineHeight": 1.27,
+          "color": "#694934"
         },
         {
           "id": "label3",
           "type": "text",
           "content": "山姆另笔支付",
-          "x": 113,
-          "y": 403,
-          "width": 260,
-          "height": 37,
+          "x": 82,
+          "y": 492,
+          "width": 320,
+          "height": 38,
           "z": 8,
           "rotation": 0,
           "font": "hand-xiaolai",
-          "fontSize": 25,
-          "lineHeight": 1.24,
-          "color": "#705039"
+          "fontSize": 27,
+          "lineHeight": 1.27,
+          "color": "#694934"
         },
         {
           "id": "amount3",
           "type": "text",
           "content": "¥1.70",
-          "x": 386,
-          "y": 403,
-          "width": 134,
-          "height": 37,
+          "x": 392,
+          "y": 492,
+          "width": 133,
+          "height": 38,
           "z": 8,
           "rotation": 0,
           "font": "hand-xiaolai",
-          "fontSize": 25,
-          "lineHeight": 1.24,
-          "color": "#705039"
+          "fontSize": 27,
+          "lineHeight": 1.27,
+          "color": "#694934"
         },
         {
           "id": "label4",
           "type": "text",
           "content": "山姆返程打车",
-          "x": 113,
-          "y": 447,
-          "width": 260,
-          "height": 37,
+          "x": 82,
+          "y": 546,
+          "width": 320,
+          "height": 38,
           "z": 8,
           "rotation": 0,
           "font": "hand-xiaolai",
-          "fontSize": 25,
-          "lineHeight": 1.24,
-          "color": "#705039"
+          "fontSize": 27,
+          "lineHeight": 1.27,
+          "color": "#694934"
         },
         {
           "id": "amount4",
           "type": "text",
           "content": "¥11.00",
-          "x": 386,
-          "y": 447,
-          "width": 134,
-          "height": 37,
+          "x": 392,
+          "y": 546,
+          "width": 133,
+          "height": 38,
           "z": 8,
           "rotation": 0,
           "font": "hand-xiaolai",
-          "fontSize": 25,
-          "lineHeight": 1.24,
-          "color": "#705039"
+          "fontSize": 27,
+          "lineHeight": 1.27,
+          "color": "#694934"
         },
         {
-          "id": "subtotal",
+          "id": "totalLabel",
           "type": "text",
           "content": "已知小计",
-          "x": 115,
-          "y": 555,
-          "width": 200,
-          "height": 45,
+          "x": 99,
+          "y": 646,
+          "width": 295,
+          "height": 51,
           "z": 8,
           "rotation": 0,
           "font": "hand-xiaolai",
-          "fontSize": 30,
-          "lineHeight": 1.24,
+          "fontSize": 34,
+          "lineHeight": 1.27,
           "color": "#A15E4D"
         },
         {
           "id": "total",
           "type": "text",
           "content": "¥562.90",
-          "x": 335,
-          "y": 550,
-          "width": 185,
-          "height": 50,
+          "x": 366,
+          "y": 646,
+          "width": 172,
+          "height": 51,
           "z": 8,
           "rotation": 0,
           "font": "hand-xiaolai",
           "fontSize": 34,
-          "lineHeight": 1.24,
+          "lineHeight": 1.27,
           "color": "#A15E4D"
-        },
-        {
-          "id": "note",
-          "type": "text",
-          "content": "昨天预订蛋糕已退款",
-          "x": 115,
-          "y": 624,
-          "width": 330,
-          "height": 43,
-          "z": 8,
-          "rotation": 0,
-          "font": "hand-xiaolai",
-          "fontSize": 22,
-          "lineHeight": 1.24,
-          "color": "#705039"
         }
       ]
     }
