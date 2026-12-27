@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "owner": "week:2026-12-21",
+  "pageSize": {
+    "width": 600,
+    "height": 850
+  },
+  "assets": {
+    "weekaart": "journal-media/ordinary/week-2026-12-21/weeka-art.jpg",
+    "weekbart": "journal-media/ordinary/week-2026-12-21/weekb-art.jpg"
+  },
+  "pages": [
+    {
+      "id": "week21-mon-thu",
+      "title": "一周的热食与平安夜",
+      "templateId": "free",
+      "paper": "plain",
+      "palette": {
+        "sheet": "#f8e7cf",
+        "ink": "#624334"
+      },
+      "pageNumber": false,
+      "elements": [
+        {
+          "id": "art",
+          "type": "illustration",
+          "src": "@weekaart",
+          "alt": "原创水彩纸本拼贴与美术贴纸",
+          "x": 0,
+          "y": 0,
+          "width": 600,
+          "height": 850,
+          "z": 1,
+          "objectFit": "fill"
+        },
+        {
+          "id": "head",
+          "type": "text",
+          "content": "一周拼贴  12.21—12.27",
+          "font": "hand-xiaolai",
+          "fontSize": 28,
+          "lineHeight": 1.24,
+          "x": 143,
+          "y": 115,
+          "width": 378,
+          "height": 51,
+          "z": 6,
+          "rotation": 0,
+          "color": "#9B352A"
+        },
+        {
+          "id": "one",
+          "type": "text",
+          "content": "周一发现附近也有阿瑟斯，晚上\n吃清蒸鲈鱼和鲜虾叻沙。\n周二骑车上班，黄油鸡咖喱配烤饼，\n还开始想公益香薰卡的感谢语。",
+          "font": "hand-xiaolai",
+          "fontSize": 24,
+          "lineHeight": 1.24,
+          "x": 60,
+          "y": 190,
+          "width": 481,
+          "height": 177,
+          "z": 6,
+          "rotation": 0,
+          "color": "#624334"
+        },
+        {
+          "id": "two",
+          "type": "text",
+          "content": "周三和好朋友去GAGA，\n赶在店主回日本之前吃了恰巴塔。\n下午拉开窗帘，办公室也变明亮了。\n晚上做美甲到过了午夜。\n周四是平安夜，忙碌的一天最后\n吃了蒜蓉烤鱼和青椒炒肉。",
+          "font": "hand-xiaolai",
+          "fontSize": 24,
+          "lineHeight": 1.24,
+          "x": 59,
+          "y": 459,
+          "width": 493,
+          "height": 235,
+          "z": 6,
+          "rotation": 0,
+          "color": "#624334"
+        }
+      ]
+    },
+    {
+      "id": "week21-fri-sun",
+      "title": "生日蛋糕与冬日小白狗",
+      "templateId": "free",
+      "paper": "plain",
+      "palette": {
+        "sheet": "#f8e7cf",
+        "ink": "#624334"
+      },
+      "pageNumber": false,
+      "elements": [
+        {
+          "id": "art",
+          "type": "illustration",
+          "src": "@weekbart",
+          "alt": "原创水彩纸本拼贴与美术贴纸",
+          "x": 0,
+          "y": 0,
+          "width": 600,
+          "height": 850,
+          "z": 1,
+          "objectFit": "fill"
+        },
+        {
+          "id": "head",
+          "type": "text",
+          "content": "这一周的后半程",
+          "font": "hand-xiaolai",
+          "fontSize": 35,
+          "lineHeight": 1.24,
+          "x": 137,
+          "y": 153,
+          "width": 367,
+          "height": 61,
+          "z": 6,
+          "rotation": 0,
+          "color": "#9B352A"
+        },
+        {
+          "id": "main",
+          "type": "text",
+          "content": "周五圣诞节，便利店牛奶一块九毛九。\n四款背卡统一了，志愿者感谢信也到了。\n晚餐千层面、披萨、牛排和芦笋。\n\n周六去考禁毒社工岗，通知写得一般。\n买到山姆草莓蛋糕，下午美甲做到七点，\n手机没电，想拍的视频也没录上。\n晚上给爸爸过生日，吃火锅和草莓蛋糕。\n想等发工资给妈妈挑件暖和的羽绒服。\n\n周日买水果、吃热汤面，阳光下的小狗\n穿着蓝色小毛衣。还看到去AI味的设计灵感。",
+          "font": "hand-xiaolai",
+          "fontSize": 21,
+          "lineHeight": 1.24,
+          "x": 70,
+          "y": 229,
+          "width": 470,
+          "height": 345,
+          "z": 6,
+          "rotation": 0,
+          "color": "#624334"
+        },
+        {
+          "id": "note",
+          "type": "text",
+          "content": "本周已知花销  约 ¥1717.11",
+          "font": "hand-xiaolai",
+          "fontSize": 27,
+          "lineHeight": 1.24,
+          "x": 108,
+          "y": 590,
+          "width": 420,
+          "height": 49,
+          "z": 6,
+          "rotation": 0,
+          "color": "#9B352A"
+        }
+      ]
+    }
+  ]
+}

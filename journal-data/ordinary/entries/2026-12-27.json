@@ -1,0 +1,713 @@
+{
+  "version": 1,
+  "owner": "day:2026-12-27",
+  "pageSize": {
+    "width": 600,
+    "height": 850
+  },
+  "assets": {
+    "lunchart": "journal-media/ordinary/2026-12-27/lunch-art.jpg",
+    "fruitart": "journal-media/ordinary/2026-12-27/fruit-art.jpg",
+    "dinnerart": "journal-media/ordinary/2026-12-27/dinner-art.jpg",
+    "ticketart": "journal-media/ordinary/2026-12-27/ticket-art.jpg",
+    "noodles": "journal-media/ordinary/2026-12-27/noodles.jpg",
+    "bag": "journal-media/ordinary/2026-12-27/bag.jpg"
+  },
+  "record": {
+    "id": "dec27",
+    "date": "2026-12-27",
+    "title": "冬日阳光，还有一碗热汤面",
+    "small": "周日的麦当劳、买水果、散步时的小白狗、晚餐汤面和卤味。",
+    "coverImage": "@noodles",
+    "events": [
+      {
+        "title": "周日午饭",
+        "topic": "饮食",
+        "body": "中午买了19.9元的麦当劳套餐，一对鸡翅、五块鸡块，中杯可乐喝了三分之二。周末少聊工作的事。"
+      },
+      {
+        "title": "冬日买菜和水果",
+        "topic": "生活",
+        "body": "买了卤味、面条，水果店共61.30元，里面有一盒15元的车厘子、一份冰淇淋蜜瓜和一盒小台芒，芒果吃了一个半。冬日阳光下看到一只穿蓝色小毛衣的小白狗。"
+      },
+      {
+        "title": "晚饭与睡前卤味",
+        "topic": "饮食",
+        "body": "晚饭一大碗煎蛋香肠汤面基本吃完，2元面条只吃了约三分之二，卤菜吃得不多。夜里又吃了三四个卤鸡翅和三节卤猪尾巴。"
+      },
+      {
+        "title": "手帐和设计灵感",
+        "topic": "生活",
+        "body": "看到一篇去AI味的设计细节，想让设计表达得更自然，手帐用真实照片、贴纸和纸材叠出层次，不靠一排框框。"
+      }
+    ],
+    "calendar": {
+      "caption": "冬日周末 · 热汤面",
+      "media": [
+        {
+          "src": "@noodles",
+          "alt": "晚饭汤面实拍",
+          "frame": "plain"
+        },
+        {
+          "src": "@bag",
+          "alt": "买菜回家实拍",
+          "frame": "plain"
+        }
+      ]
+    },
+    "expenses": {
+      "currency": "CNY",
+      "asOf": "已知小计",
+      "items": [
+        {
+          "name": "麦当劳午餐",
+          "amount": 19.9
+        },
+        {
+          "name": "冷记卤品",
+          "amount": 56.81
+        },
+        {
+          "name": "其他零散支付①",
+          "amount": 5
+        },
+        {
+          "name": "秀琴酱菜",
+          "amount": 1
+        },
+        {
+          "name": "农家绿豆沙",
+          "amount": 5
+        },
+        {
+          "name": "尚品果业",
+          "amount": 61.3
+        },
+        {
+          "name": "面条",
+          "amount": 2
+        },
+        {
+          "name": "其他零散支付②",
+          "amount": 1
+        },
+        {
+          "name": "超市买菜",
+          "amount": 57.24
+        }
+      ],
+      "total": 209.25
+    }
+  },
+  "pages": [
+    {
+      "id": "dec27-lunch",
+      "title": "19块9的麦当劳",
+      "templateId": "free",
+      "paper": "plain",
+      "palette": {
+        "sheet": "#f8e7cf",
+        "ink": "#624334"
+      },
+      "pageNumber": false,
+      "elements": [
+        {
+          "id": "art",
+          "type": "illustration",
+          "src": "@lunchart",
+          "alt": "原创水彩纸本拼贴与美术贴纸",
+          "x": 0,
+          "y": 0,
+          "width": 600,
+          "height": 850,
+          "z": 1,
+          "objectFit": "fill"
+        },
+        {
+          "id": "date",
+          "type": "text",
+          "content": "12.27   周日",
+          "font": "hand-xiaolai",
+          "fontSize": 36,
+          "lineHeight": 1.24,
+          "x": 173,
+          "y": 20,
+          "width": 270,
+          "height": 63,
+          "z": 6,
+          "rotation": 0,
+          "color": "#9B352A"
+        },
+        {
+          "id": "head",
+          "type": "text",
+          "content": "今天中午吃麦当劳",
+          "font": "hand-xiaolai",
+          "fontSize": 34,
+          "lineHeight": 1.24,
+          "x": 50,
+          "y": 140,
+          "width": 460,
+          "height": 61,
+          "z": 6,
+          "rotation": 0,
+          "color": "#9B352A"
+        },
+        {
+          "id": "body",
+          "type": "text",
+          "content": "十九块九的套餐：\n一对鸡翅、五块鸡块，\n中杯可乐喝了三分之二。\n周末就不要说那么多工作啦！",
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.24,
+          "x": 51,
+          "y": 218,
+          "width": 470,
+          "height": 192,
+          "z": 6,
+          "rotation": 0,
+          "color": "#624334"
+        },
+        {
+          "id": "label",
+          "type": "text",
+          "content": "午餐小插画",
+          "font": "hand-xiaolai",
+          "fontSize": 18,
+          "lineHeight": 1.24,
+          "x": 55,
+          "y": 370,
+          "width": 180,
+          "height": 31,
+          "z": 6,
+          "rotation": 0,
+          "color": "#9B352A"
+        }
+      ]
+    },
+    {
+      "id": "dec27-fruit",
+      "title": "冬天也有好阳光",
+      "templateId": "free",
+      "paper": "plain",
+      "palette": {
+        "sheet": "#f8e7cf",
+        "ink": "#624334"
+      },
+      "pageNumber": false,
+      "elements": [
+        {
+          "id": "art",
+          "type": "illustration",
+          "src": "@fruitart",
+          "alt": "原创水彩纸本拼贴与美术贴纸",
+          "x": 0,
+          "y": 0,
+          "width": 600,
+          "height": 850,
+          "z": 1,
+          "objectFit": "fill"
+        },
+        {
+          "id": "head",
+          "type": "text",
+          "content": "冬日买菜记",
+          "font": "hand-xiaolai",
+          "fontSize": 30,
+          "lineHeight": 1.24,
+          "x": 86,
+          "y": 28,
+          "width": 226,
+          "height": 45,
+          "z": 6,
+          "rotation": 0,
+          "color": "#3d6053"
+        },
+        {
+          "id": "bag",
+          "type": "photo",
+          "src": "@bag",
+          "alt": "买菜回家实拍",
+          "x": 29,
+          "y": 136,
+          "width": 177,
+          "height": 235,
+          "z": 3,
+          "rotation": -6,
+          "objectFit": "contain",
+          "frame": "plain"
+        },
+        {
+          "id": "body",
+          "type": "text",
+          "content": "下午去买了卤菜和水果。\n一盒车厘子十五块，\n还有一份冰淇淋蜜瓜、\n一盒小台芒。水果一共\n六十一块三！\n我吃了一个半小芒果。",
+          "font": "hand-xiaolai",
+          "fontSize": 22,
+          "lineHeight": 1.24,
+          "x": 37,
+          "y": 405,
+          "width": 315,
+          "height": 215,
+          "z": 6,
+          "rotation": 0,
+          "color": "#624334"
+        },
+        {
+          "id": "dog",
+          "type": "text",
+          "content": "这只蓝毛衣小白狗\n好可爱！",
+          "font": "hand-xiaolai",
+          "fontSize": 22,
+          "lineHeight": 1.24,
+          "x": 43,
+          "y": 655,
+          "width": 269,
+          "height": 74,
+          "z": 6,
+          "rotation": 0,
+          "color": "#3d6053"
+        },
+        {
+          "id": "label",
+          "type": "text",
+          "content": "冬日小插画",
+          "font": "hand-xiaolai",
+          "fontSize": 17,
+          "lineHeight": 1.24,
+          "x": 342,
+          "y": 410,
+          "width": 160,
+          "height": 25,
+          "z": 6,
+          "rotation": 0,
+          "color": "#3d6053"
+        }
+      ]
+    },
+    {
+      "id": "dec27-dinner",
+      "title": "一碗热汤面",
+      "templateId": "free",
+      "paper": "plain",
+      "palette": {
+        "sheet": "#f8e7cf",
+        "ink": "#624334"
+      },
+      "pageNumber": false,
+      "elements": [
+        {
+          "id": "art",
+          "type": "illustration",
+          "src": "@dinnerart",
+          "alt": "原创水彩纸本拼贴与美术贴纸",
+          "x": 0,
+          "y": 0,
+          "width": 600,
+          "height": 850,
+          "z": 1,
+          "objectFit": "fill"
+        },
+        {
+          "id": "head",
+          "type": "text",
+          "content": "晚上，一碗热汤面",
+          "font": "hand-xiaolai",
+          "fontSize": 32,
+          "lineHeight": 1.24,
+          "x": 130,
+          "y": 30,
+          "width": 360,
+          "height": 47,
+          "z": 6,
+          "rotation": 0,
+          "color": "#9B352A"
+        },
+        {
+          "id": "noodles",
+          "type": "photo",
+          "src": "@noodles",
+          "alt": "晚饭汤面实拍",
+          "x": 42,
+          "y": 149,
+          "width": 298,
+          "height": 391,
+          "z": 3,
+          "rotation": 0,
+          "objectFit": "contain",
+          "frame": "plain"
+        },
+        {
+          "id": "label",
+          "type": "text",
+          "content": "晚饭实拍",
+          "font": "hand-xiaolai",
+          "fontSize": 18,
+          "lineHeight": 1.24,
+          "x": 64,
+          "y": 121,
+          "width": 200,
+          "height": 28,
+          "z": 6,
+          "rotation": 0,
+          "color": "#9B352A"
+        },
+        {
+          "id": "body",
+          "type": "text",
+          "content": "面条买了两块钱，只吃了三分之二。\n加了煎蛋和香肠，一大碗汤面基本吃完。\n卤菜晚饭没吃多少，睡前又吃了三四个\n卤鸡翅和三节卤猪尾巴。",
+          "font": "hand-xiaolai",
+          "fontSize": 24,
+          "lineHeight": 1.24,
+          "x": 40,
+          "y": 617,
+          "width": 521,
+          "height": 163,
+          "z": 6,
+          "rotation": 0,
+          "color": "#624334"
+        }
+      ]
+    },
+    {
+      "id": "dec27-ticket",
+      "title": "今日花销",
+      "templateId": "free",
+      "paper": "plain",
+      "palette": {
+        "sheet": "#f8e7cf",
+        "ink": "#624334"
+      },
+      "pageNumber": false,
+      "elements": [
+        {
+          "id": "art",
+          "type": "illustration",
+          "src": "@ticketart",
+          "alt": "原创水彩纸本拼贴与美术贴纸",
+          "x": 0,
+          "y": 0,
+          "width": 600,
+          "height": 850,
+          "z": 1,
+          "objectFit": "fill"
+        },
+        {
+          "id": "head",
+          "type": "text",
+          "content": "今日花销",
+          "font": "hand-xiaolai",
+          "fontSize": 43,
+          "lineHeight": 1.24,
+          "x": 134,
+          "y": 70,
+          "width": 360,
+          "height": 60,
+          "z": 6,
+          "rotation": 0,
+          "color": "#9B352A"
+        },
+        {
+          "id": "date",
+          "type": "text",
+          "content": "2026.12.27",
+          "font": "hand-xiaolai",
+          "fontSize": 26,
+          "lineHeight": 1.24,
+          "x": 195,
+          "y": 137,
+          "width": 260,
+          "height": 39,
+          "z": 6,
+          "rotation": 0,
+          "color": "#9B352A"
+        },
+        {
+          "id": "item0",
+          "type": "text",
+          "content": "麦当劳午餐",
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.24,
+          "x": 68,
+          "y": 202,
+          "width": 330,
+          "height": 42,
+          "z": 6,
+          "rotation": 0,
+          "color": "#624334"
+        },
+        {
+          "id": "amount0",
+          "type": "text",
+          "content": "¥19.90",
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.24,
+          "x": 391,
+          "y": 202,
+          "width": 145,
+          "height": 42,
+          "z": 6,
+          "rotation": 0,
+          "color": "#624334"
+        },
+        {
+          "id": "item1",
+          "type": "text",
+          "content": "冷记卤品",
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.24,
+          "x": 68,
+          "y": 250,
+          "width": 330,
+          "height": 42,
+          "z": 6,
+          "rotation": 0,
+          "color": "#624334"
+        },
+        {
+          "id": "amount1",
+          "type": "text",
+          "content": "¥56.81",
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.24,
+          "x": 391,
+          "y": 250,
+          "width": 145,
+          "height": 42,
+          "z": 6,
+          "rotation": 0,
+          "color": "#624334"
+        },
+        {
+          "id": "item2",
+          "type": "text",
+          "content": "其他零散支付①",
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.24,
+          "x": 68,
+          "y": 298,
+          "width": 330,
+          "height": 42,
+          "z": 6,
+          "rotation": 0,
+          "color": "#624334"
+        },
+        {
+          "id": "amount2",
+          "type": "text",
+          "content": "¥5.00",
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.24,
+          "x": 391,
+          "y": 298,
+          "width": 145,
+          "height": 42,
+          "z": 6,
+          "rotation": 0,
+          "color": "#624334"
+        },
+        {
+          "id": "item3",
+          "type": "text",
+          "content": "秀琴酱菜",
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.24,
+          "x": 68,
+          "y": 346,
+          "width": 330,
+          "height": 42,
+          "z": 6,
+          "rotation": 0,
+          "color": "#624334"
+        },
+        {
+          "id": "amount3",
+          "type": "text",
+          "content": "¥1.00",
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.24,
+          "x": 391,
+          "y": 346,
+          "width": 145,
+          "height": 42,
+          "z": 6,
+          "rotation": 0,
+          "color": "#624334"
+        },
+        {
+          "id": "item4",
+          "type": "text",
+          "content": "农家绿豆沙",
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.24,
+          "x": 68,
+          "y": 394,
+          "width": 330,
+          "height": 42,
+          "z": 6,
+          "rotation": 0,
+          "color": "#624334"
+        },
+        {
+          "id": "amount4",
+          "type": "text",
+          "content": "¥5.00",
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.24,
+          "x": 391,
+          "y": 394,
+          "width": 145,
+          "height": 42,
+          "z": 6,
+          "rotation": 0,
+          "color": "#624334"
+        },
+        {
+          "id": "item5",
+          "type": "text",
+          "content": "尚品果业",
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.24,
+          "x": 68,
+          "y": 442,
+          "width": 330,
+          "height": 42,
+          "z": 6,
+          "rotation": 0,
+          "color": "#624334"
+        },
+        {
+          "id": "amount5",
+          "type": "text",
+          "content": "¥61.30",
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.24,
+          "x": 391,
+          "y": 442,
+          "width": 145,
+          "height": 42,
+          "z": 6,
+          "rotation": 0,
+          "color": "#624334"
+        },
+        {
+          "id": "item6",
+          "type": "text",
+          "content": "面条",
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.24,
+          "x": 68,
+          "y": 490,
+          "width": 330,
+          "height": 42,
+          "z": 6,
+          "rotation": 0,
+          "color": "#624334"
+        },
+        {
+          "id": "amount6",
+          "type": "text",
+          "content": "¥2.00",
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.24,
+          "x": 391,
+          "y": 490,
+          "width": 145,
+          "height": 42,
+          "z": 6,
+          "rotation": 0,
+          "color": "#624334"
+        },
+        {
+          "id": "item7",
+          "type": "text",
+          "content": "其他零散支付②",
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.24,
+          "x": 68,
+          "y": 538,
+          "width": 330,
+          "height": 42,
+          "z": 6,
+          "rotation": 0,
+          "color": "#624334"
+        },
+        {
+          "id": "amount7",
+          "type": "text",
+          "content": "¥1.00",
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.24,
+          "x": 391,
+          "y": 538,
+          "width": 145,
+          "height": 42,
+          "z": 6,
+          "rotation": 0,
+          "color": "#624334"
+        },
+        {
+          "id": "item8",
+          "type": "text",
+          "content": "超市买菜",
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.24,
+          "x": 68,
+          "y": 586,
+          "width": 330,
+          "height": 42,
+          "z": 6,
+          "rotation": 0,
+          "color": "#624334"
+        },
+        {
+          "id": "amount8",
+          "type": "text",
+          "content": "¥57.24",
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.24,
+          "x": 391,
+          "y": 586,
+          "width": 145,
+          "height": 42,
+          "z": 6,
+          "rotation": 0,
+          "color": "#624334"
+        },
+        {
+          "id": "total",
+          "type": "text",
+          "content": "已知小计   ¥209.25",
+          "font": "hand-xiaolai",
+          "fontSize": 36,
+          "lineHeight": 1.24,
+          "x": 77,
+          "y": 694,
+          "width": 480,
+          "height": 64,
+          "z": 6,
+          "rotation": 0,
+          "color": "#9B352A"
+        }
+      ]
+    }
+  ]
+}
