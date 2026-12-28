@@ -1,0 +1,564 @@
+{
+  "version": 1,
+  "owner": "day:2026-12-28",
+  "pageSize": {
+    "width": 600,
+    "height": 850
+  },
+  "assets": {
+    "dreamart": "journal-media/ordinary/2026-12-28/dream-art.jpg",
+    "breakfastart": "journal-media/ordinary/2026-12-28/breakfast-art.jpg",
+    "workart": "journal-media/ordinary/2026-12-28/work-art.jpg",
+    "burgerart": "journal-media/ordinary/2026-12-28/burger-art.jpg",
+    "ticketart": "journal-media/ordinary/2026-12-28/ticket-art.jpg",
+    "breakfast": "journal-media/ordinary/2026-12-28/breakfast.jpg",
+    "snack": "journal-media/ordinary/2026-12-28/snack.jpg",
+    "burger": "journal-media/ordinary/2026-12-28/burger-sticker.webp"
+  },
+  "record": {
+    "id": "dec28",
+    "date": "2026-12-28",
+    "title": "窗边的怪物，与五层汉堡",
+    "small": "天亮时的怪梦、六点二十起做早餐、厚裤子、翅中、五层安格斯。",
+    "coverImage": "@burger",
+    "events": [
+      {
+        "title": "天亮了，怪物还在查房",
+        "topic": "生活",
+        "body": "昨晚十点半就睡了，却一晚没睡好。梦到和男朋友参加沉浸式剧本杀，刚进去就找到一对夫妻的案情线索。任务要趁他醒来前布置离婚的情节。他真生气了。天亮后怪物在窗边查房，我躲在被子里，怪物反而说不看见我就要拽我出去，求他帮忙却装睡。好吓人。"
+      },
+      {
+        "title": "六点二十的厨房",
+        "topic": "生活",
+        "body": "6:20起床给男朋友做微波炉鸡蛋羹、盒马小馄饨、冲牛奶装一次性杯。他7:05出门，来不及吃番茄鸡蛋面，我自己吃了半锅，锅里加了两个蛋。我8:15出门。看来想悠闲还不迟到，得六点二十起。"
+      },
+      {
+        "title": "冬天的工作日",
+        "topic": "生活",
+        "body": "黑短羽绒服、妈妈买的白色蓬松毛衣和新浅卡其1080g厚裤子（69.9元）。洗蓝莓、车厘子和瓜，带了牛奶和高蛋白餐包。想分一小盒车厘子给同事，中午喝了200—250mL牛奶。厕所水箱坏了，最后拿桶冲；下楼逛名创，想吃咸的，9元买了一对前进五路翅中。下午公益网站演示时才发现志愿者传照片的入口漏了，有点气恼。"
+      },
+      {
+        "title": "五层汉堡",
+        "topic": "饮食",
+        "body": "晚上和男朋友分了五层大嘴安格斯，在粉色美乐蒂菜盘上切开。我那份偏小，又吃了一点薯条，还是没吃饱。晚上还聊到地中海饮食，更想保留平常吃辣的习惯。"
+      }
+    ],
+    "calendar": {
+      "caption": "梦境 · 早餐 · 五层汉堡",
+      "media": [
+        {
+          "src": "@breakfast",
+          "alt": "给男朋友做的鸡蛋羹及馄饨实拍",
+          "frame": "plain"
+        },
+        {
+          "src": "@burger",
+          "alt": "五层安格斯实拍食物剪贴",
+          "frame": "plain"
+        }
+      ]
+    },
+    "expenses": {
+      "currency": "CNY",
+      "asOf": "已知小计",
+      "items": [
+        {
+          "name": "早间地铁",
+          "amount": 4.5
+        },
+        {
+          "name": "前进五路翅中一对",
+          "amount": 9
+        },
+        {
+          "name": "晚间地铁",
+          "amount": 4.5
+        }
+      ],
+      "total": 18
+    }
+  },
+  "pages": [
+    {
+      "id": "dec28-dream",
+      "title": "天亮了，怪物还在查房",
+      "templateId": "free",
+      "paper": "plain",
+      "palette": {
+        "sheet": "#fff0dd",
+        "ink": "#563b3b"
+      },
+      "pageNumber": false,
+      "elements": [
+        {
+          "id": "art",
+          "type": "illustration",
+          "src": "@dreamart",
+          "alt": "原创纸材水彩拼贴插图",
+          "x": 0,
+          "y": 0,
+          "width": 600,
+          "height": 850,
+          "z": 0,
+          "objectFit": "fill"
+        },
+        {
+          "id": "head",
+          "type": "text",
+          "content": "12.28  窗边的怪物",
+          "font": "hand-xiaolai",
+          "fontSize": 32,
+          "lineHeight": 1.25,
+          "x": 105,
+          "y": 49,
+          "width": 395,
+          "height": 48,
+          "z": 6,
+          "rotation": 0,
+          "color": "#513c68"
+        },
+        {
+          "id": "body",
+          "type": "text",
+          "content": "昨晚十点半就睡了，却一夜没睡好。\n梦到和男朋友去玩沉浸式剧本杀，\n里面好像真的有危险。我们找到一对\n夫妻的线索，得趁他醒来前布置任务。",
+          "font": "hand-xiaolai",
+          "fontSize": 24,
+          "lineHeight": 1.25,
+          "x": 65,
+          "y": 385,
+          "width": 466,
+          "height": 122,
+          "z": 6,
+          "rotation": 0,
+          "color": "#513c68"
+        },
+        {
+          "id": "body2",
+          "type": "text",
+          "content": "天已经亮了，怪物就在我睡的窗边！\n查房时不许看见我，我躲进被子，\n它又说看不见我就要把我拽出去。\n我急着找男朋友帮忙，他却装睡！\n太吓人了，醒来还记得那个房间。",
+          "font": "hand-xiaolai",
+          "fontSize": 22,
+          "lineHeight": 1.25,
+          "x": 105,
+          "y": 520,
+          "width": 426,
+          "height": 145,
+          "z": 6,
+          "rotation": 0,
+          "color": "#513c68"
+        }
+      ]
+    },
+    {
+      "id": "dec28-breakfast",
+      "title": "六点二十的厨房",
+      "templateId": "free",
+      "paper": "plain",
+      "palette": {
+        "sheet": "#fff0dd",
+        "ink": "#563b3b"
+      },
+      "pageNumber": false,
+      "elements": [
+        {
+          "id": "art",
+          "type": "illustration",
+          "src": "@breakfastart",
+          "alt": "原创纸材水彩拼贴插图",
+          "x": 0,
+          "y": 0,
+          "width": 600,
+          "height": 850,
+          "z": 0,
+          "objectFit": "fill"
+        },
+        {
+          "id": "head",
+          "type": "text",
+          "content": "6:20 的厨房",
+          "font": "hand-xiaolai",
+          "fontSize": 33,
+          "lineHeight": 1.25,
+          "x": 103,
+          "y": 49,
+          "width": 360,
+          "height": 53,
+          "z": 6,
+          "rotation": 0,
+          "color": "#9B352A"
+        },
+        {
+          "id": "body",
+          "type": "text",
+          "content": "早上六点二十起床，给男朋友做微波炉\n蛋羹：鸡蛋搅匀，中火两分钟。又煮了\n盒马小馄饨，冲杯牛奶装到一次性杯里。\n他七点零五出门，番茄鸡蛋面来不及吃，\n我自己吃了半锅，锅里还加了两个蛋。\n八点十五才出门，想悠闲一点不迟到，\n看来得六点二十起来！",
+          "font": "hand-xiaolai",
+          "fontSize": 23,
+          "lineHeight": 1.25,
+          "x": 42,
+          "y": 185,
+          "width": 510,
+          "height": 248,
+          "z": 6,
+          "rotation": 0,
+          "color": "#563b3b"
+        },
+        {
+          "id": "breakfast-photo",
+          "type": "photo",
+          "src": "@breakfast",
+          "alt": "给男朋友准备的蛋羹与猫耳碗馄饨",
+          "x": 49,
+          "y": 475,
+          "width": 298,
+          "height": 224,
+          "z": 3,
+          "rotation": -4,
+          "objectFit": "contain",
+          "frame": "plain"
+        },
+        {
+          "id": "photo-label",
+          "type": "text",
+          "content": "他说盒马馄饨不好吃！",
+          "font": "hand-xiaolai",
+          "fontSize": 21,
+          "lineHeight": 1.25,
+          "x": 52,
+          "y": 421,
+          "width": 320,
+          "height": 36,
+          "z": 6,
+          "rotation": 0,
+          "color": "#9B352A"
+        }
+      ]
+    },
+    {
+      "id": "dec28-work",
+      "title": "很厚的浅卡其裤子",
+      "templateId": "free",
+      "paper": "plain",
+      "palette": {
+        "sheet": "#fff0dd",
+        "ink": "#563b3b"
+      },
+      "pageNumber": false,
+      "elements": [
+        {
+          "id": "art",
+          "type": "illustration",
+          "src": "@workart",
+          "alt": "原创纸材水彩拼贴插图",
+          "x": 0,
+          "y": 0,
+          "width": 600,
+          "height": 850,
+          "z": 0,
+          "objectFit": "fill"
+        },
+        {
+          "id": "head",
+          "type": "text",
+          "content": "冬日上班记",
+          "font": "hand-xiaolai",
+          "fontSize": 31,
+          "lineHeight": 1.25,
+          "x": 45,
+          "y": 76,
+          "width": 218,
+          "height": 44,
+          "z": 6,
+          "rotation": 0,
+          "color": "#33536d"
+        },
+        {
+          "id": "body",
+          "type": "text",
+          "content": "今天穿黑短羽绒服、妈妈买的\n白色蓬松毛衣，新买的浅卡其\n裤子足足1080g，69.9块。\n洗了蓝莓、车厘子和瓜，带了\n高蛋白餐包和牛奶去上班，\n中午喝了两百多毫升牛奶。\n想分一小盒车厘子给同事。",
+          "font": "hand-xiaolai",
+          "fontSize": 24,
+          "lineHeight": 1.25,
+          "x": 41,
+          "y": 221,
+          "width": 402,
+          "height": 220,
+          "z": 6,
+          "rotation": 0,
+          "color": "#33536d"
+        },
+        {
+          "id": "note",
+          "type": "text",
+          "content": "水箱坏了，拿桶冲！\n逛名创，买了9元翅中。\n下午演示公益网站，\n照片入口竟然不见了！",
+          "font": "hand-xiaolai",
+          "fontSize": 21,
+          "lineHeight": 1.25,
+          "x": 41,
+          "y": 456,
+          "width": 253,
+          "height": 124,
+          "z": 6,
+          "rotation": 0,
+          "color": "#33536d"
+        },
+        {
+          "id": "snack-photo",
+          "type": "photo",
+          "src": "@snack",
+          "alt": "下楼买翅中时的阳光和外卖袋",
+          "x": 303,
+          "y": 446,
+          "width": 113,
+          "height": 170,
+          "z": 3,
+          "rotation": 4,
+          "objectFit": "contain",
+          "frame": "plain"
+        }
+      ]
+    },
+    {
+      "id": "dec28-burger",
+      "title": "五层大嘴安格斯",
+      "templateId": "free",
+      "paper": "plain",
+      "palette": {
+        "sheet": "#fff0dd",
+        "ink": "#563b3b"
+      },
+      "pageNumber": false,
+      "elements": [
+        {
+          "id": "art",
+          "type": "illustration",
+          "src": "@burgerart",
+          "alt": "原创纸材水彩拼贴插图",
+          "x": 0,
+          "y": 0,
+          "width": 600,
+          "height": 850,
+          "z": 0,
+          "objectFit": "fill"
+        },
+        {
+          "id": "head",
+          "type": "text",
+          "content": "五层！大嘴安格斯",
+          "font": "hand-xiaolai",
+          "fontSize": 30,
+          "lineHeight": 1.25,
+          "x": 145,
+          "y": 65,
+          "width": 360,
+          "height": 48,
+          "z": 6,
+          "rotation": 0,
+          "color": "#9B352A"
+        },
+        {
+          "id": "burger-sticker",
+          "type": "illustration",
+          "src": "@burger",
+          "alt": "实际五层汉堡食物剪贴、保留原始像素",
+          "x": 142,
+          "y": 145,
+          "width": 320,
+          "height": 380,
+          "z": 3,
+          "rotation": -7,
+          "objectFit": "contain"
+        },
+        {
+          "id": "side",
+          "type": "text",
+          "content": "肉饼\n叠叠乐",
+          "font": "hand-xiaolai",
+          "fontSize": 27,
+          "lineHeight": 1.25,
+          "x": 48,
+          "y": 242,
+          "width": 113,
+          "height": 85,
+          "z": 6,
+          "rotation": 0,
+          "color": "#9B352A"
+        },
+        {
+          "id": "body",
+          "type": "text",
+          "content": "晚上跟男朋友分着吃五层大嘴安格斯，\n在美乐蒂的菜盘上切开，看这个高度！\n我的那份其实比较少，又吃了一点薯条，\n居然还是没吃饱，他都吃饱了。\n想吃得健康，也得留住我喜欢的辣味。",
+          "font": "hand-xiaolai",
+          "fontSize": 24,
+          "lineHeight": 1.25,
+          "x": 62,
+          "y": 553,
+          "width": 498,
+          "height": 165,
+          "z": 6,
+          "rotation": 0,
+          "color": "#9B352A"
+        }
+      ]
+    },
+    {
+      "id": "dec28-ticket",
+      "title": "今日花销",
+      "templateId": "free",
+      "paper": "plain",
+      "palette": {
+        "sheet": "#fff0dd",
+        "ink": "#563b3b"
+      },
+      "pageNumber": false,
+      "elements": [
+        {
+          "id": "art",
+          "type": "illustration",
+          "src": "@ticketart",
+          "alt": "原创纸材水彩拼贴插图",
+          "x": 0,
+          "y": 0,
+          "width": 600,
+          "height": 850,
+          "z": 0,
+          "objectFit": "fill"
+        },
+        {
+          "id": "head",
+          "type": "text",
+          "content": "今日花销",
+          "font": "hand-xiaolai",
+          "fontSize": 45,
+          "lineHeight": 1.25,
+          "x": 134,
+          "y": 101,
+          "width": 350,
+          "height": 66,
+          "z": 6,
+          "rotation": 0,
+          "color": "#33536d"
+        },
+        {
+          "id": "date",
+          "type": "text",
+          "content": "2026.12.28",
+          "font": "hand-xiaolai",
+          "fontSize": 28,
+          "lineHeight": 1.25,
+          "x": 170,
+          "y": 177,
+          "width": 290,
+          "height": 42,
+          "z": 6,
+          "rotation": 0,
+          "color": "#33536d"
+        },
+        {
+          "id": "item0",
+          "type": "text",
+          "content": "早间地铁",
+          "font": "hand-xiaolai",
+          "fontSize": 28,
+          "lineHeight": 1.25,
+          "x": 62,
+          "y": 279,
+          "width": 365,
+          "height": 49,
+          "z": 6,
+          "rotation": 0,
+          "color": "#563b3b"
+        },
+        {
+          "id": "amount0",
+          "type": "text",
+          "content": "¥4.50",
+          "font": "hand-xiaolai",
+          "fontSize": 28,
+          "lineHeight": 1.25,
+          "x": 411,
+          "y": 279,
+          "width": 130,
+          "height": 49,
+          "z": 6,
+          "rotation": 0,
+          "color": "#563b3b"
+        },
+        {
+          "id": "item1",
+          "type": "text",
+          "content": "前进五路翅中一对",
+          "font": "hand-xiaolai",
+          "fontSize": 28,
+          "lineHeight": 1.25,
+          "x": 62,
+          "y": 353,
+          "width": 365,
+          "height": 49,
+          "z": 6,
+          "rotation": 0,
+          "color": "#563b3b"
+        },
+        {
+          "id": "amount1",
+          "type": "text",
+          "content": "¥9.00",
+          "font": "hand-xiaolai",
+          "fontSize": 28,
+          "lineHeight": 1.25,
+          "x": 411,
+          "y": 353,
+          "width": 130,
+          "height": 49,
+          "z": 6,
+          "rotation": 0,
+          "color": "#563b3b"
+        },
+        {
+          "id": "item2",
+          "type": "text",
+          "content": "晚间地铁",
+          "font": "hand-xiaolai",
+          "fontSize": 28,
+          "lineHeight": 1.25,
+          "x": 62,
+          "y": 427,
+          "width": 365,
+          "height": 49,
+          "z": 6,
+          "rotation": 0,
+          "color": "#563b3b"
+        },
+        {
+          "id": "amount2",
+          "type": "text",
+          "content": "¥4.50",
+          "font": "hand-xiaolai",
+          "fontSize": 28,
+          "lineHeight": 1.25,
+          "x": 411,
+          "y": 427,
+          "width": 130,
+          "height": 49,
+          "z": 6,
+          "rotation": 0,
+          "color": "#563b3b"
+        },
+        {
+          "id": "total",
+          "type": "text",
+          "content": "已知小计   ¥18.00",
+          "font": "hand-xiaolai",
+          "fontSize": 38,
+          "lineHeight": 1.25,
+          "x": 75,
+          "y": 602,
+          "width": 470,
+          "height": 70,
+          "z": 6,
+          "rotation": 0,
+          "color": "#9B352A"
+        }
+      ]
+    }
+  ]
+}
