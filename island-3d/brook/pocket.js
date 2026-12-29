@@ -149,8 +149,9 @@ export function pocket({ sites, visitor, travel, overview, leave, act, stop, tog
       panel.classList.add('book-window')
       body.classList.add('book-frame')
       const frame=add('iframe')
-      frame.title=history?'历史手帐目录':'正式电子手帐'
-      frame.src='./official-journal.html?v=archive1&view='+(history?'history':'today&date='+encodeURIComponent(directDate||noteDate()))
+      frame.title=history?'历史手帐':'正式电子手帐'
+      const pickedDate = directDate || (noteDate() !== calendarNow().key ? noteDate() : null)
+      frame.src='./official-journal.html?v=bookcover1'+(history?'&view=history':pickedDate?'&date='+encodeURIComponent(pickedDate):'')
       frame.referrerPolicy='no-referrer'
     }
 

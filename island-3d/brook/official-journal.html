@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><base href="../../"><title>晴湾 · 正式手帐</title><link rel="stylesheet" href="style.css?v=1.0.4"><link rel="stylesheet" href="journal/reader.css?v=0.9.8-angles"><style>html,body{height:100%;margin:0;background:#f8edda;color:#644131;font-family:system-ui,sans-serif}#book-scene{position:fixed;inset:0;display:grid;place-content:center;background:radial-gradient(ellipse,#fff9e9,#ead9ba)}#book-loading{font-size:14px;color:#795d4a}</style></head><body><div id="book-scene"><p id="book-loading" role="status">正在翻开手帐…</p><button id="book-anchor" type="button" hidden tabindex="-1"></button></div>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><base href="../../"><title>晴湾 · 正式手帐</title><link rel="stylesheet" href="style.css?v=1.0.4"><link rel="stylesheet" href="journal/reader.css?v=bookcover1"><style>html,body{height:100%;margin:0;background:#f8edda;color:#644131;font-family:system-ui,sans-serif}#book-scene{position:fixed;inset:0;display:grid;place-content:center;background:radial-gradient(ellipse,#fff9e9,#ead9ba)}#book-loading{font-size:14px;color:#795d4a}</style></head><body><div id="book-scene"><p id="book-loading" role="status">正在取出手帐…</p><button id="book-anchor" type="button" hidden tabindex="-1"></button></div>
   <dialog id="journal-access" class="panel" aria-labelledby="journal-access-title">
     <header>
       <h2 id="journal-access-title">私人手帐</h2>
@@ -78,7 +78,7 @@
     </div>
   </dialog>
 <script type="module">
-import {mountJournal} from './journal/reader.js?v=brookarchive2';
+import {mountJournal} from './journal/reader.js?v=bookcover1';
 import {localDateKey} from './journal/model.js?v=0.6';
 const scene=document.getElementById('book-scene'),trigger=document.getElementById('book-anchor');
 document.getElementById('reader-back').innerHTML='← 返回小岛';
@@ -93,6 +93,8 @@ const history=params.get('view')==='history';
 const requested=params.get('date');
 const requestedTime=/^\d{4}-\d{2}-\d{2}$/.test(requested||'')?new Date(requested+'T00:00:00Z'):null;
 const requestedDay=requestedTime&&Number.isFinite(+requestedTime)&&requestedTime.toISOString().slice(0,10)===requested&&requested>='1940-01-01'?requested:null;
-const reader=mountJournal({scene,trigger,openArchive:history,publishedList:document.getElementById('brook-published-list')});
-void reader.openDate(requestedDay||localDateKey(),trigger);
+const reader=mountJournal({scene,trigger,publishedList:document.getElementById('brook-published-list')});
+// Only deliberately shared, dated reading links skip the closed cover.
+if(requestedDay && !history) void reader.openDate(requestedDay,trigger);
+else void reader.openCover(Number(localDateKey().slice(0,4)),trigger);
 </script></body></html>

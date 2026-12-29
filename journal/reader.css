@@ -711,3 +711,13 @@
 /* The original dinner photo was taken with a slight roll. Keep its rectangular mount straight while gently correcting the picture within it. */
 .journal-leaf[aria-label="一盒饭，两小盒配菜"] .element-photo[data-element-id="dinner"] { overflow: hidden; }
 .journal-leaf[aria-label="一盒饭，两小盒配菜"] .element-photo[data-element-id="dinner"] > img { transform: rotate(6deg) scale(1.14); transform-origin: center; }
+
+/* Closed journal: a physical book, not a directory dialog. */
+.cover-open-button[hidden] { display:none !important; }
+.cover-open-button { position:absolute; inset:0; z-index:10; padding:0; border:0; border-radius:9px 13px 15px 10px; cursor:pointer; background:transparent; color:#f3dfb3; box-shadow:none; touch-action:manipulation; }
+.cover-open-button span { position:absolute; left:50%; bottom:5.5%; transform:translateX(-50%); white-space:nowrap; padding:.4em 1em; font:500 clamp(.72rem,1.8vw,.9rem)/1.4 system-ui,sans-serif; letter-spacing:.12em; background:#242742d9; border:1px solid #e4c99470; color:#f4e4be; border-radius:2px 2px 9px 9px; box-shadow:0 2px 6px #15152566; }
+.cover-open-button:hover span, .cover-open-button:focus-visible span { background:#1d213d; border-color:#f4dfaf; }
+.cover-open-button:focus-visible { outline:3px solid #f4dfaf; outline-offset:5px; }
+.bound-book[data-cover="cover"]::after { inset:5px -7px -10px 5px; }
+.bound-book[data-cover="cover"] .journal-leaf::after { background:linear-gradient(90deg,#1f192963 0%,#f4e3d126 3%,#201a2933 5%,transparent 10%,transparent 94%,#201a2925 100%); }
+@media (prefers-reduced-motion: no-preference) { .bound-book[data-cover="cover"] { transition:filter .2s ease; } .bound-book[data-cover="cover"]:hover { filter:drop-shadow(0 5px 11px #17152965); } }

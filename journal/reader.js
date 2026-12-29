@@ -49,6 +49,14 @@ export function mountJournal({ scene, trigger, getRoomDate = localDateKey, openA
   const stage = byId('book-stage');
   const bound = byId('bound-book');
   const leaves = byId('leaves');
+  const coverOpen = document.createElement('button');
+  coverOpen.type = 'button';
+  coverOpen.className = 'cover-open-button';
+  coverOpen.setAttribute('aria-label', '翻开手帐到最近一篇');
+  coverOpen.hidden = true;
+  coverOpen.innerHTML = '<span>轻触封面 · 翻开手帐</span>';
+  bound.append(coverOpen);
+  let latestPublished = [];
   const tabs = byId('month-tabs');
   const previous = byId('previous');
   const next = byId('next');
@@ -127,6 +135,8 @@ export function mountJournal({ scene, trigger, getRoomDate = localDateKey, openA
     reader.dataset.zoom = String(zoom);
     viewport.tabIndex = zoom ? 0 : -1;
     bound.dataset.cover = ['cover', 'back'].includes(current.type) ? current.type : 'open';
+    coverOpen.hidden = current.type !== 'cover';
+    if (coverOpen.hidden && document.activeElement === coverOpen) next.focus({ preventScroll: true });
     leaves.replaceChildren(...displaying.map((page) => renderPage(page, provider)));
     if (hadFocus) byId('reader-index').focus({ preventScroll: true });
     byId('book-name').textContent = `${year} 年手帐`;
@@ -141,7 +151,7 @@ export function mountJournal({ scene, trigger, getRoomDate = localDateKey, openA
     zoomButton.setAttribute('aria-pressed', String(zoom));
     zoomButton.setAttribute('aria-label', zoom ? '恢复适合大小' : '放大页面');
     zoomButton.querySelector('span').textContent = zoom ? '适合' : '放大';
-    byId('page-number').textContent = spread
+    byId('page-number').textContent = current.type === 'cover' ? '封面' : spread
       ? `${index + 1}–${Math.min(index + 2, last())} / ${book.pages.length}`
       : `${index + 1} / ${book.pages.length}`;
     for (const button of [previous, edgeBack]) button.disabled = nextPosition(-1) === null;
@@ -209,8 +219,8 @@ export function mountJournal({ scene, trigger, getRoomDate = localDateKey, openA
     sheet.style.setProperty('--curl', String(Math.sin(progress * Math.PI)));
   }
 
-  async function finishTurn(direction, commit, progress = 0) {
-    const target = nextPosition(direction);
+  async function finishTurn(direction, commit, progress = 0, destination = null) {
+    const target = destination ?? nextPosition(direction);
     if (target === null || flapping || closing || opening) return;
     if (reduceMotion.matches) {
       if (commit) {
@@ -352,6 +362,7 @@ export function mountJournal({ scene, trigger, getRoomDate = localDateKey, openA
       publishedList.replaceChildren(...buttons)
       publishedList.parentElement.hidden=!buttons.length
     }
+    latestPublished = published;
     if(openArchive)initialPage=published.find(x=>x.startsWith('day:'))||initialPage;
     year = validYear(yearForPage(initialPage)) ? yearForPage(initialPage) : Number(today.slice(0, 4));
     book = buildBook(year, provider);
@@ -365,19 +376,19 @@ export function mountJournal({ scene, trigger, getRoomDate = localDateKey, openA
     if (!opening) return;
     // Prior reading position remains available in the directory.
     render();
-    const openingCover = renderPage(book.pages[0], provider);
-    openingCover.classList.add('opening-cover');
-    openingCover.setAttribute('aria-hidden', 'true');
-    openingCover.inert = true;
     reader.dataset.transition = 'enter';
     reader.showModal();
-    bound.append(openingCover);
-    render();
     reader.scrollTo(0, 0);
     viewport.scrollTo(0, 0);
-    if (!reduceMotion.matches) await wait(720);
-    if (!openingCover.isConnected) return;
-    openingCover.remove();
+    if (book.pages[selected].type !== 'cover') {
+      const openingCover = renderPage(book.pages[0], provider);
+      openingCover.classList.add('opening-cover');
+      openingCover.setAttribute('aria-hidden', 'true');
+      openingCover.inert = true;
+      bound.append(openingCover);
+      if (!reduceMotion.matches) await wait(720);
+      if (openingCover.isConnected) openingCover.remove();
+    }
     if (!closing) delete reader.dataset.transition;
     opening = false;
     if(openArchive&&!closing&&reader.open)openDirectory();
@@ -436,7 +447,13 @@ export function mountJournal({ scene, trigger, getRoomDate = localDateKey, openA
     if (dayField.reportValidity()) jump(dayId(dayField.value));
   }
 
-  trigger.addEventListener('click', () => { void openDate(getRoomDate()); });
+  coverOpen.addEventListener('click', () => {
+    if (book.pages[selected].type !== 'cover') return;
+    const recentId = latestPublished.find(id => id.startsWith('day:') && yearForPage(id) === year && book.byId.has(id));
+    const recent = recentId ? book.byId.get(recentId) : nextPosition(1);
+    if (recent !== null && recent !== undefined) void finishTurn(1, true, 0, spreadStart(recent, last(), view()));
+  });
+  trigger.addEventListener('click', () => { void openCover(Number(getRoomDate().slice(0, 4))); });
   byId('reader-back').addEventListener('click', closeReader);
   reader.addEventListener('cancel', (event) => {
     event.preventDefault();
@@ -576,5 +593,6 @@ export function mountJournal({ scene, trigger, getRoomDate = localDateKey, openA
   // Only an explicit click on the room's journal book may open the private vault.
   // Query strings must never trigger a password prompt on the room home screen.
   const openDate = (date, opener) => openReader(dayId(date), opener);
-  return { openDate };
+  const openCover = (requestedYear, opener) => openReader(yearId('cover', validYear(requestedYear) ? requestedYear : Number(localDateKey().slice(0,4))), opener);
+  return { openDate, openCover };
 }
