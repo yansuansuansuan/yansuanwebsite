@@ -78,3 +78,17 @@ body.ledger-direct #panel.ledger-window{background:#f7eddc;border:0;box-shadow:n
 body.ledger-direct #panel.ledger-window h2{font-family:"Brook Xiaolai",KaiTi,sans-serif;font-size:20px;margin:2px 0 10px;text-align:center;color:#94676a}
 @media(max-width:390px){#content.ledger-book .ledger-cover{padding:18px 13px 20px 25px;min-height:490px;margin:9px auto 17px}#content.ledger-book .cover-title h3{font-size:28px}#content.ledger-book .ledger-mascot{width:90px}#content.ledger-book .clasp{padding:13px 3px 9px}#content.ledger-book .lock-dials{gap:1px;padding:3px 5px}#content.ledger-book .dial{grid-template-rows:21px 38px 21px}#content.ledger-book .dial input{font-size:20px}#content.ledger-book .ledger-leaf{padding:14px 10px 16px 27px}#content.ledger-book .ledger-leaf:before{left:4px}#content.ledger-book .leaf-title{font-size:21px}#content.ledger-book .receipt-line{font-size:13px}#content.ledger-book .receipt-totals strong{font-size:18px}#content.ledger-book .ledger-tabs button{font-size:13px}#content.ledger-book .saving-coins{gap:5px 4px}}
 @media(prefers-reduced-motion:no-preference){#content.ledger-book .ledger-leaf{animation:book-page-in .22s ease-out both}@keyframes book-page-in{from{opacity:.4;transform:translateX(7px) rotate(.8deg)}to{opacity:1;transform:none}}}
+/* Island chrome uses absolute-positioned header globally; book paper keeps its headers in natural flow. */
+#content.ledger-book .cover-title,#content.ledger-book .receipt-head{position:static!important;inset:auto!important;width:auto!important;height:auto!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;background:transparent!important;border:0!important;box-shadow:none!important;transform:none!important}
+#content.ledger-book .cover-title small,#content.ledger-book .cover-title h3,#content.ledger-book .cover-title p{display:block;width:100%;max-width:none;white-space:normal;text-align:center}
+#content.ledger-book .cover-title h3{white-space:nowrap;font-size:clamp(25px,5vw,36px);line-height:1.25}
+#content.ledger-book .cover-title small{font-size:11px;letter-spacing:.11em}
+#content.ledger-book .cover-title p{font-size:15px}
+#content.ledger-book .cover-title{padding-top:12px}
+#content.ledger-book .ledger-mascot{margin:7px auto 10px}
+#content.ledger-book .dial button{display:grid!important;place-items:center;justify-content:center;align-content:center}
+#content.ledger-book .receipt-head{padding:9px 0 10px}
+#content.ledger-book .receipt-head b,#content.ledger-book .receipt-head span{display:block;width:auto;margin:0}
+body.ledger-direct>.ledger-head{position:relative!important;inset:auto!important;transform:none!important;background:transparent!important;box-shadow:none!important;border:0!important}
+body.ledger-direct #panel.ledger-window>section{border:0!important;background:transparent!important;box-shadow:none!important}
+@media(max-width:390px){#content.ledger-book .cover-title{padding-top:5px}#content.ledger-book .cover-title h3{font-size:26px}#content.ledger-book .cover-title p{font-size:13px}#content.ledger-book .cover-title small{font-size:10px}}
