@@ -45,9 +45,13 @@
         {
           "name": "哈药深海鱼油（先用后付）",
           "amount": 58
+        },
+        {
+          "name": "化妆品（高光腮红盘+眼线笔）",
+          "amount": 104
         }
       ],
-      "total": 142.0
+      "total": 246.0
     },
     "coverImage": "@lunch",
     "calendar": {
