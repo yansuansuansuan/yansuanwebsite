@@ -67,8 +67,14 @@
     ],
     "expenses": {
       "currency": "CNY",
-      "asOf": "暂未确认个人花销",
-      "items": []
+      "asOf": "已知小计（其余个人花销暂未确认）",
+      "items": [
+        {
+          "name": "品胜手机膜（拼多多补记）",
+          "amount": 23.6
+        }
+      ],
+      "total": 23.6
     },
     "calendar": {
       "caption": "妈妈生日，点了一根蓝蜡烛。",

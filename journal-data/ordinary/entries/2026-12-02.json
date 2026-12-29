@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "owner": "day:2026-12-02",
+  "pageSize": {
+    "width": 600,
+    "height": 850
+  },
+  "assets": {},
+  "record": {
+    "id": "dec02",
+    "date": "2026-12-02",
+    "title": "补记两笔小东西",
+    "small": "拼多多补记：Owala纯钛吸管和国誉活页本。",
+    "events": [
+      {
+        "title": "拼多多补记",
+        "topic": "生活",
+        "body": "补记12月2日在拼多多买的Owala纯钛吸管和KOKUYO国誉B5活页本。"
+      }
+    ],
+    "expenses": {
+      "currency": "CNY",
+      "asOf": "已知小计",
+      "items": [
+        {
+          "name": "Owala纯钛吸管",
+          "amount": 15.9
+        },
+        {
+          "name": "KOKUYO国誉B5活页本",
+          "amount": 16.49
+        }
+      ],
+      "total": 32.39
+    },
+    "calendar": {
+      "caption": "补记两笔小东西"
+    }
+  },
+  "pages": [
+    {
+      "id": "dec02-ledger",
+      "title": "今日花销",
+      "templateId": "free",
+      "paper": "grain",
+      "pageNumber": false,
+      "palette": {
+        "sheet": "#f7efe1",
+        "ink": "#493631",
+        "accent": "#863c31"
+      },
+      "elements": [
+        {
+          "id": "date",
+          "type": "text",
+          "x": 60,
+          "y": 70,
+          "width": 480,
+          "height": 50,
+          "content": "12.02",
+          "font": "hand-xiaolai",
+          "fontSize": 30,
+          "z": 4
+        },
+        {
+          "id": "title",
+          "type": "text",
+          "x": 60,
+          "y": 140,
+          "width": 480,
+          "height": 70,
+          "content": "补记两笔小东西",
+          "font": "hand-xiaolai",
+          "fontSize": 42,
+          "z": 4
+        },
+        {
+          "id": "item0",
+          "type": "text",
+          "x": 70,
+          "y": 300,
+          "width": 340,
+          "height": 50,
+          "content": "Owala纯钛吸管",
+          "font": "hand-xiaolai",
+          "fontSize": 28,
+          "z": 4
+        },
+        {
+          "id": "amount0",
+          "type": "text",
+          "x": 420,
+          "y": 300,
+          "width": 120,
+          "height": 50,
+          "content": "¥15.90",
+          "font": "hand-xiaolai",
+          "fontSize": 28,
+          "z": 4
+        },
+        {
+          "id": "item1",
+          "type": "text",
+          "x": 70,
+          "y": 380,
+          "width": 340,
+          "height": 50,
+          "content": "国誉B5活页本",
+          "font": "hand-xiaolai",
+          "fontSize": 28,
+          "z": 4
+        },
+        {
+          "id": "amount1",
+          "type": "text",
+          "x": 420,
+          "y": 380,
+          "width": 120,
+          "height": 50,
+          "content": "¥16.49",
+          "font": "hand-xiaolai",
+          "fontSize": 28,
+          "z": 4
+        },
+        {
+          "id": "total",
+          "type": "text",
+          "x": 70,
+          "y": 520,
+          "width": 470,
+          "height": 60,
+          "content": "已知小计   ¥32.39",
+          "font": "hand-xiaolai",
+          "fontSize": 34,
+          "z": 4
+        }
+      ]
+    }
+  ]
+}

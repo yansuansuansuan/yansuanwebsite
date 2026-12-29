@@ -41,9 +41,13 @@
         {
           "name": "早上地铁",
           "amount": 4.5
+        },
+        {
+          "name": "哈药深海鱼油（先用后付）",
+          "amount": 58
         }
       ],
-      "total": 84
+      "total": 142.0
     },
     "coverImage": "@lunch",
     "calendar": {
