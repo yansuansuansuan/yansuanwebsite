@@ -5,17 +5,21 @@
     "width": 600,
     "height": 850
   },
-  "assets": {},
+  "assets": {
+    "lunch": "journal-media/ordinary/2026-12-29/lunch-muse.webp",
+    "note": "assets/journal/lizzzi/book-note.png",
+    "grid": "assets/journal/lizzzi/grid-note.png"
+  },
   "record": {
     "id": "dec29",
     "date": "2026-12-29",
     "title": "粮道街的麻辣烫",
-    "small": "中午在粮道街吃麻辣烫，约了洗头按摩，晚上鸭子煲。",
+    "small": "中午在粮道街吃麻辣烫，晚上约了和家人吃饭。",
     "events": [
       {
         "title": "粮道街午饭",
         "topic": "饮食",
-        "body": "中午去粮道街吃麻辣烫，26元一大碗。约了好享头域粮道街店洗头按摩，晚上和家人吃鸭子煲。"
+        "body": "中午去粮道街吃麻辣烫，26元一大碗。约了好享头域粮道街店洗头按摩，晚上约了和家人吃鸭子煲。"
       }
     ],
     "expenses": {
@@ -28,7 +32,240 @@
         }
       ],
       "total": 26
+    },
+    "coverImage": "@lunch",
+    "calendar": {
+      "caption": "粮道街26元一大碗麻辣烫",
+      "media": [
+        {
+          "src": "@lunch",
+          "alt": "粮道街麻辣烫",
+          "frame": "cutout"
+        }
+      ]
     }
   },
-  "pages": []
+  "pages": [
+    {
+      "id": "liangdao-lunch",
+      "title": "粮道街的麻辣烫",
+      "templateId": "free",
+      "paper": "cotton",
+      "pageNumber": false,
+      "palette": {
+        "sheet": "#F7E6BD",
+        "ink": "#563a27",
+        "accent": "#E69942"
+      },
+      "elements": [
+        {
+          "id": "note",
+          "type": "illustration",
+          "src": "@note",
+          "x": 25,
+          "y": 25,
+          "width": 550,
+          "height": 190,
+          "objectFit": "fill",
+          "z": 1
+        },
+        {
+          "id": "grid",
+          "type": "illustration",
+          "src": "@grid",
+          "x": 25,
+          "y": 565,
+          "width": 550,
+          "height": 250,
+          "objectFit": "fill",
+          "z": 1
+        },
+        {
+          "id": "food",
+          "type": "photo",
+          "src": "@lunch",
+          "x": 40,
+          "y": 66,
+          "width": 520,
+          "height": 693,
+          "objectFit": "contain",
+          "rotation": 0,
+          "clip": [
+            [
+              9,
+              38
+            ],
+            [
+              9,
+              34
+            ],
+            [
+              16,
+              31
+            ],
+            [
+              29,
+              28
+            ],
+            [
+              43,
+              27
+            ],
+            [
+              45,
+              23
+            ],
+            [
+              49,
+              23
+            ],
+            [
+              50,
+              27
+            ],
+            [
+              53,
+              26
+            ],
+            [
+              61,
+              26
+            ],
+            [
+              65,
+              28
+            ],
+            [
+              79,
+              29
+            ],
+            [
+              90,
+              34
+            ],
+            [
+              100,
+              31
+            ],
+            [
+              100,
+              41
+            ],
+            [
+              91,
+              41
+            ],
+            [
+              86,
+              47
+            ],
+            [
+              80,
+              62
+            ],
+            [
+              74,
+              77
+            ],
+            [
+              66,
+              83
+            ],
+            [
+              51,
+              86
+            ],
+            [
+              36,
+              85
+            ],
+            [
+              28,
+              80
+            ],
+            [
+              21,
+              66
+            ],
+            [
+              14,
+              48
+            ]
+          ],
+          "alt": "粮道街麻辣烫原照，截取碗和筷子",
+          "z": 4
+        },
+        {
+          "id": "date",
+          "type": "text",
+          "x": 55,
+          "y": 54,
+          "width": 480,
+          "height": 30,
+          "content": "12.29  周二 · 午饭",
+          "font": "hand-xiaolai",
+          "fontSize": 22,
+          "lineHeight": 1.3,
+          "color": "#563a27",
+          "z": 8
+        },
+        {
+          "id": "title",
+          "type": "text",
+          "x": 55,
+          "y": 94,
+          "width": 480,
+          "height": 54,
+          "content": "粮道街的麻辣烫",
+          "font": "hand-xiaolai",
+          "fontSize": 40,
+          "lineHeight": 1.3,
+          "color": "#563a27",
+          "z": 8
+        },
+        {
+          "id": "body",
+          "type": "text",
+          "x": 56,
+          "y": 178,
+          "width": 475,
+          "height": 40,
+          "content": "中午去粮道街，一大碗麻辣烫。",
+          "font": "hand-xiaolai",
+          "fontSize": 23,
+          "lineHeight": 1.3,
+          "color": "#563a27",
+          "z": 8
+        },
+        {
+          "id": "price",
+          "type": "text",
+          "x": 75,
+          "y": 724,
+          "width": 470,
+          "height": 42,
+          "content": "今日花销  麻辣烫  26元",
+          "font": "hand-xiaolai",
+          "fontSize": 26,
+          "lineHeight": 1.3,
+          "color": "#563a27",
+          "z": 8
+        },
+        {
+          "id": "total",
+          "type": "text",
+          "x": 75,
+          "y": 766,
+          "width": 470,
+          "height": 35,
+          "content": "目前已知小计  26元",
+          "font": "hand-xiaolai",
+          "fontSize": 22,
+          "lineHeight": 1.3,
+          "color": "#563a27",
+          "z": 8
+        }
+      ]
+    }
+  ]
 }
