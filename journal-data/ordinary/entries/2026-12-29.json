@@ -29,9 +29,21 @@
         {
           "name": "粮道街麻辣烫（午饭）",
           "amount": 26
+        },
+        {
+          "name": "奶茶（和同事拼单）",
+          "amount": 17.5
+        },
+        {
+          "name": "粮道街头疗新客价",
+          "amount": 36
+        },
+        {
+          "name": "早上地铁",
+          "amount": 4.5
         }
       ],
-      "total": 26
+      "total": 84
     },
     "coverImage": "@lunch",
     "calendar": {
