@@ -23,7 +23,9 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function savedPage() {
   try {
-    return localStorage.getItem(storageKey);
+    const id = localStorage.getItem(storageKey);
+    // Only a local page ID is saved, never a note, photo, or vault content.
+    return id && !id.startsWith('cover:') ? id : null;
   } catch {
     return null;
   }
@@ -52,7 +54,7 @@ export function mountJournal({ scene, trigger, getRoomDate = localDateKey, openA
   const coverOpen = document.createElement('button');
   coverOpen.type = 'button';
   coverOpen.className = 'cover-open-button';
-  coverOpen.setAttribute('aria-label', '翻开手帐到最近一篇');
+  coverOpen.setAttribute('aria-label', '翻开手帐到上次阅读位置');
   coverOpen.hidden = true;
   coverOpen.innerHTML = '<span>轻触封面 · 翻开手帐</span>';
   bound.append(coverOpen);
@@ -252,8 +254,11 @@ export function mountJournal({ scene, trigger, getRoomDate = localDateKey, openA
   }
 
   function rememberPosition(id) {
+    if (typeof id !== 'string' || id.startsWith('cover:')) return;
+    // Just the last-read page key, on this browser; this does not expose any private contents.
+    previousSession = id;
     if (provider.private) privatePosition = id;
-    else savePosition(id);
+    savePosition(id);
   }
 
   function askForPassword(config) {
@@ -367,7 +372,8 @@ export function mountJournal({ scene, trigger, getRoomDate = localDateKey, openA
     year = validYear(yearForPage(initialPage)) ? yearForPage(initialPage) : Number(today.slice(0, 4));
     book = buildBook(year, provider);
     selected = book.byId.get(initialPage) ?? book.byId.get(dayId(today)) ?? 0;
-    previousSession = provider.private ? privatePosition : savedPage();
+    previousSession = privatePosition || savedPage();
+    if (book.pages[selected].type !== 'cover') rememberPosition(book.pages[selected].id);
     const rect = scene.getBoundingClientRect();
     const journalRect = trigger.getBoundingClientRect();
     scene.style.transformOrigin = `${journalRect.x + journalRect.width / 2 - rect.x}px ${journalRect.y + journalRect.height / 2 - rect.y}px`;
@@ -449,9 +455,10 @@ export function mountJournal({ scene, trigger, getRoomDate = localDateKey, openA
 
   coverOpen.addEventListener('click', () => {
     if (book.pages[selected].type !== 'cover') return;
+    const resumeId = previousSession && book.byId.has(previousSession) && !previousSession.startsWith('cover:') ? previousSession : null;
     const recentId = latestPublished.find(id => id.startsWith('day:') && yearForPage(id) === year && book.byId.has(id));
-    const recent = recentId ? book.byId.get(recentId) : nextPosition(1);
-    if (recent !== null && recent !== undefined) void finishTurn(1, true, 0, spreadStart(recent, last(), view()));
+    const target = resumeId ? book.byId.get(resumeId) : recentId ? book.byId.get(recentId) : nextPosition(1);
+    if (target !== null && target !== undefined) void finishTurn(1, true, 0, target);
   });
   trigger.addEventListener('click', () => { void openCover(Number(getRoomDate().slice(0, 4))); });
   byId('reader-back').addEventListener('click', closeReader);
@@ -593,6 +600,10 @@ export function mountJournal({ scene, trigger, getRoomDate = localDateKey, openA
   // Only an explicit click on the room's journal book may open the private vault.
   // Query strings must never trigger a password prompt on the room home screen.
   const openDate = (date, opener) => openReader(dayId(date), opener);
-  const openCover = (requestedYear, opener) => openReader(yearId('cover', validYear(requestedYear) ? requestedYear : Number(localDateKey().slice(0,4))), opener);
+  const openCover = (requestedYear, opener) => {
+    const lastYear = yearForPage(privatePosition || savedPage());
+    const coverYear = validYear(lastYear) ? lastYear : validYear(requestedYear) ? requestedYear : Number(localDateKey().slice(0,4));
+    return openReader(yearId('cover', coverYear), opener);
+  };
   return { openDate, openCover };
 }
