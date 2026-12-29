@@ -51,7 +51,7 @@ function pageRef(value, allowChild) {
   return /^\d{4}$/.test(key);
 }
 
-function validateElements(elements, checkAsset, mini = false) {
+function validateElements(elements, checkAsset, mini = false, mode = null) {
   invariant(Array.isArray(elements) && elements.length <= (mini ? 35 : 300), 'elements 数量或格式无效');
   const ids = new Set();
   for (const element of elements) {
@@ -76,6 +76,7 @@ function validateElements(elements, checkAsset, mini = false) {
     if (element.content !== undefined) invariant(string(element.content, 10000), '元素文字太长或格式无效');
     if (element.sub !== undefined) invariant(string(element.sub, 1000), '附文太长或格式无效');
     if (element.src !== undefined) checkAsset(element.src);
+    if (element.videoSrc !== undefined) invariant(mode === 'ordinary' && !mini && element.type === 'photo' && typeof element.videoSrc === 'string' && /^journal-media\/ordinary\/\d{4}-\d{2}-\d{2}\/[a-zA-Z0-9_-]+\.mp4$/.test(element.videoSrc), '仅普通手帐的照片元素可附本地 MP4');
     if (['photo', 'illustration'].includes(element.type)) invariant(element.src, '图片缺少 src');
     if (element.type === 'link') invariant(pageRef(element.target, true), '链接必须指向手帐内页');
     if (element.weight !== undefined) invariant([300, 400, 500, 600, 700, 800, 900].includes(element.weight), 'weight 无效');
@@ -87,7 +88,7 @@ function validateElements(elements, checkAsset, mini = false) {
     ['id', 'type', 'x', 'y', 'width', 'height', 'z', 'rotation', 'opacity', 'fontSize', 'letterSpacing',
       'lineHeight', 'cornerRadius', 'frame', 'shape', 'font', 'align', 'direction', 'objectFit',
       'className', 'background', 'color', 'alt', 'label', 'content', 'sub', 'src', 'target', 'weight',
-      'objectPosition', 'clip', 'animal'].includes(key))));
+      'objectPosition', 'clip', 'animal', 'videoSrc'].includes(key))));
 }
 
 export function validatePacket(packet, mode) {
@@ -154,7 +155,7 @@ export function validatePacket(packet, mode) {
       id: page.id, title: page.title, templateId, theme: page.theme, paper: page.paper,
       palette, background: allowFigure(page.background) ? page.background : undefined, backgroundFit: page.backgroundFit,
       pageNumber: page.pageNumber ?? templateId !== 'free',
-      elements: filterFigures(validateElements(page.elements, checkAsset)),
+      elements: filterFigures(validateElements(page.elements, checkAsset, false, mode)),
       visibility: 'private', generation: 'authored',
     };
   });
@@ -231,3 +232,4 @@ export function validateSvg(source) {
   }
   invariant(!stack.length && !svg.replace(/<[^<>]*>/g, '').includes('<'), 'SVG 结构无效');
 }
+

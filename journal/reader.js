@@ -1,7 +1,7 @@
 import { buildBook, dayId, localDateKey, MAX_YEAR, MIN_YEAR, monthId,
   spreadStart, weekLabel, weekStart, yearForPage, yearId, yearWeeks } from './model.js?v=0.6';
-import { readyPageImages, renderPage } from './pages.js?v=0.9.7';
-import { createJournalProvider, openVault, openPlain, readJournalConfig } from './external.js?v=0.9.10';
+import { readyPageImages, renderPage } from './pages.js?v=video1';
+import { createJournalProvider, openVault, openPlain, readJournalConfig } from './external.js?v=video1';
 import { monthTheme } from './art.js?v=0.4';
 // Core templates and empty calendar pages are shared by both data sources.
 const coverStyles = {
@@ -607,3 +607,4 @@ export function mountJournal({ scene, trigger, getRoomDate = localDateKey, openA
   };
   return { openDate, openCover };
 }
+

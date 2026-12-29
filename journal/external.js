@@ -1,4 +1,4 @@
-import { assetToken, invariant, OPAQUE_ID, siteStock, validatePacket, VERSION } from './external-schema.js?v=0.9.9';
+import { assetToken, invariant, OPAQUE_ID, siteStock, validatePacket, VERSION } from './external-schema.js?v=video1';
 import { decodeJson, unlockKey, unseal } from './vault-crypto.js';
 import { checkImage } from './media.js';
 
@@ -141,3 +141,4 @@ export async function openPlain() {
   }));
   return {packets};
 }
+

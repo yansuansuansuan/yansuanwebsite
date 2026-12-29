@@ -8,23 +8,51 @@
   "assets": {
     "lunch": "journal-media/ordinary/2026-12-29/lunch-muse.webp",
     "note": "assets/journal/lizzzi/book-note.png",
-    "grid": "assets/journal/lizzzi/grid-note.png"
+    "grid": "assets/journal/lizzzi/grid-note.png",
+    "morningart": "journal-media/ordinary/2026-12-29/morning-art.jpg",
+    "lunchart": "journal-media/ordinary/2026-12-29/lunch-art.jpg",
+    "eveningart": "journal-media/ordinary/2026-12-29/evening-art.jpg",
+    "receiptart": "journal-media/ordinary/2026-12-29/receipt-art.jpg",
+    "street": "journal-media/ordinary/2026-12-29/street-safe.webp",
+    "dinnerposter": "journal-media/ordinary/2026-12-29/dinner-poster.webp"
   },
   "record": {
     "id": "dec29",
     "date": "2026-12-29",
-    "title": "粮道街的麻辣烫",
-    "small": "中午在粮道街吃麻辣烫，晚上约了和家人吃饭。",
+    "title": "粮道街午饭与晚上的举杯",
+    "small": "早晨两只煎饺，中午去粮道街，晚上一起吃鸭子煲。",
     "events": [
+      {
+        "title": "早上：煎饺和奶茶",
+        "topic": "饮食",
+        "body": "早上买了三个 TODAY 煎饺，吃了两个。跟罗宇洁拼单奶茶，17.5元。"
+      },
       {
         "title": "粮道街午饭",
         "topic": "饮食",
-        "body": "中午去粮道街吃麻辣烫，26元一大碗。约了好享头域粮道街店洗头按摩，晚上约了和家人吃鸭子煲。"
+        "body": "中午骑车去粮道街，26元买了一大碗麻辣烫，吃的是土豆粉。店里还有一整面彩色便利贴墙。",
+        "src": "@lunch"
+      },
+      {
+        "title": "洗头与按摩",
+        "topic": "日常",
+        "body": "中午去好享头域洗头按摩，36元新客价。原价89元，我不打算办卡，下次换一家。"
+      },
+      {
+        "title": "萍丰小院聚餐",
+        "topic": "饮食",
+        "body": "晚上在萍丰小院和家人吃饭，大家一起举杯。鸭子煲还可以。",
+        "src": "@dinnerposter"
+      },
+      {
+        "title": "一些小东西",
+        "topic": "购物",
+        "body": "买了鱼油、眼线笔、高光腮红盘，又下单了两盒UNNY眼线膏和橘朵眼线液笔。"
       }
     ],
     "expenses": {
       "currency": "CNY",
-      "asOf": "已知小计",
+      "asOf": "已知小计（通勤按约定估计）",
       "items": [
         {
           "name": "粮道街麻辣烫（午饭）",
@@ -57,65 +85,158 @@
         {
           "name": "橘朵小灰管眼线液笔（先用后付）",
           "amount": 16.49
+        },
+        {
+          "name": "午间骑车（粮道街）",
+          "amount": 1.8
+        },
+        {
+          "name": "下班地铁（常规估计）",
+          "amount": 4.5
         }
       ],
-      "total": 283.39
+      "total": 289.69
     },
     "coverImage": "@lunch",
     "calendar": {
-      "caption": "粮道街26元一大碗麻辣烫",
+      "caption": "粮道街麻辣烫 · 萍丰小院举杯",
       "media": [
         {
           "src": "@lunch",
           "alt": "粮道街麻辣烫",
           "frame": "cutout"
+        },
+        {
+          "src": "@dinnerposter",
+          "alt": "聚餐桌上的鸭子煲和杯子",
+          "frame": "film"
         }
       ]
     }
   },
   "pages": [
     {
-      "id": "liangdao-lunch",
-      "title": "粮道街的麻辣烫",
+      "id": "morning",
+      "title": "早晨的小食",
       "templateId": "free",
-      "paper": "cotton",
+      "paper": "plain",
       "pageNumber": false,
       "palette": {
-        "sheet": "#F7E6BD",
-        "ink": "#563a27",
-        "accent": "#E69942"
+        "sheet": "#f7ead7",
+        "ink": "#553d30",
+        "accent": "#aa6350"
       },
+      "background": "@morningart",
+      "backgroundFit": "fill",
       "elements": [
         {
+          "id": "date",
+          "type": "text",
+          "content": "12.29  周二",
+          "x": 105,
+          "y": 105,
+          "width": 255,
+          "height": 48,
+          "font": "hand-xiaolai",
+          "fontSize": 34,
+          "lineHeight": 1.35,
+          "color": "#553d30",
+          "z": 8
+        },
+        {
+          "id": "heading",
+          "type": "text",
+          "content": "早晨的小食",
+          "x": 75,
+          "y": 165,
+          "width": 290,
+          "height": 48,
+          "font": "hand-xiaolai",
+          "fontSize": 33,
+          "lineHeight": 1.35,
+          "color": "#553d30",
+          "z": 8
+        },
+        {
+          "id": "breakfast",
+          "type": "text",
+          "content": "买了三个 TODAY 煎饺，\n早上吃掉两个。",
+          "x": 53,
+          "y": 225,
+          "width": 295,
+          "height": 73,
+          "font": "hand-xiaolai",
+          "fontSize": 23,
+          "lineHeight": 1.35,
+          "color": "#553d30",
+          "z": 8
+        },
+        {
+          "id": "milk",
+          "type": "text",
+          "content": "跟同事拼了一杯奶茶，\n17.5 元。",
+          "x": 45,
+          "y": 426,
+          "width": 253,
+          "height": 76,
+          "font": "hand-xiaolai",
+          "fontSize": 23,
+          "lineHeight": 1.35,
+          "color": "#553d30",
+          "z": 8
+        },
+        {
           "id": "note",
-          "type": "illustration",
-          "src": "@note",
-          "x": 25,
-          "y": 25,
-          "width": 550,
-          "height": 190,
-          "objectFit": "fill",
-          "z": 1
+          "type": "text",
+          "content": "又是地铁上班的一天。",
+          "x": 43,
+          "y": 523,
+          "width": 320,
+          "height": 36,
+          "font": "hand-xiaolai",
+          "fontSize": 22,
+          "lineHeight": 1.35,
+          "color": "#553d30",
+          "z": 8
+        }
+      ]
+    },
+    {
+      "id": "liangdao-lunch",
+      "title": "粮道街午饭",
+      "templateId": "free",
+      "paper": "plain",
+      "pageNumber": false,
+      "palette": {
+        "sheet": "#f7ead7",
+        "ink": "#553d30",
+        "accent": "#aa6350"
+      },
+      "background": "@lunchart",
+      "backgroundFit": "fill",
+      "elements": [
+        {
+          "id": "heading",
+          "type": "text",
+          "content": "粮道街吃个午饭",
+          "x": 161,
+          "y": 46,
+          "width": 395,
+          "height": 48,
+          "font": "hand-xiaolai",
+          "fontSize": 32,
+          "lineHeight": 1.35,
+          "color": "#553d30",
+          "z": 8
         },
         {
-          "id": "grid",
-          "type": "illustration",
-          "src": "@grid",
-          "x": 25,
-          "y": 565,
-          "width": 550,
-          "height": 250,
-          "objectFit": "fill",
-          "z": 1
-        },
-        {
-          "id": "food",
+          "id": "bowl-sticker",
           "type": "photo",
           "src": "@lunch",
-          "x": 40,
-          "y": 66,
-          "width": 520,
-          "height": 693,
+          "x": 125,
+          "y": 63,
+          "width": 397,
+          "height": 529,
           "objectFit": "contain",
           "rotation": 0,
           "clip": [
@@ -221,76 +342,192 @@
             ]
           ],
           "alt": "粮道街麻辣烫原照，截取碗和筷子",
-          "z": 4
+          "z": 5
         },
         {
-          "id": "date",
-          "type": "text",
-          "x": 55,
-          "y": 54,
-          "width": 480,
-          "height": 30,
-          "content": "12.29  周二 · 午饭",
-          "font": "hand-xiaolai",
-          "fontSize": 22,
-          "lineHeight": 1.3,
-          "color": "#563a27",
-          "z": 8
-        },
-        {
-          "id": "title",
-          "type": "text",
-          "x": 55,
-          "y": 94,
-          "width": 480,
-          "height": 54,
-          "content": "粮道街的麻辣烫",
-          "font": "hand-xiaolai",
-          "fontSize": 40,
-          "lineHeight": 1.3,
-          "color": "#563a27",
-          "z": 8
+          "id": "street",
+          "type": "photo",
+          "src": "@street",
+          "x": 22,
+          "y": 378,
+          "width": 195,
+          "height": 142,
+          "objectFit": "contain",
+          "rotation": 0,
+          "alt": "粮道街的街道上方取景",
+          "z": 5,
+          "frame": "polaroid"
         },
         {
           "id": "body",
           "type": "text",
-          "x": 56,
-          "y": 178,
-          "width": 475,
-          "height": 40,
-          "content": "中午去粮道街，一大碗麻辣烫。",
+          "content": "中午骑车去了粮道街，吃了土豆粉。\n店里有一整面彩色便利贴墙，满满当当。\n一大碗麻辣烫，26 元。",
+          "x": 38,
+          "y": 544,
+          "width": 519,
+          "height": 145,
           "font": "hand-xiaolai",
           "fontSize": 23,
-          "lineHeight": 1.3,
-          "color": "#563a27",
+          "lineHeight": 1.35,
+          "color": "#553d30",
           "z": 8
         },
         {
-          "id": "price",
+          "id": "tag",
           "type": "text",
-          "x": 75,
-          "y": 724,
+          "content": "26元 / 冬日热腾腾的一餐",
+          "x": 56,
+          "y": 717,
           "width": 470,
-          "height": 42,
-          "content": "今日花销  麻辣烫  26元",
+          "height": 50,
           "font": "hand-xiaolai",
-          "fontSize": 26,
-          "lineHeight": 1.3,
-          "color": "#563a27",
+          "fontSize": 25,
+          "lineHeight": 1.35,
+          "color": "#a1493f",
+          "z": 8
+        }
+      ]
+    },
+    {
+      "id": "evening",
+      "title": "头疗与晚上的举杯",
+      "templateId": "free",
+      "paper": "plain",
+      "pageNumber": false,
+      "palette": {
+        "sheet": "#f7ead7",
+        "ink": "#553d30",
+        "accent": "#aa6350"
+      },
+      "background": "@eveningart",
+      "backgroundFit": "fill",
+      "elements": [
+        {
+          "id": "heading",
+          "type": "text",
+          "content": "洗个头，再去吃饭",
+          "x": 156,
+          "y": 66,
+          "width": 354,
+          "height": 43,
+          "font": "hand-xiaolai",
+          "fontSize": 30,
+          "lineHeight": 1.35,
+          "color": "#553d30",
+          "z": 8
+        },
+        {
+          "id": "hair",
+          "type": "text",
+          "content": "中午洗头按摩，36元新客价。\n不办卡，下次换一家试试。",
+          "x": 145,
+          "y": 120,
+          "width": 347,
+          "height": 79,
+          "font": "hand-xiaolai",
+          "fontSize": 23,
+          "lineHeight": 1.35,
+          "color": "#553d30",
+          "z": 8
+        },
+        {
+          "id": "dinner-video",
+          "type": "photo",
+          "src": "@dinnerposter",
+          "x": 57,
+          "y": 275,
+          "width": 486,
+          "height": 256,
+          "objectFit": "contain",
+          "rotation": 0,
+          "alt": "萍丰小院举杯与餐桌短片",
+          "z": 5,
+          "videoSrc": "journal-media/ordinary/2026-12-29/dinner-video.mp4"
+        },
+        {
+          "id": "caption",
+          "type": "text",
+          "content": "▶ 晚上的举杯",
+          "x": 68,
+          "y": 547,
+          "width": 365,
+          "height": 39,
+          "font": "hand-xiaolai",
+          "fontSize": 24,
+          "lineHeight": 1.35,
+          "color": "#553d30",
+          "z": 8
+        },
+        {
+          "id": "dinner",
+          "type": "text",
+          "content": "晚上和家人去萍丰小院聚餐。\n鸭子煲还可以！",
+          "x": 42,
+          "y": 628,
+          "width": 415,
+          "height": 82,
+          "font": "hand-xiaolai",
+          "fontSize": 23,
+          "lineHeight": 1.35,
+          "color": "#553d30",
+          "z": 8
+        }
+      ]
+    },
+    {
+      "id": "receipt",
+      "title": "今天的小票",
+      "templateId": "free",
+      "paper": "plain",
+      "pageNumber": false,
+      "palette": {
+        "sheet": "#f7ead7",
+        "ink": "#553d30",
+        "accent": "#aa6350"
+      },
+      "background": "@receiptart",
+      "backgroundFit": "fill",
+      "elements": [
+        {
+          "id": "heading",
+          "type": "text",
+          "content": "12.29 小票收集",
+          "x": 116,
+          "y": 71,
+          "width": 390,
+          "height": 52,
+          "font": "hand-xiaolai",
+          "fontSize": 34,
+          "lineHeight": 1.35,
+          "color": "#553d30",
+          "z": 8
+        },
+        {
+          "id": "costs",
+          "type": "text",
+          "content": "地铁 早＋晚（约）……  9.00\n午间骑车 ……………  1.80\n奶茶 ………………… 17.50\n麻辣烫 ……………… 26.00\n头疗 ………………… 36.00\n鱼油 ………………… 58.00\n高光腮红盘＋眼线笔 … 104.00\nUNNY眼线膏2盒 …… 20.90\n橘朵眼线液笔 ……… 16.49",
+          "x": 116,
+          "y": 162,
+          "width": 381,
+          "height": 380,
+          "font": "hand-xiaolai",
+          "fontSize": 23,
+          "lineHeight": 1.35,
+          "color": "#553d30",
           "z": 8
         },
         {
           "id": "total",
           "type": "text",
-          "x": 75,
-          "y": 766,
-          "width": 470,
-          "height": 35,
-          "content": "这碗麻辣烫  26元",
+          "content": "今日合计  约 ¥289.69",
+          "x": 119,
+          "y": 560,
+          "width": 374,
+          "height": 57,
           "font": "hand-xiaolai",
-          "fontSize": 22,
-          "lineHeight": 1.3,
-          "color": "#563a27",
+          "fontSize": 30,
+          "lineHeight": 1.35,
+          "color": "#9a514b",
           "z": 8
         }
       ]

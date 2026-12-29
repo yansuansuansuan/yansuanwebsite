@@ -67,7 +67,17 @@ function elementNode(element, provider, layer) {
   } else if (content) {
     block.textContent = content;
   }
-  if (src) {
+  if (element.videoSrc && type === 'photo' && provider.audience === 'public-sanitized') {
+    const video = document.createElement('video');
+    video.className = 'journal-inline-video';
+    video.src = element.videoSrc;
+    video.poster = provider.resolveImage?.(src) ?? src;
+    video.controls = true; video.playsInline = true; video.muted = true; video.preload = 'metadata';
+    video.setAttribute('aria-label', alt || '手帐视频');
+    video.style.cssText = 'display:block;width:100%;height:100%;object-fit:contain;background:#382d26;border-radius:4px;';
+    for (const event of ['pointerdown','pointerup','click','keydown']) video.addEventListener(event, e=>e.stopPropagation());
+    block.prepend(video);
+  } else if (src) {
     const asset = document.createElement('img');
     assignAsset(asset, src, provider);
     asset.alt = alt ?? '';
@@ -147,3 +157,4 @@ export function renderPage(page, provider) {
   leaf.append(canvas);
   return leaf;
 }
+
