@@ -72,7 +72,7 @@
     "expenses": {
       "currency": "CNY",
       "asOf": "小计（含估算）",
-      "total": 188.79,
+      "total": 189.79,
       "items": [
         {
           "name": "早上地铁",
@@ -694,7 +694,7 @@
         {
           "id": "total",
           "type": "text",
-          "content": "¥188.79",
+          "content": "¥189.79",
           "font": "hand-xiaolai",
           "fontSize": 35,
           "lineHeight": 1.25,
@@ -710,3 +710,4 @@
     }
   ]
 }
+

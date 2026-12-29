@@ -232,7 +232,7 @@
         {
           "id": "total",
           "type": "text",
-          "content": "已知花销 约 ¥897.75",
+          "content": "已知花销 约 ¥898.75",
           "font": "hand-xiaolai",
           "fontSize": 22,
           "lineHeight": 1.32,
@@ -248,3 +248,4 @@
     }
   ]
 }
+
