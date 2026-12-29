@@ -212,7 +212,7 @@
           "width": 298,
           "height": 224,
           "z": 3,
-          "rotation": -4,
+          "rotation": 0,
           "objectFit": "contain",
           "frame": "plain"
         },
@@ -311,7 +311,7 @@
           "width": 113,
           "height": 170,
           "z": 3,
-          "rotation": 4,
+          "rotation": 0,
           "objectFit": "contain",
           "frame": "plain"
         }

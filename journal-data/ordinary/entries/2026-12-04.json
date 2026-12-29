@@ -409,7 +409,7 @@
           "z": 4,
           "alt": "实拍：米饭、猪肚鸡汤和辣子鸡",
           "objectFit": "contain",
-          "rotation": -3.5
+          "rotation": 0
         },
         {
           "id": "lunch-caption",
@@ -576,7 +576,7 @@
           "z": 4,
           "objectFit": "contain",
           "alt": "实拍：下班时天空里的细尾迹",
-          "rotation": 5
+          "rotation": 0
         },
         {
           "id": "sky-tape",

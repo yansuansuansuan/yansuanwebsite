@@ -183,7 +183,7 @@
           "width": 470,
           "height": 326,
           "z": 2,
-          "rotation": -4,
+          "rotation": 0,
           "alt": "高蛋白餐包、牛奶和咖啡",
           "objectFit": "contain"
         },
@@ -427,7 +427,7 @@
           "width": 287,
           "height": 454,
           "z": 3,
-          "rotation": 5,
+          "rotation": 0,
           "alt": "下班雨天，戴帽、戴口罩的自拍",
           "objectFit": "contain"
         },
@@ -536,7 +536,7 @@
           "width": 362,
           "height": 511,
           "z": 3,
-          "rotation": 3,
+          "rotation": 0,
           "alt": "一锅牛骨头火锅，能看到丸子、土豆、杏鲍菇和香菜",
           "objectFit": "contain"
         },

@@ -143,7 +143,7 @@
           "y": 147,
           "width": 241,
           "height": 429,
-          "rotation": -5,
+          "rotation": 0,
           "z": 3,
           "objectFit": "contain",
           "alt": "办公室里的面包和牛奶"
@@ -279,7 +279,7 @@
           "y": 92,
           "width": 504,
           "height": 378,
-          "rotation": 3,
+          "rotation": 0,
           "z": 3,
           "objectFit": "contain",
           "alt": "临时开锅，桌上的火锅与菜"

@@ -707,3 +707,7 @@
   inset: auto 0 0;
   border-bottom: .22cqw dashed var(--accent);
 }
+
+/* The original dinner photo was taken with a slight roll. Keep its rectangular mount straight while gently correcting the picture within it. */
+.journal-leaf[aria-label="一盒饭，两小盒配菜"] .element-photo[data-element-id="dinner"] { overflow: hidden; }
+.journal-leaf[aria-label="一盒饭，两小盒配菜"] .element-photo[data-element-id="dinner"] > img { transform: rotate(6deg) scale(1.14); transform-origin: center; }

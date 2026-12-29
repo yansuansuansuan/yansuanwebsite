@@ -112,7 +112,7 @@
           "height": 132,
           "src": "@dusk",
           "alt": "周五下班时拍的天空",
-          "rotation": 4,
+          "rotation": 0,
           "z": 4,
           "objectFit": "contain",
           "frame": "plain"
@@ -203,7 +203,7 @@
           "height": 114,
           "src": "@cartwave",
           "alt": "第一次带外公外婆逛山姆时拍的照片",
-          "rotation": -2,
+          "rotation": 0,
           "z": 4,
           "objectFit": "contain",
           "frame": "plain"
@@ -242,7 +242,7 @@
           "height": 201,
           "src": "@wish",
           "alt": "妈妈戴着纸皇冠许愿，桌上点着蓝蜡烛",
-          "rotation": -1.8,
+          "rotation": 0,
           "z": 4,
           "objectFit": "contain",
           "frame": "plain"

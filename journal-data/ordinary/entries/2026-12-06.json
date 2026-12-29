@@ -242,7 +242,7 @@
           "z": 4,
           "objectFit": "contain",
           "frame": "plain",
-          "rotation": -3
+          "rotation": 0
         },
         {
           "id": "phone-paper",
@@ -481,7 +481,7 @@
           "z": 4,
           "objectFit": "contain",
           "frame": "plain",
-          "rotation": -3
+          "rotation": 0
         },
         {
           "id": "selfie",
@@ -495,7 +495,7 @@
           "z": 4,
           "objectFit": "contain",
           "frame": "plain",
-          "rotation": 3
+          "rotation": 0
         },
         {
           "id": "snap-caption",
@@ -625,7 +625,7 @@
           "z": 4,
           "objectFit": "contain",
           "frame": "plain",
-          "rotation": -3
+          "rotation": 0
         },
         {
           "id": "shop-note",

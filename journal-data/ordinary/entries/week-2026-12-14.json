@@ -84,7 +84,7 @@
           "width": 222,
           "height": 219,
           "z": 3,
-          "rotation": -4,
+          "rotation": 0,
           "objectFit": "contain",
           "frame": "plain"
         },
@@ -98,7 +98,7 @@
           "width": 106,
           "height": 145,
           "z": 4,
-          "rotation": 7,
+          "rotation": 0,
           "objectFit": "contain",
           "frame": "plain"
         },
@@ -112,7 +112,7 @@
           "width": 263,
           "height": 187,
           "z": 3,
-          "rotation": 4,
+          "rotation": 0,
           "objectFit": "contain",
           "frame": "plain"
         },
@@ -196,7 +196,7 @@
           "width": 340,
           "height": 231,
           "z": 3,
-          "rotation": -4,
+          "rotation": 0,
           "objectFit": "contain",
           "frame": "plain"
         },
@@ -210,7 +210,7 @@
           "width": 195,
           "height": 138,
           "z": 4,
-          "rotation": 6,
+          "rotation": 0,
           "objectFit": "contain",
           "frame": "plain"
         },

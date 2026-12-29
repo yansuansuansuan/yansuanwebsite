@@ -150,7 +150,7 @@
           "height": 395,
           "src": "@noon",
           "alt": "工位上的鸡肉、绿叶菜和米饭，旁边一只圆盒",
-          "rotation": -3,
+          "rotation": 0,
           "z": 2,
           "frame": "album",
           "objectFit": "contain"
@@ -441,7 +441,7 @@
           "height": 373,
           "src": "@soup",
           "alt": "萝卜牛肉汤，白色汤勺搭在锅沿",
-          "rotation": -4,
+          "rotation": 0,
           "z": 2,
           "frame": "album",
           "objectFit": "contain"
@@ -455,7 +455,7 @@
           "height": 299,
           "src": "@frog",
           "alt": "撒有干辣椒和芝麻的香辣椒盐牛蛙腿",
-          "rotation": 5,
+          "rotation": 0,
           "z": 2,
           "frame": "contact",
           "objectFit": "contain"
@@ -469,7 +469,7 @@
           "height": 221,
           "src": "@cabbage",
           "alt": "小熊粉盘装的清炒娃娃菜",
-          "rotation": -6,
+          "rotation": 0,
           "z": 2,
           "frame": "album",
           "objectFit": "contain"
@@ -582,7 +582,7 @@
           "height": 325,
           "src": "@red-broth",
           "alt": "晚饭实拍：金边碗里有红汤、宽粉和豆皮样食材",
-          "rotation": -5,
+          "rotation": 0,
           "z": 2,
           "frame": "album",
           "objectFit": "contain"
@@ -596,7 +596,7 @@
           "height": 319,
           "src": "@meat",
           "alt": "晚饭实拍：另一只粉盘里的肉片",
-          "rotation": 4,
+          "rotation": 0,
           "z": 2,
           "frame": "album",
           "objectFit": "contain"
@@ -637,7 +637,7 @@
           "height": 220,
           "src": "@melon",
           "alt": "盒子里剩下几块山姆双拼蜜瓜",
-          "rotation": 4,
+          "rotation": 0,
           "z": 2,
           "frame": "film",
           "objectFit": "contain"
@@ -651,7 +651,7 @@
           "height": 235,
           "src": "@chips",
           "alt": "吃了一点的乐事薯片袋",
-          "rotation": -5,
+          "rotation": 0,
           "z": 2,
           "frame": "film",
           "objectFit": "contain"

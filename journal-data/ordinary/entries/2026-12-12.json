@@ -126,7 +126,7 @@
           "y": 137,
           "width": 497,
           "height": 373,
-          "rotation": -3,
+          "rotation": 0,
           "z": 3,
           "objectFit": "contain",
           "alt": "新疆炒米粉和昨晚的白雾红尘"
@@ -178,7 +178,7 @@
           "y": 538,
           "width": 151,
           "height": 201,
-          "rotation": 7,
+          "rotation": 0,
           "z": 5,
           "objectFit": "contain",
           "alt": "肯德基薄脆鸡翅根"
@@ -331,7 +331,7 @@
           "y": 189,
           "width": 524,
           "height": 208,
-          "rotation": 2,
+          "rotation": 0,
           "z": 3,
           "objectFit": "contain",
           "alt": "十二点多的晚饭，桌上四盒菜"
