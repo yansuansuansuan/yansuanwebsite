@@ -187,34 +187,34 @@ export function resident(parent) {
     pipe(suit, oak, [i * 0.176, 0.23, 0.079], [i * 0.136, 0.449, 0.018], 0.029)
     oval(face, portraitSkin, i * 0.38, -0.045, 0.045, 0.072, 0.083, 0.067, 12)
     oval(face, brass, i * 0.406, -0.116, 0.076, 0.027, 0.03, 0.03)
-    const eye=group(eyes,i*.164,-.022,.340), openEye=group(eye), lids=group(eye)
-    eye.rotation.y=i*.26
-    oval(openEye,0xfffbf5,0,-.004,.003,.103,.118,.027,28)
-    oval(openEye,plum,0,-.008,.023,.075,.092,.025,30)
-    oval(openEye,0xd94664,-i*.006,-.027,.035,.064,.071,.018,24)
-    oval(openEye,0xee667f,-i*.003,-.057,.047,.047,.029,.007,24)
-    oval(openEye,lashInk,-i*.004,.020,.050,.051,.063,.016,26)
-    oval(openEye,0xfffeff,-.025,.056,.068,.031,.031,.012,24)
-    oval(openEye,0xffe8ed,.030,-.035,.056,.012,.013,.006,16)
+    const eye=group(eyes,i*.164,-.022,.332), openEye=group(eye), lids=group(eye)
+    eye.rotation.y=i*.15
+    oval(openEye,0xfffbf5,0,-.004,.014,.103,.118,.016,28)
+    oval(openEye,plum,0,-.008,.024,.075,.092,.012,30)
+    oval(openEye,0xd94664,-i*.006,-.027,.033,.064,.071,.006,24)
+    oval(openEye,0xee667f,-i*.003,-.057,.037,.047,.029,.004,24)
+    oval(openEye,lashInk,-i*.004,.020,.038,.051,.063,.005,26)
+    oval(openEye,0xfffeff,-.025,.056,.042,.031,.031,.004,24)
+    oval(openEye,0xffe8ed,.030,-.035,.041,.012,.013,.003,16)
     // The upper lid has a real tapered stroke and three swept outer lash tips.
-    line(openEye,lashInk,[[-i*.093,.028,.015],[-i*.072,.083,.026],[-i*.027,.111,.026],
-      [i*.035,.112,.028],[i*.081,.080,.024],[i*.105,.034,.012]],.013,20,8)
+    line(openEye,lashInk,[[-i*.093,.028,.024],[-i*.072,.083,.030],[-i*.027,.111,.031],
+      [i*.035,.112,.030],[i*.081,.080,.028],[i*.105,.034,.022]],.011,20,8)
     for(let k=0;k<3;k++){
-      const x=.060+k*.016,y=.101-k*.018,z=.027-k*.006
+      const x=.060+k*.016,y=.101-k*.018,z=.028-k*.003
       line(openEye,lashInk,[[i*x,y,z],[i*(x+.020),y+.012,z-.003],
         [i*(x+.034),y+.025-k*.003,z-.006]],.0065-k*.001,7,6)
     }
     line(lids,lashInk,[[-i*.094,-.013,.019],[-i*.056,.018,.031],[0,.034,.043],
       [i*.051,.018,.037],[i*.10,-.009,.025],[i*.114,.003,.019]],.0105,15,7)
     pack(openEye,false);pack(lids,false);lids.visible=false;eyeParts.push({eye,openEye,lids,sign:i})
-    const cheek=group(cheeks,i*.207,-.147,.317)
-    cheek.rotation.y=i*.34
+    const cheek=group(cheeks,i*.207,-.147,.308)
+    cheek.rotation.y=i*.22
     const flush=group(cheek)
-    oval(flush,0xf7a7b2,0,0,.010,.072,.042,.017,24)
-    oval(flush,0xf7b4bf,0,-.008,.023,.055,.026,.009,20)
+    oval(flush,0xf7a7b2,0,0,.016,.072,.042,.007,24)
+    oval(flush,0xf7b4bf,0,-.008,.021,.055,.026,.004,20)
     for(let k=-1;k<=1;k++){
       const x=k*.020
-      line(flush,0xa0465c,[[x-i*.004,.027,.023],[x+i*.001,.012,.029]],.0038,5)
+      line(flush,0xa0465c,[[x-i*.004,.027,.020],[x+i*.001,.012,.023]],.0038,5)
     }
     pack(flush,false)
     const bulge=group(cheek)
@@ -237,7 +237,7 @@ export function resident(parent) {
   }
   const mouthParts={}
   for(const shapeName of ['rest','smile','surprise','puff']){
-    const m=mouthParts[shapeName]=group(features,0,-.218,.323)
+    const m=mouthParts[shapeName]=group(features,0,-.218,.312)
     if(shapeName==='rest')oval(m,0x643043,0,0,.001,.009,.011,.008,16)
     if(shapeName==='smile'){
       oval(m,0x852b49,0,.005,.004,.056,.024,.014,24)

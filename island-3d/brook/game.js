@@ -39,7 +39,7 @@ import { sites, land, ground, stream, level, bank, path } from './valley.js'
 import { nursery, plant, wild, crossing, yard, setWinterFlora } from './garden.js?v=flora2'
 import { build } from './cottages.js?v=flora2'
 import { atmosphere, lamps, occlusion } from './ambience.js?v=wuhan-live1'
-import { resident } from './visitor.js?v=chibiface1'
+import { resident } from './visitor.js?v=chibiface2'
 
 sites.find(s=>s.id==='tea').name='晴湾生活咖啡馆'
 const query = new URLSearchParams(location.search),
