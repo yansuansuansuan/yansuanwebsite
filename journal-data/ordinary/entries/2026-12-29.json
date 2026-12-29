@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "owner": "day:2026-12-29",
+  "pageSize": {
+    "width": 600,
+    "height": 850
+  },
+  "assets": {},
+  "record": {
+    "id": "dec29",
+    "date": "2026-12-29",
+    "title": "粮道街的麻辣烫",
+    "small": "中午在粮道街吃麻辣烫，约了洗头按摩，晚上鸭子煲。",
+    "events": [
+      {
+        "title": "粮道街午饭",
+        "topic": "饮食",
+        "body": "中午去粮道街吃麻辣烫，26元一大碗。约了好享头域粮道街店洗头按摩，晚上和家人吃鸭子煲。"
+      }
+    ],
+    "expenses": {
+      "currency": "CNY",
+      "asOf": "已知小计",
+      "items": [
+        {
+          "name": "粮道街麻辣烫（午饭）",
+          "amount": 26
+        }
+      ],
+      "total": 26
+    }
+  },
+  "pages": []
+}
