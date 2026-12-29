@@ -49,9 +49,17 @@
         {
           "name": "化妆品（高光腮红盘+眼线笔）",
           "amount": 104
+        },
+        {
+          "name": "UNNY眼线膏2盒（先用后付）",
+          "amount": 20.9
+        },
+        {
+          "name": "橘朵小灰管眼线液笔（先用后付）",
+          "amount": 16.49
         }
       ],
-      "total": 246.0
+      "total": 283.39
     },
     "coverImage": "@lunch",
     "calendar": {
