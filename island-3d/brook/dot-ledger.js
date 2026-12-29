@@ -1,5 +1,6 @@
 import {unlockKey,unseal,decodeJson} from '../../journal/vault-crypto.js';
 import {validateLedger,totals,formatMoney as money,labels} from './ledger-model.js';
+import {mergeHistoricalLedger,mergeJournalExpenses,journalEntryNames} from './ledger-sources.js?v=history1';
 const root=new URL('../../',import.meta.url);
 async function get(path,optional=false){const r=await fetch(new URL(path,root),{cache:'no-store',credentials:'same-origin',redirect:'error'});if(optional&&r.status===404)return null;if(!r.ok)throw Error('读取失败（HTTP '+r.status+'）');return r.json()}
 const mergeAdjustment=(d,a)=>{
@@ -35,6 +36,21 @@ const mergeExpenseAdjustments=(d,a)=>{
  if(Date.parse(a.updatedAt)>Date.parse(d.updatedAt))d.updatedAt=a.updatedAt;
  return validateLedger(d);
 };
+async function readEncryptedLedger(env,key,keyId){
+ const bytes=new Uint8Array(await unseal(env,key,keyId,'entry',env.id));let clear=bytes;
+ try{
+  if(env.compression==='gzip'){if(typeof DecompressionStream!=='function')throw Error('请更新浏览器以读取压缩账本');clear=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}
+  else if(env.compression!==undefined)throw Error('账本压缩格式不支持');
+  return validateLedger(decodeJson(clear));
+ }finally{clear.fill(0);bytes.fill(0)}
+}
+async function readOrdinaryExpenses(){
+ const idx=await get('journal-data/ordinary/index.json');
+ const names=journalEntryNames(idx),packets=[];
+ for(let i=0;i<names.length;i+=6)
+  packets.push(...await Promise.all(names.slice(i,i+6).map(n=>get('journal-data/ordinary/entries/'+n))));
+ return packets;
+}
 const monthNow=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 const dateToday=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const receiptCSS="\n.dot-ledger .receipt-date{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:.75rem;margin:.75rem auto;max-width:25rem}\n.dot-ledger .receipt-date input{width:100%;min-width:0;max-width:100%;margin:0}\n.dot-ledger .receipt-paper{--teeth:8px;position:relative;isolation:isolate;box-sizing:border-box;margin:1.25rem auto 1.4rem;width:min(100%,26rem);padding:1.1rem clamp(.9rem,4vw,1.8rem) 1.4rem;background:#fff6de;color:#3f2c25;box-shadow:0 4px 14px #4d281c26;font-size:.9rem;line-height:1.55;overflow-wrap:anywhere}\n.dot-ledger .receipt-paper:before,.dot-ledger .receipt-paper:after{content:\"\";position:absolute;left:0;right:0;height:var(--teeth);background:linear-gradient(135deg,transparent 50%,#fff6de 50%) 0 0/16px 8px repeat-x,linear-gradient(225deg,transparent 50%,#fff6de 50%) 0 0/16px 8px repeat-x;pointer-events:none}\n.dot-ledger .receipt-paper:before{top:calc(-1 * var(--teeth) + 1px)}\n.dot-ledger .receipt-paper:after{bottom:calc(-1 * var(--teeth) + 1px);transform:rotate(180deg)}\n.dot-ledger .receipt-head{text-align:center;color:#96392f;display:grid;gap:.18rem;padding-bottom:.78rem;letter-spacing:.045em}\n.dot-ledger .receipt-head b{font-size:1.35rem}\n.dot-ledger .receipt-rule{border-top:1px dashed #b88c76;padding-top:.6rem;padding-bottom:.55rem}\n.dot-ledger .receipt-line{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:.64rem;align-items:baseline;margin:.18rem 0}\n.dot-ledger .receipt-line > :last-child{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}\n.dot-ledger .receipt-totals{font-weight:750;font-size:1rem}\n.dot-ledger .receipt-stamp{display:grid;place-items:center;box-sizing:border-box;margin:.7rem auto .55rem;width:4.1rem;height:4.1rem;border:3px double #a94a3f;border-radius:50%;color:#95382e;transform:rotate(-10deg);text-align:center;font-weight:700;font-size:.72rem;line-height:1.2;white-space:pre-line}\n.dot-ledger .receipt-foot{text-align:center;font-size:.75rem}\n@media(max-width:390px){.dot-ledger .receipt-line{gap:.38rem}.dot-ledger .receipt-paper{padding-inline:1rem}.dot-ledger .receipt-date{gap:.4rem}}\n";
@@ -47,7 +63,14 @@ export function openDotLedger({open,body,panel}){
  function status(e){const n=body.querySelector('[role=status]')||el('small','');n.setAttribute('role','status');n.textContent=e?.name==='OperationError'?'密码不正确或加密文件损坏。':e.message||String(e)}
  async function load(){reset();el('p','正在读取 Dot 发布的账本…');try{const env=await get('ledger-data/snapshot.json',true);if(!alive)return;if(!env){reset();el('p','等待 Dot 发布第一份私人账本。');el('small','这里将显示真实收支和总结，无需重复记账。');button('重新读取',load);return}
  const cfg=await get('ledger-data/key.json',true)||await get('journal-data/vault/key.json');if(!alive)return;reset();el('p','输入私人账本密码');const form=el('form'),lab=el('label','账本密码',form),pass=el('input',undefined,lab);pass.type='password';pass.autocomplete='current-password';pass.required=true;const submit=el('button','解锁账本',form);submit.type='submit';submit.className='primary';
- form.onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;submit.disabled=true;const password=pass.value;pass.value='';try{const key=await unlockKey(cfg,password),bytes=new Uint8Array(await unseal(env,key,cfg.keyId,'entry',env.id));let decoded=bytes;try{if(env.compression==='gzip'){if(typeof DecompressionStream!=='function')throw Error('请更新浏览器以读取压缩账本');decoded=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}else if(env.compression!==undefined)throw Error('账本压缩格式不支持');if(alive){const legacy=validateLedger(decodeJson(decoded));const delta=await get('ledger-data/savings-adjustment.json?v=8000-1',true);if(!alive)return;if(delta){const clear=new Uint8Array(await unseal(delta,key,cfg.keyId,'entry',delta.id));try{data=mergeAdjustment(legacy,decodeJson(clear))}finally{clear.fill(0)}}else data=legacy;const posted=await get('ledger-data/expense-adjustment.json?v=20261215-1',true);if(!alive)return;if(posted){const local=new Uint8Array(await unseal(posted,key,cfg.keyId,'entry',posted.id));try{data=mergeExpenseAdjustments(data,decodeJson(local))}finally{local.fill(0)}}render()}}finally{decoded.fill(0);bytes.fill(0)}}catch(e){if(alive)status(e)}finally{busy=false;submit.disabled=false}};el('small','关闭账本即锁定，不在本机保存财务明文。')
+ form.onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;submit.disabled=true;const password=pass.value;pass.value='';try{const key=await unlockKey(cfg,password),bytes=new Uint8Array(await unseal(env,key,cfg.keyId,'entry',env.id));let decoded=bytes;try{if(env.compression==='gzip'){if(typeof DecompressionStream!=='function')throw Error('请更新浏览器以读取压缩账本');decoded=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}else if(env.compression!==undefined)throw Error('账本压缩格式不支持');if(alive){const legacy=validateLedger(decodeJson(decoded));const delta=await get('ledger-data/savings-adjustment.json?v=8000-1',true);if(!alive)return;if(delta){const clear=new Uint8Array(await unseal(delta,key,cfg.keyId,'entry',delta.id));try{data=mergeAdjustment(legacy,decodeJson(clear))}finally{clear.fill(0)}}else data=legacy;const posted=await get('ledger-data/expense-adjustment.json?v=20261215-1',true);if(!alive)return;if(posted){const local=new Uint8Array(await unseal(posted,key,cfg.keyId,'entry',posted.id));try{data=mergeExpenseAdjustments(data,decodeJson(local))}finally{local.fill(0)}}
+ const historical=await get('ledger-data/history-2025-12-03-to-2026-12-03.json',true);
+ if(!alive)return;
+ if(historical)data=mergeHistoricalLedger(data,await readEncryptedLedger(historical,key,cfg.keyId));
+ if(!alive)return;
+ try{const packets=await readOrdinaryExpenses();if(!alive)return;data=mergeJournalExpenses(data,packets)}
+ catch(err){if(!alive)return;data.coverage=['晴湾最新日账暂时无法完整读取，请刷新重试',data.coverage].filter(Boolean).join('；').slice(0,300)}
+ render()}}finally{decoded.fill(0);bytes.fill(0)}}catch(e){if(alive)status(e)}finally{busy=false;submit.disabled=false}};el('small','关闭账本即锁定，不在本机保存财务明文。')
  }catch(e){if(alive){reset();status(e);button('重试',load)}}}
  function renderReceipt(){
  const css=el('style');css.textContent=receiptCSS;
@@ -85,3 +108,4 @@ export function openDotLedger({open,body,panel}){
  el('small','Dot 更新时间：'+new Date(data.updatedAt).toLocaleString('zh-CN')+(data.coverage?' · '+data.coverage:''));button('锁定并刷新',()=>{data=null;load()});
  }void load();
 }
+
