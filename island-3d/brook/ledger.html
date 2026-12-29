@@ -24,7 +24,7 @@ body.ledger-direct{margin:0;min-height:100dvh;overflow:auto;display:grid;align-c
 <header class="ledger-head"><a href="./index.html">‹ 回到晴湾</a><span>晴湾 · 同一私人账本</span></header>
 <main id="panel" aria-label="晴湾私人账本"><section><h2 id="title">小镇银行 · 账本</h2><div id="content" aria-live="polite"></div></section></main>
 <script type="module">
-import {openDotLedger} from './dot-ledger.js?v=history1';
+import {openDotLedger} from './dot-ledger.js?v=paper1';
 const panel=document.getElementById('panel'),body=document.getElementById('content');
 function open(title){document.getElementById('title').textContent=title;body.replaceChildren();}
 openDotLedger({open,body,panel});

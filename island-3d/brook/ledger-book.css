@@ -1,0 +1,80 @@
+@font-face{font-family:"Brook Xiaolai";src:url("../../assets/journal/Xiaolai-Regular.ttf?v=3.126") format("truetype");font-display:swap}
+#content.ledger-book{--berry:#985a5c;--ink:#704945;--cream:#fff8e9;--pink:#e7b6bb;--mint:#c4d8be;--gold:#eccb8b;--blue:#b9d9e0;color:var(--ink);font-family:"Brook Xiaolai","KaiTi",sans-serif;line-height:1.55;max-width:100%;box-sizing:border-box}
+#content.ledger-book button,#content.ledger-book input{font:inherit}
+#content.ledger-book p,#content.ledger-book small{color:var(--ink)}
+#content.ledger-book small{font-size:14px}
+#content.ledger-book .ledger-cover{position:relative;isolation:isolate;margin:12px auto 26px;padding:25px 28px 25px 40px;box-sizing:border-box;width:min(100%,440px);min-height:570px;border:1px solid #9d5f65;border-radius:12px 22px 22px 12px;background:repeating-linear-gradient(43deg,#ffffff12 0 1px,#e39ca800 1px 5px),linear-gradient(150deg,#eec6c9 0,#de9ea6 62%,#d2949f 100%);box-shadow:inset 0 0 0 6px #fff8dc24,inset 0 -8px 18px #8a4b5b26,8px 6px 0 -2px #fff4dc,11px 10px 0 -3px #e3c99e,13px 13px 0 -3px #c09276,0 20px 32px #5c34483d}
+#content.ledger-book .ledger-cover:before{content:"";position:absolute;inset:13px 13px 13px 21px;border:2px dashed #fff6dfb0;border-radius:9px 16px 16px 9px;pointer-events:none}
+#content.ledger-book .ledger-cover:after{content:"";position:absolute;top:0;bottom:0;left:0;width:17px;border-radius:10px 0 0 10px;background:linear-gradient(90deg,#95706a77,#dca0a688 28%,#ffcfce55 75%,#a8657955);box-shadow:3px 0 4px #8d4c5926}
+#content.ledger-book .cover-rings{position:absolute;z-index:4;left:-1px;top:13%;bottom:13%;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+#content.ledger-book .cover-rings span{display:block;width:29px;height:13px;margin-left:-9px;border:3px solid #b3a48e;border-radius:9px;background:linear-gradient(180deg,#fff9e1,#ad9577);box-shadow:1px 2px 2px #6a514a66}
+#content.ledger-book .cover-ticket{position:absolute;top:-8px;right:31px;z-index:-1;padding:6px 13px;background:#fff8e7;border:1px solid #dabe9a;border-radius:4px;transform:rotate(9deg);font-size:12px}
+#content.ledger-book .cover-title{text-align:center;padding:12px 6px 4px;color:#793a43;text-shadow:0 1px #ffe1d8}
+#content.ledger-book .cover-title small{font-size:12px;letter-spacing:.16em;color:#854b54}
+#content.ledger-book .cover-title h3{font-size:36px;letter-spacing:.07em;line-height:1.2;margin:5px 0}
+#content.ledger-book .cover-title p{font-size:16px;margin:3px 0}
+#content.ledger-book .ledger-mascot{width:108px;margin:0 auto 4px;line-height:0}
+#content.ledger-book .ledger-mascot svg{width:100%;height:auto;display:block}
+#content.ledger-book .clasp{position:relative;margin:4px 0 0;padding:16px 8px 12px;background:linear-gradient(90deg,#a47746,#f4daa2 15%,#d2ac72 76%,#8b633b);border:1px solid #8c633e;border-radius:12px;box-shadow:0 9px 12px #724b3c44,inset 0 2px 1px #fff2d4}
+#content.ledger-book .clasp:before,#content.ledger-book .clasp:after{content:"";position:absolute;top:48%;width:12px;height:12px;background:radial-gradient(circle at 30% 30%,#fff0bc,#896640 66%,#59402b);border-radius:50%;box-shadow:0 1px 2px #5a3626}
+#content.ledger-book .clasp:before{left:5px}#content.ledger-book .clasp:after{right:5px}
+#content.ledger-book .lock-label{text-align:center;font-size:15px;font-weight:bold;margin:0 0 6px;color:#604525}
+#content.ledger-book .lock-dials{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:4px 9px}
+#content.ledger-book .dial{display:grid;grid-template-rows:25px 48px 25px;gap:0;min-width:0;justify-items:stretch}
+#content.ledger-book .dial button{margin:0!important;min-width:0;width:100%;padding:0!important;border-radius:3px;font-family:system-ui,sans-serif;font-size:12px;color:#3d3427;background:linear-gradient(#f7ead0,#c4ac7d)!important;border:1px solid #8b7354;box-shadow:none}
+#content.ledger-book .dial input{min-width:0;width:100%;box-sizing:border-box;padding:0!important;margin:0!important;text-align:center;font-family:ui-monospace,monospace;font-size:25px;font-weight:700;letter-spacing:-1px;border:1px solid #9b855d;border-radius:0;background:linear-gradient(180deg,#74644c,#e1cba0 22%,#fff7df 48%,#e1ceaa 76%,#7d694e);box-shadow:inset 0 0 4px #442e2144;color:#3d3427;outline-offset:2px;appearance:none}
+#content.ledger-book .book-lock-form{display:block!important;gap:0}
+#content.ledger-book .legacy-password{margin:8px 0 4px;display:block}
+#content.ledger-book .legacy-password[hidden],#content.ledger-book .lock-dials[hidden]{display:none!important}
+#content.ledger-book .legacy-password input{width:100%;box-sizing:border-box;margin:4px 0;border-radius:8px;border:1px solid #ad9980;padding:8px 10px;background:#fffaf0;color:#513c32}
+#content.ledger-book .unlock-button{width:min(240px,100%);margin:11px auto 0!important;padding:9px 10px!important;display:block;background:linear-gradient(#fff7d6,#e4bd7b)!important;color:#694824!important;border:1px solid #9c7145;box-shadow:0 3px 0 #8d633d,inset 0 1px #fff7db;border-radius:9px;font-weight:bold;font-size:19px}
+#content.ledger-book .switch-password{display:block;text-decoration:underline;background:transparent!important;border:0!important;box-shadow:none!important;padding:5px!important;margin:10px auto 0!important;width:auto;color:#734735;font-size:14px}
+#content.ledger-book .lock-note{text-align:center;display:block;font-size:12px;margin-top:11px;color:#814950}
+#content.ledger-book .lock-status{min-height:1.4em;text-align:center;display:block;color:#9f3347;font-size:14px}
+#content.ledger-book .ledger-tabs{width:min(100%,510px);margin:2px auto -1px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 6px;padding:0 8px;box-sizing:border-box}
+#content.ledger-book .ledger-tabs button{padding:8px 3px!important;min-width:0;margin:0!important;white-space:normal;border:1px solid #c5a99c;color:#78534c!important;box-shadow:0 -2px 0 #fffaf0 inset;background:#f9e5ca!important;border-radius:12px 12px 4px 4px;font-size:15px;text-align:center}
+#content.ledger-book .ledger-tabs button:nth-child(2){background:#dcecf0!important}#content.ledger-book .ledger-tabs button:nth-child(3){background:#e1ead7!important}#content.ledger-book .ledger-tabs button:nth-child(4){background:#f7efcc!important}#content.ledger-book .ledger-tabs button:nth-child(5){background:#f1d7dd!important}#content.ledger-book .ledger-tabs button:nth-child(6){background:#e4e6f4!important}
+#content.ledger-book .ledger-tabs button[aria-pressed=true]{background:#fae4e5!important;outline:2px solid #975b64;outline-offset:-2px;color:#733f48!important;font-weight:700}
+#content.ledger-book .ledger-leaf{position:relative;max-width:510px;margin:0 auto 12px;padding:17px 16px 20px 40px;box-sizing:border-box;min-height:560px;background:repeating-linear-gradient(135deg,#f8d9dd80 0 1px,#fff8e7 1px 5px);border:1px solid #d1aca1;border-radius:5px 12px 12px 5px;box-shadow:6px 4px 0 -2px #fffbef,10px 7px 0 -3px #e2cfaf,0 8px 18px #735d4540}
+#content.ledger-book .ledger-leaf:before{content:"";position:absolute;left:9px;top:6%;bottom:6%;width:16px;background:radial-gradient(circle at center,#ba9c8c 0 2px,#f6ebd7 3px 6px,#c2a598 6.5px,transparent 7px) center top/14px 16.666% repeat-y;pointer-events:none}
+#content.ledger-book .leaf-blue{background:radial-gradient(#adcdd048 1px,transparent 1.8px) 0 0/7px 7px,#e9f3f5}
+#content.ledger-book .leaf-green{background:repeating-linear-gradient(135deg,#c9dabd65 0 1px,#f4f6e9 1px 5px)}
+#content.ledger-book .leaf-yellow{background:repeating-linear-gradient(135deg,#e9d29a65 0 1px,#fff9df 1px 5px)}
+#content.ledger-book .leaf-title{text-align:center;font-size:25px;color:#8e525b;margin:2px 0 6px;letter-spacing:.04em}
+#content.ledger-book .leaf-subtitle{text-align:center;font-size:13px;color:#886e62;margin:0 0 9px}
+#content.ledger-book .leaf-nav{display:grid;grid-template-columns:33px minmax(0,1fr) 33px;align-items:center;gap:6px;margin:0 0 10px}
+#content.ledger-book .leaf-nav button{width:100%;margin:0!important;padding:4px!important;border-radius:8px;background:#fff9e8!important;color:#87545b}
+#content.ledger-book .leaf-nav input{min-width:0;width:100%;margin:0;padding:5px!important;box-sizing:border-box;color:#6f4d48;text-align:center;background:#fffdf2;border:1px solid #bd9d8b;border-radius:8px}
+#content.ledger-book .receipt-paper{width:100%!important;max-width:410px;margin:9px auto 8px!important;background:#fffdf2!important;padding:15px 11px 17px!important;color:#744845;border:1px solid #c39490;box-shadow:1px 4px 9px #956e6524;box-sizing:border-box}
+#content.ledger-book .receipt-head{color:#9a555c;padding-bottom:7px;letter-spacing:.06em}
+#content.ledger-book .receipt-head b{font-size:25px}
+#content.ledger-book .receipt-rule{border-top:1px dashed #c09a8a}
+#content.ledger-book .receipt-line{border-bottom:1px dotted #d2bbb0;padding:6px 0;align-items:center;margin:0;grid-template-columns:minmax(0,1fr) max-content;font-size:15px}
+#content.ledger-book .receipt-line>span:last-child{color:#744d42;white-space:nowrap}
+#content.ledger-book .receipt-totals{color:#854a52;background:#f6d6d8;border:1px solid #b77e80;border-radius:9px;padding:8px 6px;margin-top:8px;line-height:1.45}
+#content.ledger-book .receipt-totals strong{font-size:22px;color:#8c4c58}
+#content.ledger-book .receipt-stamp{display:none}
+#content.ledger-book .receipt-foot{text-align:center;margin-top:8px;font-size:12px}
+#content.ledger-book .ruled-sheet{border:1px solid #b68984;border-radius:13px;background:#fffdf3;padding:12px 9px;margin-top:9px}
+#content.ledger-book .week-grid{width:100%;border-collapse:collapse;font-size:14px}
+#content.ledger-book .week-grid th,#content.ledger-book .week-grid td{border:1px solid #c79d92;text-align:center;padding:7px 3px;overflow-wrap:anywhere}
+#content.ledger-book .week-grid th{background:#fee8da;color:#895966}
+#content.ledger-book .week-grid td:nth-child(2){background:#f8e0e4}#content.ledger-book .week-grid td:nth-child(3){background:#e5edd7}
+#content.ledger-book .savings-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#content.ledger-book .savings-tile{border:1px solid #ba8989;border-radius:10px;overflow:hidden;background:#fffdf2;padding:5px;text-align:center}
+#content.ledger-book .savings-tile .inner{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:6px 2px}
+#content.ledger-book .savings-tile .inner span{display:grid;align-content:center;min-height:49px;padding:3px;font-size:12px;background:#ebf0d8;border-radius:5px;color:#61734f;overflow-wrap:anywhere}
+#content.ledger-book .savings-tile .inner span:last-child{background:#f3dadd;color:#975460}
+#content.ledger-book .saving-coins{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px 5px;margin:13px 0}
+#content.ledger-book .saving-coin{width:100%;aspect-ratio:1;box-sizing:border-box;border:1.5px solid #ab7851;border-radius:50%;display:grid;place-content:center;text-align:center;color:#a68067;background:#fff6dd;box-shadow:inset 0 0 0 3px #f3e4be;font-size:12px;line-height:1.2}
+#content.ledger-book .saving-coin.filled{background:#f6c76f;border-color:#b07739;box-shadow:inset 0 0 0 3px #efaa53,0 2px 0 #c1904e;color:#7a5337;font-weight:bold}
+#content.ledger-book .saving-coin span{font-size:10px;color:inherit}
+#content.ledger-book .ledger-paynote{text-align:center;font-size:12px;margin-top:8px}
+#content.ledger-book .ledger-lock-again{background:#fff7db!important;color:#86594a!important;border:1px solid #c6a995;padding:6px 12px!important;width:auto!important;display:block;margin:10px auto!important;font-size:14px}
+#content.ledger-book .ledger-box,#content.ledger-book .ledger-item{border-radius:9px;background:#fffdf5;border:1px solid #c8a89a}
+#content.ledger-book .ledger-list{max-height:none}
+#content.ledger-book .ledger-stats strong{color:#925c60;font-size:22px}
+body.ledger-direct #panel.ledger-window{background:#f7eddc;border:0;box-shadow:none;padding:9px}
+body.ledger-direct #panel.ledger-window h2{font-family:"Brook Xiaolai",KaiTi,sans-serif;font-size:20px;margin:2px 0 10px;text-align:center;color:#94676a}
+@media(max-width:390px){#content.ledger-book .ledger-cover{padding:18px 13px 20px 25px;min-height:490px;margin:9px auto 17px}#content.ledger-book .cover-title h3{font-size:28px}#content.ledger-book .ledger-mascot{width:90px}#content.ledger-book .clasp{padding:13px 3px 9px}#content.ledger-book .lock-dials{gap:1px;padding:3px 5px}#content.ledger-book .dial{grid-template-rows:21px 38px 21px}#content.ledger-book .dial input{font-size:20px}#content.ledger-book .ledger-leaf{padding:14px 10px 16px 27px}#content.ledger-book .ledger-leaf:before{left:4px}#content.ledger-book .leaf-title{font-size:21px}#content.ledger-book .receipt-line{font-size:13px}#content.ledger-book .receipt-totals strong{font-size:18px}#content.ledger-book .ledger-tabs button{font-size:13px}#content.ledger-book .saving-coins{gap:5px 4px}}
+@media(prefers-reduced-motion:no-preference){#content.ledger-book .ledger-leaf{animation:book-page-in .22s ease-out both}@keyframes book-page-in{from{opacity:.4;transform:translateX(7px) rotate(.8deg)}to{opacity:1;transform:none}}}
