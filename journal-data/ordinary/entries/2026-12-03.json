@@ -5,7 +5,9 @@
     "width": 600,
     "height": 850
   },
-  "assets": {},
+  "assets": {
+    "receipt-paper": "journal-media/ordinary/2026-12-30/receipt.webp"
+  },
   "record": {
     "id": "dec03",
     "date": "2026-12-03",
@@ -28,5 +30,137 @@
       "total": 166.17
     }
   },
-  "pages": []
+  "pages": [
+    {
+      "id": "reconciled-receipt",
+      "title": "12月补记小票",
+      "templateId": "free",
+      "paper": "plain",
+      "pageNumber": false,
+      "background": "@receipt-paper",
+      "backgroundFit": "fill",
+      "elements": [
+        {
+          "id": "title",
+          "type": "text",
+          "content": "12.03  今日小票",
+          "x": 104,
+          "y": 44,
+          "width": 368,
+          "height": 48,
+          "font": "hand-xiaolai",
+          "fontSize": 31,
+          "lineHeight": 1.3,
+          "color": "#935e3c",
+          "z": 5,
+          "align": "center"
+        },
+        {
+          "id": "sub",
+          "type": "text",
+          "content": "12月补记",
+          "x": 116,
+          "y": 155,
+          "width": 366,
+          "height": 40,
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.3,
+          "color": "#846f57",
+          "z": 5,
+          "align": "center"
+        },
+        {
+          "id": "label0",
+          "type": "text",
+          "content": "美团沃尔玛",
+          "x": 91,
+          "y": 255,
+          "width": 292,
+          "height": 42,
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.3,
+          "color": "#604738",
+          "z": 5,
+          "align": "left"
+        },
+        {
+          "id": "price0",
+          "type": "text",
+          "content": "¥66.17",
+          "x": 371,
+          "y": 255,
+          "width": 129,
+          "height": 42,
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.3,
+          "color": "#604738",
+          "z": 5,
+          "align": "right"
+        },
+        {
+          "id": "label1",
+          "type": "text",
+          "content": "手机充值",
+          "x": 91,
+          "y": 325,
+          "width": 292,
+          "height": 42,
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.3,
+          "color": "#604738",
+          "z": 5,
+          "align": "left"
+        },
+        {
+          "id": "price1",
+          "type": "text",
+          "content": "¥100.00",
+          "x": 371,
+          "y": 325,
+          "width": 129,
+          "height": 42,
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.3,
+          "color": "#604738",
+          "z": 5,
+          "align": "right"
+        },
+        {
+          "id": "total-label",
+          "type": "text",
+          "content": "已知小计",
+          "x": 92,
+          "y": 530,
+          "width": 218,
+          "height": 53,
+          "font": "hand-xiaolai",
+          "fontSize": 31,
+          "lineHeight": 1.3,
+          "color": "#9a514b",
+          "z": 5,
+          "align": "left"
+        },
+        {
+          "id": "total",
+          "type": "text",
+          "content": "¥166.17",
+          "x": 296,
+          "y": 530,
+          "width": 204,
+          "height": 53,
+          "font": "hand-xiaolai",
+          "fontSize": 31,
+          "lineHeight": 1.3,
+          "color": "#9a514b",
+          "z": 5,
+          "align": "right"
+        }
+      ]
+    }
+  ]
 }
