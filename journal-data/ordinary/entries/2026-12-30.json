@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "owner": "day:2026-12-30",
+  "pageSize": {
+    "width": 600,
+    "height": 850
+  },
+  "assets": {},
+  "record": {
+    "id": "dec30",
+    "date": "2026-12-30",
+    "title": "",
+    "small": "",
+    "events": [],
+    "expenses": {
+      "currency": "CNY",
+      "asOf": "已知小计",
+      "items": [
+        {
+          "name": "电费",
+          "amount": 150
+        },
+        {
+          "name": "午餐豆丝",
+          "amount": 22
+        },
+        {
+          "name": "面试打印准考证",
+          "amount": 2
+        }
+      ],
+      "total": 174
+    }
+  },
+  "pages": []
+}
