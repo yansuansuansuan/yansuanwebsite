@@ -97,9 +97,13 @@
         {
           "name": "TODAY便利店（微信，12月核对补记）",
           "amount": 6.0
+        },
+        {
+          "name": "哈啰骑行（东湖，12月核对补记）",
+          "amount": 10
         }
       ],
-      "total": 295.69
+      "total": 305.69
     },
     "coverImage": "@lunch",
     "calendar": {
