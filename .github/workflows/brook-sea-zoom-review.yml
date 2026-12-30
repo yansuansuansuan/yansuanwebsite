@@ -1,0 +1,61 @@
+name: Brook sea zoom visual smoke test
+on:
+  push:
+    branches: ['codex/journal-v0.1']
+    paths: ['.github/workflows/brook-sea-zoom-review.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+      - name: Capture actual zoomed-out sea
+        run: |
+          python -m http.server 8765 >/tmp/brook-sea-server.log 2>&1 &
+          python - <<'PY'
+          import json, pathlib
+          from playwright.sync_api import sync_playwright
+          out=pathlib.Path('brook-sea-review'); out.mkdir(exist_ok=True)
+          with sync_playwright() as p:
+              b=p.chromium.launch(args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
+              for label,w,h in [('desktop',1440,900),('portrait',393,852)]:
+                  page=b.new_page(viewport={'width':w,'height':h},device_scale_factor=1)
+                  errors=[]
+                  page.on('pageerror',lambda err: errors.append(str(err)))
+                  page.on('console',lambda m: errors.append(m.text) if m.type=='error' and ('Shader Error' in m.text or 'WebGLRenderer' in m.text) else None)
+                  page.route('**/ledger-data/**',lambda route:route.fulfill(status=404,body=''))
+                  page.goto('http://127.0.0.1:8765/island-3d/brook/?review=1')
+                  page.wait_for_function("!!window.qa && document.querySelector('#loading').hidden",timeout=90000)
+                  print(label, 'routes', page.evaluate('qa.testRoutes()'),flush=True)
+                  assert page.evaluate("!!qa.renderer.getContext() && qa.testRoutes().every(x=>x[1]&&x[2]>0)")
+                  def state():
+                      return page.evaluate("""()=>{const a=[];qa.out.traverse(o=>{if(o.isMesh&&o.material?.uniforms?.mirror&&o.material?.uniforms?.mist)a.push(o)});return {seaMeshes:a.length,shared:a.length===2&&a[0].material.uniforms===a[1].material.uniforms,far:qa.camera.far,programs:qa.renderer.info.programs?.length||0}}""")
+                  page.evaluate('()=>{qa.overview();qa.draw()}')
+                  page.mouse.move(w/2,h/2)
+                  for _ in range(3):page.mouse.wheel(0,140)
+                  page.evaluate('qa.draw()')
+                  check=state(); print(label,'day',json.dumps(check),flush=True)
+                  assert check['seaMeshes']==2 and check['shared'] and check['far']>=250 and check['programs']>0,check
+                  page.screenshot(path=out/(label+'-day.png'))
+                  page.evaluate('()=>{qa.lighting(true);qa.draw()}')
+                  page.screenshot(path=out/(label+'-night.png'))
+                  assert not errors,errors
+                  page.close()
+              b.close()
+          print('Brook zoomed-out actual WebGL PASS',flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: brook-sea-zoom-frames
+          path: brook-sea-review/
+          retention-days: 2
