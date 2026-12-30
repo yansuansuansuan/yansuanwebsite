@@ -232,6 +232,10 @@ export function stream(root) {
  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
  void main(){
  vec2 p=coord; float t=clock;
+ float farBlend=smoothstep(14.,19.8,max(abs(p.x)*.71,abs(p.y)));
+ vec3 farSea=mix(vec3(.179,.539,.753),vec3(.013,.048,.16),night);
+ vec3 c=farSea;
+ if(farBlend<.99999){
  float a=noise(p*vec2(2.2,13.)+vec2(.36*t,-.67*t)),b=noise(p*vec2(1.4,6.)+vec2(-.2*t,-.42*t));
  float g=d+(a-.5)*.068+(b-.5)*.14+.034*sin(7.*p.x+t*1.8);
  vec3 base=mix(vec3(.39,.87,.65),vec3(.047,.64,.64),smoothstep(-.13,.68,g));
@@ -241,10 +245,11 @@ export function stream(root) {
  vec3 refl=texture2D(mirror,vec2(uv.x,1.-uv.y)+vec2(.009*(a-.5),.024*(a+b-1.))).rgb;
  float froth=(1.-smoothstep(.012,.049,abs(g+.037)))*.83+(1.-smoothstep(.003,.019,abs(g-.115-.06*sin(2.*t))))*.34;
  float sun=smoothstep(.818,.911,a*.68+b*.38)*(.84-.71*smoothstep(1.,6.,g));
- vec3 c=base*mix(vec3(1.),vec3(.105,.15,.29),night)*(.80+.24*b+.06*a);
+ c=base*mix(vec3(1.),vec3(.105,.15,.29),night)*(.80+.24*b+.06*a);
  c=mix(c,refl,.065+.3*smoothstep(.08,.8,d)*(1.-smoothstep(1.,4.,d)));
  c+=mix(vec3(.8,1.,.94),vec3(.18,.37,.6),night)*(sun*.61+froth*.52);
- c=mix(c,mix(vec3(.179,.539,.753),vec3(.013,.048,.16),night),smoothstep(14.,20.,max(abs(p.x)*.71,abs(p.y))));
+ c=mix(c,farSea,farBlend);
+ }
  c=mix(c,mist,smoothstep(haze.x,haze.y,1./gl_FragCoord.w));gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
@@ -252,12 +257,14 @@ export function stream(root) {
   })
   let water = new T.Mesh(surface, material)
   root.add(water)
-  let beyond = new T.Mesh(
-    new T.PlaneGeometry(500, 500),
-    new T.MeshBasicMaterial({ color: 0x75d9e5, fog: true }),
-  )
-  beyond.rotation.x = -PI / 2
-  beyond.position.y = -0.06
+  // Continue the same sea shader beyond the near-water mesh, including dawn and weather.
+  const ocean = new T.PlaneGeometry(1600, 1600).rotateX(-PI / 2)
+  ocean.setAttribute('depth', new T.Float32BufferAttribute([6, 6, 6, 6], 1))
+  const oceanMaterial = material.clone()
+  // Separate materials get the weather shader patch once each, while sharing live uniforms.
+  oceanMaterial.uniforms = material.uniforms
+  let beyond = new T.Mesh(ocean, oceanMaterial)
+  beyond.position.y = -0.025
   root.add(beyond)
   const rt = new T.WebGLRenderTarget(432, 272),
     other = new T.PerspectiveCamera()
@@ -285,7 +292,6 @@ export function stream(root) {
     other.up.y = 1
     other.lookAt(focus.x, -focus.y, focus.z)
     water.visible = beyond.visible = false
-    beyond.material.color.set(dusk.value ? 0x1e3e6f : 0x75c2e1)
     renderer.clippingPlanes = [clip]
     renderer.setRenderTarget(rt)
     renderer.render(scene, other)

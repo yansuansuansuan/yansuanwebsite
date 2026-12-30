@@ -331,7 +331,7 @@ function overview() {
   yaw = 0.101
   pitch = 0.852
   distance = max(40.5, 57 / camera.aspect)
-  camera.far = max(125, distance + 75)
+  camera.far = max(250, distance + 100)
   camera.updateProjectionMatrix()
 }
 function followPlayer() {
@@ -364,6 +364,11 @@ function positionCamera() {
     scene.fog.near = 42
     scene.fog.far = 65
     return roomCamera
+  }
+  const nextFar = max(250, distance + 100)
+  if(camera.far !== nextFar) {
+    camera.far = nextFar
+    camera.updateProjectionMatrix()
   }
   const d = distance * cos(pitch)
   camera.position.set(focus.x + d * sin(yaw), focus.y + distance * sin(pitch), focus.z + d * cos(yaw))
