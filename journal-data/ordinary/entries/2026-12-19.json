@@ -44,9 +44,13 @@
         {
           "name": "东鑫干烹糍粑鱼",
           "amount": 36.8
+        },
+        {
+          "name": "Grok订阅（支付宝，12月核对补记）",
+          "amount": 54
         }
       ],
-      "total": 50.6
+      "total": 104.6
     },
     "calendar": {
       "caption": "糍粑鱼和肉末蒸蛋。",

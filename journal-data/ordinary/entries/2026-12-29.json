@@ -93,9 +93,13 @@
         {
           "name": "下班地铁（常规估计）",
           "amount": 4.5
+        },
+        {
+          "name": "TODAY便利店（微信，12月核对补记）",
+          "amount": 6.0
         }
       ],
-      "total": 289.69
+      "total": 295.69
     },
     "coverImage": "@lunch",
     "calendar": {

@@ -33,6 +33,21 @@
           "frame": "cutout"
         }
       ]
+    },
+    "expenses": {
+      "currency": "CNY",
+      "asOf": "已知小计",
+      "items": [
+        {
+          "name": "iCloud（微信，12月核对补记）",
+          "amount": 6.0
+        },
+        {
+          "name": "美团外卖烧鹅（支付宝，12月核对补记）",
+          "amount": 59.79
+        }
+      ],
+      "total": 65.79
     }
   },
   "pages": [

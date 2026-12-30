@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "owner": "day:2026-12-01",
+  "pageSize": {
+    "width": 600,
+    "height": 850
+  },
+  "assets": {},
+  "record": {
+    "id": "dec01",
+    "date": "2026-12-01",
+    "title": "",
+    "small": "",
+    "events": [],
+    "expenses": {
+      "currency": "CNY",
+      "asOf": "已知小计",
+      "items": [
+        {
+          "name": "盒马买菜（微信，12月核对补记）",
+          "amount": 178.72
+        }
+      ],
+      "total": 178.72
+    }
+  },
+  "pages": []
+}

@@ -76,9 +76,13 @@
         {
           "name": "盒马晚餐食材（含包装费）",
           "amount": 70.6
+        },
+        {
+          "name": "电费（12月核对补记）",
+          "amount": 100
         }
       ],
-      "total": 104.77
+      "total": 204.77
     },
     "coverImage": "@hybrid_breakfast",
     "calendar": {

@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "owner": "day:2026-12-03",
+  "pageSize": {
+    "width": 600,
+    "height": 850
+  },
+  "assets": {},
+  "record": {
+    "id": "dec03",
+    "date": "2026-12-03",
+    "title": "",
+    "small": "",
+    "events": [],
+    "expenses": {
+      "currency": "CNY",
+      "asOf": "已知小计",
+      "items": [
+        {
+          "name": "美团沃尔玛（微信，12月核对补记）",
+          "amount": 66.17
+        },
+        {
+          "name": "手机充值（支付宝，12月核对补记）",
+          "amount": 100
+        }
+      ],
+      "total": 166.17
+    }
+  },
+  "pages": []
+}
