@@ -9,7 +9,8 @@
     "dinner": "journal-media/ordinary/2026-12-13/dinner.webp",
     "note": "assets/journal/lizzzi/book-note.png",
     "stamp": "assets/journal/stickers/postmark.svg",
-    "dinner-art": "journal-media/ordinary/2026-12-13/dinner-art.jpg"
+    "dinner-art": "journal-media/ordinary/2026-12-13/dinner-art.jpg",
+    "reconciled-ticket": "journal-media/ordinary/2026-12-30/receipt.webp"
   },
   "record": {
     "id": "dec13",
@@ -174,6 +175,137 @@
           "lineHeight": 1.14,
           "color": "#384B37",
           "z": 5
+        }
+      ]
+    },
+    {
+      "id": "reconciled-receipt",
+      "title": "12月补记小票",
+      "templateId": "free",
+      "paper": "plain",
+      "pageNumber": false,
+      "background": "@reconciled-ticket",
+      "backgroundFit": "fill",
+      "elements": [
+        {
+          "id": "head",
+          "type": "text",
+          "content": "12.13  今日小票",
+          "x": 104,
+          "y": 44,
+          "width": 368,
+          "height": 46.5,
+          "font": "hand-xiaolai",
+          "fontSize": 31,
+          "lineHeight": 1.25,
+          "color": "#935e3c",
+          "z": 5,
+          "align": "center"
+        },
+        {
+          "id": "sub",
+          "type": "text",
+          "content": "12月补记",
+          "x": 116,
+          "y": 155,
+          "width": 366,
+          "height": 37.5,
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.25,
+          "color": "#604738",
+          "z": 5,
+          "align": "center"
+        },
+        {
+          "id": "label0",
+          "type": "text",
+          "content": "iCloud",
+          "x": 92,
+          "y": 243,
+          "width": 280,
+          "height": 34.5,
+          "font": "hand-xiaolai",
+          "fontSize": 23,
+          "lineHeight": 1.25,
+          "color": "#604738",
+          "z": 5,
+          "align": "left"
+        },
+        {
+          "id": "price0",
+          "type": "text",
+          "content": "¥6.00",
+          "x": 365,
+          "y": 243,
+          "width": 140,
+          "height": 34.5,
+          "font": "hand-xiaolai",
+          "fontSize": 23,
+          "lineHeight": 1.25,
+          "color": "#604738",
+          "z": 5,
+          "align": "right"
+        },
+        {
+          "id": "label1",
+          "type": "text",
+          "content": "美团外卖烧鹅",
+          "x": 92,
+          "y": 298,
+          "width": 280,
+          "height": 34.5,
+          "font": "hand-xiaolai",
+          "fontSize": 23,
+          "lineHeight": 1.25,
+          "color": "#604738",
+          "z": 5,
+          "align": "left"
+        },
+        {
+          "id": "price1",
+          "type": "text",
+          "content": "¥59.79",
+          "x": 365,
+          "y": 298,
+          "width": 140,
+          "height": 34.5,
+          "font": "hand-xiaolai",
+          "fontSize": 23,
+          "lineHeight": 1.25,
+          "color": "#604738",
+          "z": 5,
+          "align": "right"
+        },
+        {
+          "id": "total-label",
+          "type": "text",
+          "content": "已知小计",
+          "x": 92,
+          "y": 540,
+          "width": 230,
+          "height": 43.5,
+          "font": "hand-xiaolai",
+          "fontSize": 29,
+          "lineHeight": 1.25,
+          "color": "#604738",
+          "z": 5,
+          "align": "left"
+        },
+        {
+          "id": "total",
+          "type": "text",
+          "content": "¥65.79",
+          "x": 296,
+          "y": 540,
+          "width": 204,
+          "height": 43.5,
+          "font": "hand-xiaolai",
+          "fontSize": 29,
+          "lineHeight": 1.25,
+          "color": "#9a514b",
+          "z": 5,
+          "align": "right"
         }
       ]
     }
