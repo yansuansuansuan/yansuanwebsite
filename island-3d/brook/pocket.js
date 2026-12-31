@@ -102,7 +102,7 @@ export function pocket({ sites, visitor, travel, overview, leave, act, stop, tog
     if(key==='time-mail'){
       open('时光邮箱')
       const current=calendarNow()
-      add('p','挑一个时间，看看那时的晴湾。随机会从有天气记录或手帐的日子里选一天。')
+      add('p','挑一个时间，看看那时的盐酸的小岛。随机会从有天气记录或手帐的日子里选一天。')
       const fields=add('div','','time-fields')
       const input=(label,type,value)=>{
         const wrap=document.createElement('label'), control=document.createElement('input')
@@ -211,7 +211,7 @@ export function pocket({ sites, visitor, travel, overview, leave, act, stop, tog
     const state=weatherInfo()
     open('地点与天气')
     add('p',state.known?'根据你告诉 Dot 的地点同步，不读取浏览器定位。':
-      state.linked?'没有确认的行程时，晴湾用武汉天气。不会读取位置。':'晴湾默认使用武汉天气，不询问定位，也不需要选城市。')
+      state.linked?'没有确认的行程时，盐酸的小岛用武汉天气。不会读取位置。':'盐酸的小岛默认使用武汉天气，不询问定位，也不需要选城市。')
     add('p','时光邮箱优先回看当时的天气记录。没有实况定格的日期，会标明是参考天气。')
 
   }
@@ -222,7 +222,7 @@ export function pocket({ sites, visitor, travel, overview, leave, act, stop, tog
     add('p', '轻点地面行走，点房屋即可走到门前并进入。也可以用方向键、WASD 或左下角的摇杆。')
     add('p', '拖动旋转视角，双指或滚轮缩放。点击右上角的人像重新跟随，地图可前往各处。')
     add('p', '点书桌打开当天手帐，点书架查看历史手帐，银行柜台打开账本。门口红邮箱可以回到过去，随身手帐里也有入口。')
-    add('p', '晴湾按你告诉 Dot 的地点同步，不使用设备定位。右上角预览昼夜后再点一次，就恢复当地时间。')
+    add('p', '盐酸的小岛按你告诉 Dot 的地点同步，不使用设备定位。右上角预览昼夜后再点一次，就恢复当地时间。')
     const source = add('a', '天气数据：Open-Meteo')
     source.href = 'https://open-meteo.com/'
     source.target = '_blank'

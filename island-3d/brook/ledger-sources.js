@@ -76,7 +76,7 @@ export function mergeJournalExpenses(base,packets){
  // savings, excluded/company records or days not covered in the ordinary journal.
  const newIds=new Set(next.map(e=>e.id));
  out.entries=[...out.entries.filter(e=>!newIds.has(e.id)&&!(recordedDates.has(e.date)&&e.scope==='personal'&&isExpense(e))),...next];
- if(recordedDates.size)out.coverage=addCoverage(out.coverage,'2026-12-04起按晴湾最新日记的实际花销明细同步'+(mismatch.length?'；原日小计与明细不一致，按明细合计：'+mismatch.join('、'):''));
+ if(recordedDates.size)out.coverage=addCoverage(out.coverage,'2026-12-04起按盐酸的小岛最新日记的实际花销明细同步'+(mismatch.length?'；原日小计与明细不一致，按明细合计：'+mismatch.join('、'):''));
  return validateLedger(out);
 }
 export function journalEntryNames(index){

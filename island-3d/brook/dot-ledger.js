@@ -60,14 +60,14 @@ export function openDotLedger({open,body,panel}){
  panel.addEventListener('close',()=>{alive=false;data=null;body.replaceChildren()},{once:true});
  function el(tag,t,p=body){const n=document.createElement(tag);if(t!==undefined)n.textContent=t;p.append(n);return n}
  function button(t,fn,p=body){const b=el('button',t,p);b.type='button';b.onclick=fn;return b}
- function reset(){open('晴湾 · 小票本');panel.classList.add('ledger-window');body.classList.add('dot-ledger','ledger-book')}
+ function reset(){open('盐酸的小岛 · 小票本');panel.classList.add('ledger-window');body.classList.add('dot-ledger','ledger-book')}
  function status(e){const n=body.querySelector('[role=status]')||el('small','');n.setAttribute('role','status');n.textContent=e?.name==='OperationError'?'密码不正确或加密文件损坏。':e.message||String(e)}
  function mascot(parent){const m=el('div',undefined,parent);m.className='ledger-mascot';m.setAttribute('role','img');m.setAttribute('aria-label','原创小玄凤与钱袋插画');m.innerHTML='<svg viewBox="0 0 120 101" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M51 77q-20 7-27-4" stroke="#915d56" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M34 46q-12-8-17-22 13 5 22 12-4-14 1-27 8 12 11 25" fill="#f6d77d" stroke="#945f4e" stroke-width="2" stroke-linejoin="round"/><ellipse cx="57" cy="48" rx="28" ry="31" fill="#fff4cb" stroke="#945f4e" stroke-width="2.5"/><path d="M39 66q8 20 29 13 12-5 16-21-14 15-29 7" fill="#e7d19b" stroke="#aa795d" stroke-width="2"/><circle cx="46" cy="43" r="2.5" fill="#664741"/><circle cx="67" cy="43" r="2.5" fill="#664741"/><path d="m54 45 6 0-3 6z" fill="#dda260" stroke="#945f4e" stroke-width="1.5"/><circle cx="39" cy="52" r="6" fill="#ef9e80"/><circle cx="75" cy="52" r="6" fill="#ef9e80"/><path d="M59 76q8-16 21-18l7-12 8 11q17 5 18 21 0 16-27 17T59 76Z" fill="#e8a8ac" stroke="#905b59" stroke-width="2.5"/><path d="M77 61h22M84 53l10 2" stroke="#905b59" stroke-width="2" stroke-linecap="round"/><circle cx="87" cy="78" r="10" fill="#f6cc76" stroke="#a87242" stroke-width="2"/><path d="m82 73 5 5 5-5m-5 5v6m-4-3h8" stroke="#8c583a" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="m11 51 3 5 6 1-5 3-1 6-3-5-6-1 5-3zM94 14l2 5 5 2-5 2-2 6-2-6-6-2 6-2z" fill="#e6b35f" stroke="#a97953" stroke-width="1"/></svg>';return m}
  function renderCover(){
   const cover=el('div');cover.className='ledger-cover';
   const rings=el('div',undefined,cover);rings.className='cover-rings';rings.setAttribute('aria-hidden','true');for(let i=0;i<6;i++)el('span','',rings);
   const ticket=el('span','慢慢攒 · 好好花',cover);ticket.className='cover-ticket';
-  const title=el('header',undefined,cover);title.className='cover-title';el('small','BROOK  ·  RECEIPT BOOK',title);el('h3','晴湾小票本',title);el('p','每一笔小钱钱，都有自己的故事',title);
+  const title=el('header',undefined,cover);title.className='cover-title';el('small','BROOK  ·  RECEIPT BOOK',title);el('h3','盐酸的小岛小票本',title);el('p','每一笔小钱钱，都有自己的故事',title);
   mascot(cover);
   const form=el('form',undefined,cover);form.className='book-lock-form';
   const clasp=el('div',undefined,form);clasp.className='clasp';const label=el('p','组合锁 · 转动数字滚轮',clasp);label.className='lock-label';
@@ -101,7 +101,7 @@ export function openDotLedger({open,body,panel}){
  if(historical)data=mergeHistoricalLedger(data,await readEncryptedLedger(historical,key,cfg.keyId));
  if(!alive)return;
  try{const packets=await readOrdinaryExpenses();if(!alive)return;data=mergeJournalExpenses(data,packets)}
- catch(err){if(!alive)return;data.coverage=['晴湾最新日账暂时无法完整读取，请刷新重试',data.coverage].filter(Boolean).join('；').slice(0,300)}
+ catch(err){if(!alive)return;data.coverage=['盐酸的小岛最新日账暂时无法完整读取，请刷新重试',data.coverage].filter(Boolean).join('；').slice(0,300)}
  render()}}finally{decoded.fill(0);bytes.fill(0)}}catch(e){if(alive)status(e)}finally{busy=false;submit.disabled=false;submit.textContent='开锁 · 翻开小票本'}};
  }catch(e){if(alive){reset();status(e);button('重试',load)}}}
  function leaf(style,title,subtitle){const page=el('section');page.className='ledger-leaf '+style;el('h3',title,page).className='leaf-title';if(subtitle)el('p',subtitle,page).className='leaf-subtitle';return page}
@@ -114,7 +114,7 @@ export function openDotLedger({open,body,panel}){
  const css=el('style');css.textContent=receiptCSS;
  const page=leaf('','今日账单','一日一页 · 收集花销的小纸片');dateNav(page,1);
  const paper=el('article',undefined,page);paper.className='receipt-paper';paper.setAttribute('aria-label',day+' 的个人消费小票');
- const top=el('header',undefined,paper);top.className='receipt-head';el('b','晴湾 · 每日小票',top);el('span',day.replaceAll('-',' / '),top);
+ const top=el('header',undefined,paper);top.className='receipt-head';el('b','盐酸的小岛 · 每日小票',top);el('span',day.replaceAll('-',' / '),top);
  const block=el('div',undefined,paper);block.className='receipt-rule';
  const rows=data.entries.filter(e=>e.date===day&&e.scope==='personal'&&(e.type==='expense'||e.type==='refund'));
  const nets=new Map();
