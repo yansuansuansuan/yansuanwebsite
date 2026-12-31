@@ -41,7 +41,7 @@ import { build } from './cottages.js?v=flora2'
 import { atmosphere, lamps, occlusion } from './ambience.js?v=wuhan-live1'
 import { resident } from './visitor.js?v=chibiface2'
 
-sites.find(s=>s.id==='tea').name='晴湾生活咖啡馆'
+sites.find(s=>s.id==='tea').name='小岛生活咖啡馆'
 const query = new URLSearchParams(location.search),
   review = query.has('review')
 const renderer = new T.WebGLRenderer({
@@ -583,9 +583,9 @@ function refresh() {
     : wide
       ? '花溪全岛'
       : onBridge(pos.x, pos.z)
-        ? '晴湾桥'
+        ? '小岛桥'
         : pos.x > 6
-          ? '晴湾生活咖啡馆'
+          ? '小岛生活咖啡馆'
           : pos.x < -7
             ? '钟楼小径'
             : '花溪小岛'

@@ -132,10 +132,10 @@ export function pocket({ sites, visitor, travel, overview, leave, act, stop, tog
         }finally{random.disabled=false}
       })
     } else if (['log','food','water','exercise'].includes(key)) {
-      open('晴湾生活咖啡馆')
+      open('小岛生活咖啡馆')
       mountHealthLog(body,{date:calendarNow().key,category:key==='log'?'food':key})
     } else if (key === 'outfit') {
-      open('晴湾衣橱')
+      open('小岛衣橱')
       panel.classList.add('closet-window')
       disposeCloset=dressUp(body,look,next=>{
         if(!write('look',JSON.stringify(next)))return
