@@ -18,7 +18,12 @@
     "pin-note": "assets/journal/lizzzi/pin-note.png",
     "square-frame": "assets/journal/lizzzi/square-frame.png",
     "cost-slip": "journal-media/ordinary/2026-12-04/cost-slip.webp",
-    "postmark": "assets/journal/stickers/postmark.svg"
+    "postmark": "assets/journal/stickers/postmark.svg",
+    "redesign-noon": "journal-media/ordinary/2026-12-09/redesign-noon.webp",
+    "redesign-dinner": "journal-media/ordinary/2026-12-09/redesign-dinner.webp",
+    "redesign-movie": "journal-media/ordinary/2026-12-09/redesign-movie.webp",
+    "redesign-after": "journal-media/ordinary/2026-12-09/redesign-after.webp",
+    "redesign-expenses": "journal-media/ordinary/2026-12-09/redesign-expenses.webp"
   },
   "record": {
     "id": "dec09",
@@ -95,152 +100,178 @@
       "id": "noon",
       "title": "办公室的午饭",
       "templateId": "free",
+      "paper": "plain",
       "pageNumber": false,
-      "palette": {
-        "sheet": "#e8ece6",
-        "ink": "#493632"
-      },
+      "background": "@redesign-noon",
+      "backgroundFit": "fill",
       "elements": [
-        {
-          "id": "pad",
-          "type": "illustration",
-          "src": "@grid-note",
-          "x": 39,
-          "y": 106,
-          "width": 471,
-          "height": 504,
-          "rotation": -6,
-          "z": 1,
-          "alt": "",
-          "objectFit": "fill"
-        },
         {
           "id": "date",
           "type": "text",
-          "content": "12.09  星期三",
-          "x": 54,
-          "y": 49,
-          "width": 252,
-          "height": 40,
+          "content": "12.09 星期三",
+          "x": 358,
+          "y": 60,
+          "width": 204,
+          "height": 45,
           "font": "hand-xiaolai",
           "fontSize": 25,
-          "lineHeight": 1.35,
-          "rotation": -3,
-          "z": 5,
-          "color": "#537066"
-        },
-        {
-          "id": "headline",
-          "type": "text",
-          "content": "办公室的午饭",
-          "x": 65,
-          "y": 105,
-          "width": 470,
-          "height": 79,
-          "font": "hand-xiaolai",
-          "fontSize": 42,
-          "lineHeight": 1.35,
-          "rotation": -5,
-          "z": 5,
-          "color": "#43564d"
-        },
-        {
-          "id": "lunch-mount",
-          "type": "illustration",
-          "src": "@square-frame",
-          "x": 75,
-          "y": 193,
-          "width": 337,
-          "height": 444,
-          "rotation": -5,
-          "z": 1.9,
-          "alt": "",
-          "objectFit": "fill"
+          "lineHeight": 1.42,
+          "color": "#785d39",
+          "z": 7,
+          "align": "center"
         },
         {
           "id": "lunch",
           "type": "photo",
           "src": "@lunch",
-          "x": 83,
-          "y": 201,
-          "width": 321,
-          "height": 428,
+          "x": 39,
+          "y": 90,
+          "width": 342,
+          "height": 456,
+          "alt": "办公室便当实拍",
           "rotation": 0,
-          "z": 2,
-          "alt": "办公室的午饭",
-          "objectFit": "contain",
-          "frame": "plain"
-        },
-        {
-          "id": "small-note",
-          "type": "illustration",
-          "src": "@pin-note",
-          "x": 414,
-          "y": 407,
-          "width": 142,
-          "height": 142,
-          "rotation": 7,
-          "z": 3,
-          "alt": "",
-          "objectFit": "fill"
-        },
-        {
-          "id": "stock",
-          "type": "text",
-          "content": "还剩挂面\n和小金桔",
-          "x": 431,
-          "y": 459,
-          "width": 112,
-          "height": 80,
-          "font": "hand-xiaolai",
-          "fontSize": 20,
-          "lineHeight": 1.25,
-          "rotation": 7,
-          "z": 6,
-          "color": "#5b4d44"
-        },
-        {
-          "id": "paper",
-          "type": "illustration",
-          "src": "@book-note",
-          "x": 130,
-          "y": 642,
-          "width": 411,
-          "height": 136,
-          "rotation": 4,
-          "z": 1,
-          "alt": "",
-          "objectFit": "fill"
-        },
-        {
-          "id": "chair",
-          "type": "text",
-          "content": "办公室那把椅子，垫了坐垫，大腿根后面贴着坐垫的那一片还是压得疼。",
-          "x": 156,
-          "y": 665,
-          "width": 360,
-          "height": 112,
-          "font": "hand-xiaolai",
-          "fontSize": 23,
-          "lineHeight": 1.35,
-          "rotation": 4,
           "z": 5,
-          "color": "#493632"
+          "objectFit": "contain",
+          "frame": "cutout",
+          "clip": [
+            [
+              21,
+              0
+            ],
+            [
+              72,
+              0
+            ],
+            [
+              83,
+              15
+            ],
+            [
+              85,
+              36
+            ],
+            [
+              84,
+              45
+            ],
+            [
+              80,
+              52
+            ],
+            [
+              69,
+              57
+            ],
+            [
+              52,
+              61
+            ],
+            [
+              50,
+              64
+            ],
+            [
+              49,
+              72
+            ],
+            [
+              45,
+              80
+            ],
+            [
+              35,
+              85
+            ],
+            [
+              19,
+              85
+            ],
+            [
+              10,
+              82
+            ],
+            [
+              3,
+              77
+            ],
+            [
+              0,
+              70
+            ],
+            [
+              0,
+              56
+            ],
+            [
+              3,
+              49
+            ],
+            [
+              11,
+              44
+            ],
+            [
+              20,
+              41
+            ],
+            [
+              20,
+              29
+            ],
+            [
+              16,
+              20
+            ],
+            [
+              17,
+              10
+            ]
+          ]
+        },
+        {
+          "id": "heading",
+          "type": "text",
+          "content": "办公室的午饭",
+          "x": 61,
+          "y": 530,
+          "width": 479,
+          "height": 54,
+          "font": "hand-xiaolai",
+          "fontSize": 35,
+          "lineHeight": 1.42,
+          "color": "#557059",
+          "z": 7,
+          "align": "left"
+        },
+        {
+          "id": "body",
+          "type": "text",
+          "content": "昨天买的菜基本吃完了，就剩挂面\n和小金桔。办公室那把椅子，垫了\n坐垫还是压得大腿根后面疼。",
+          "x": 62,
+          "y": 590,
+          "width": 476,
+          "height": 130,
+          "font": "hand-xiaolai",
+          "fontSize": 24,
+          "lineHeight": 1.42,
+          "color": "#584338",
+          "z": 7,
+          "align": "left"
         },
         {
           "id": "day-note",
           "type": "text",
           "content": "经期第 4 天，还没结束。",
-          "x": 64,
-          "y": 795,
-          "width": 320,
-          "height": 38,
+          "x": 74,
+          "y": 732,
+          "width": 392,
+          "height": 35,
           "font": "hand-xiaolai",
           "fontSize": 18,
-          "lineHeight": 1.35,
-          "rotation": -2,
-          "z": 5,
-          "color": "#596967"
+          "lineHeight": 1.42,
+          "color": "#786955",
+          "z": 7,
+          "align": "left"
         }
       ]
     },
@@ -248,164 +279,189 @@
       "id": "dinner",
       "title": "流浪泡泡",
       "templateId": "free",
+      "paper": "plain",
       "pageNumber": false,
-      "palette": {
-        "sheet": "#f0e2cf",
-        "ink": "#493632"
-      },
+      "background": "@redesign-dinner",
+      "backgroundFit": "fill",
       "elements": [
-        {
-          "id": "paper-a",
-          "type": "illustration",
-          "src": "@book-note",
-          "x": 50,
-          "y": 80,
-          "width": 332,
-          "height": 498,
-          "rotation": 8,
-          "z": 0,
-          "alt": "",
-          "objectFit": "fill"
-        },
-        {
-          "id": "paper-b",
-          "type": "illustration",
-          "src": "@lavender-note",
-          "x": 122,
-          "y": 548,
-          "width": 350,
-          "height": 250,
-          "rotation": -6,
-          "z": 1,
-          "alt": "",
-          "objectFit": "fill"
-        },
-        {
-          "id": "time",
-          "type": "text",
-          "content": "晚上 / 摩尔城",
-          "x": 352,
-          "y": 56,
-          "width": 211,
-          "height": 47,
-          "font": "hand-xiaolai",
-          "fontSize": 23,
-          "lineHeight": 1.35,
-          "rotation": 3,
-          "z": 5,
-          "color": "#844942"
-        },
         {
           "id": "heading",
           "type": "text",
-          "content": "流浪泡泡",
-          "x": 72,
-          "y": 66,
-          "width": 350,
-          "height": 85,
+          "content": "流浪泡泡 · 晚上去摩尔城",
+          "x": 49,
+          "y": 53,
+          "width": 477,
+          "height": 53,
           "font": "hand-xiaolai",
-          "fontSize": 52,
-          "lineHeight": 1.35,
-          "rotation": -4,
-          "z": 5,
-          "color": "#844942"
-        },
-        {
-          "id": "grill-mount",
-          "type": "illustration",
-          "src": "@square-frame",
-          "x": 43,
-          "y": 162,
-          "width": 437,
-          "height": 332,
-          "rotation": -5,
-          "z": 1.9,
-          "alt": "",
-          "objectFit": "fill"
+          "fontSize": 34,
+          "lineHeight": 1.42,
+          "color": "#963e35",
+          "z": 7,
+          "align": "left"
         },
         {
           "id": "grill",
           "type": "photo",
           "src": "@grill",
-          "x": 51,
-          "y": 170,
-          "width": 421,
-          "height": 316,
+          "x": 45,
+          "y": 155,
+          "width": 510,
+          "height": 283,
+          "alt": "流浪泡泡烤肉实拍",
           "rotation": 0,
-          "z": 2,
-          "alt": "流浪泡泡的烤肉",
+          "z": 5,
           "objectFit": "contain",
           "frame": "plain"
         },
         {
           "id": "favorite",
           "type": "text",
-          "content": "是他最爱",
-          "x": 408,
-          "y": 108,
-          "width": 148,
-          "height": 49,
+          "content": "是他最爱的烤肉呀！",
+          "x": 45,
+          "y": 564,
+          "width": 281,
+          "height": 47,
           "font": "hand-xiaolai",
-          "fontSize": 26,
-          "lineHeight": 1.35,
-          "rotation": 7,
-          "z": 6,
-          "color": "#844942"
-        },
-        {
-          "id": "stitch",
-          "type": "illustration",
-          "src": "@cost-slip",
-          "x": 36,
-          "y": 547,
-          "width": 267,
-          "height": 154,
-          "rotation": 4,
-          "z": 3,
-          "alt": "",
-          "objectFit": "fill"
-        },
-        {
-          "id": "rice-comment",
-          "type": "text",
-          "content": "点的红葱脆骨炒饭，\n没有红葱也没有脆骨～",
-          "x": 52,
-          "y": 584,
-          "width": 252,
-          "height": 100,
-          "font": "hand-xiaolai",
-          "fontSize": 21,
-          "lineHeight": 1.38,
-          "rotation": 4,
+          "fontSize": 25,
+          "lineHeight": 1.42,
+          "color": "#963e35",
           "z": 7,
-          "color": "#493632"
+          "align": "left"
         },
         {
-          "id": "rice-mount",
-          "type": "illustration",
-          "src": "@square-frame",
-          "x": 321,
-          "y": 517,
-          "width": 223,
-          "height": 292,
-          "rotation": 7,
-          "z": 3.9,
-          "alt": "",
-          "objectFit": "fill"
+          "id": "body",
+          "type": "text",
+          "content": "点了红葱脆骨炒饭，\n结果没有红葱，\n也没有脆骨～",
+          "x": 48,
+          "y": 615,
+          "width": 276,
+          "height": 120,
+          "font": "hand-xiaolai",
+          "fontSize": 24,
+          "lineHeight": 1.42,
+          "color": "#584338",
+          "z": 7,
+          "align": "left"
         },
         {
           "id": "rice",
           "type": "photo",
           "src": "@rice",
-          "x": 329,
-          "y": 525,
-          "width": 207,
-          "height": 276,
+          "x": 344,
+          "y": 468,
+          "width": 237,
+          "height": 316,
+          "alt": "红葱脆骨炒饭真实轮廓贴纸",
           "rotation": 0,
-          "z": 4,
-          "alt": "红葱脆骨炒饭",
+          "z": 5,
           "objectFit": "contain",
-          "frame": "plain"
+          "frame": "cutout",
+          "clip": [
+            [
+              1,
+              40
+            ],
+            [
+              3,
+              32
+            ],
+            [
+              8,
+              27
+            ],
+            [
+              15,
+              23
+            ],
+            [
+              24,
+              20
+            ],
+            [
+              36,
+              19
+            ],
+            [
+              49,
+              19
+            ],
+            [
+              63,
+              21
+            ],
+            [
+              76,
+              25
+            ],
+            [
+              88,
+              32
+            ],
+            [
+              94,
+              38
+            ],
+            [
+              94,
+              40
+            ],
+            [
+              100,
+              41
+            ],
+            [
+              100,
+              47
+            ],
+            [
+              94,
+              47
+            ],
+            [
+              91,
+              53
+            ],
+            [
+              85,
+              60
+            ],
+            [
+              78,
+              65
+            ],
+            [
+              68,
+              70
+            ],
+            [
+              53,
+              72
+            ],
+            [
+              37,
+              72
+            ],
+            [
+              24,
+              69
+            ],
+            [
+              13,
+              65
+            ],
+            [
+              7,
+              59
+            ],
+            [
+              3,
+              53
+            ],
+            [
+              1,
+              47
+            ]
+          ]
         }
       ]
     },
@@ -413,149 +469,84 @@
       "id": "movie",
       "title": "十九块九，躺着看电影",
       "templateId": "free",
+      "paper": "plain",
       "pageNumber": false,
-      "palette": {
-        "sheet": "#e6dfd7",
-        "ink": "#493632"
-      },
+      "background": "@redesign-movie",
+      "backgroundFit": "fill",
       "elements": [
         {
-          "id": "underlay",
-          "type": "illustration",
-          "src": "@lavender-note",
-          "x": 157,
-          "y": 103,
-          "width": 347,
-          "height": 577,
-          "rotation": -9,
-          "z": 0,
-          "alt": "",
-          "objectFit": "fill"
-        },
-        {
-          "id": "pad",
-          "type": "illustration",
-          "src": "@book-note",
-          "x": 29,
-          "y": 554,
-          "width": 536,
-          "height": 218,
-          "rotation": 4,
-          "z": 2,
-          "alt": "",
-          "objectFit": "fill"
-        },
-        {
-          "id": "heading",
+          "id": "title",
           "type": "text",
           "content": "十九块九，躺着看电影",
-          "x": 40,
-          "y": 54,
-          "width": 515,
-          "height": 78,
+          "x": 66,
+          "y": 22,
+          "width": 468,
+          "height": 44,
           "font": "hand-xiaolai",
-          "fontSize": 38,
-          "lineHeight": 1.35,
-          "rotation": -3,
-          "z": 5,
-          "color": "#844942"
-        },
-        {
-          "id": "recliner-mount",
-          "type": "illustration",
-          "src": "@square-frame",
-          "x": 55,
-          "y": 152,
-          "width": 267,
-          "height": 350,
-          "rotation": -7,
-          "z": 1.9,
-          "alt": "",
-          "objectFit": "fill"
+          "fontSize": 30,
+          "lineHeight": 1.42,
+          "color": "#ffe7ba",
+          "z": 7,
+          "align": "center"
         },
         {
           "id": "recliner",
           "type": "photo",
           "src": "@recliner",
-          "x": 63,
-          "y": 160,
-          "width": 251,
-          "height": 334,
+          "x": 54,
+          "y": 148,
+          "width": 260,
+          "height": 348,
+          "alt": "影院后排躺椅视角实拍",
           "rotation": 0,
-          "z": 2,
-          "alt": "后排躺椅上的视角",
+          "z": 5,
           "objectFit": "contain",
           "frame": "plain"
         },
         {
-          "id": "together-mount",
-          "type": "illustration",
-          "src": "@square-frame",
-          "x": 347,
-          "y": 220,
-          "width": 204,
-          "height": 267,
-          "rotation": 7,
-          "z": 2.9,
-          "alt": "",
-          "objectFit": "fill"
-        },
-        {
-          "id": "together",
-          "type": "photo",
-          "src": "@together",
-          "x": 355,
-          "y": 228,
-          "width": 188,
-          "height": 251,
-          "rotation": 0,
-          "z": 3,
-          "alt": "两个人一起在影院看电影",
-          "objectFit": "contain",
-          "frame": "plain"
-        },
-        {
-          "id": "title",
+          "id": "film",
           "type": "text",
           "content": "《悲惨世界》",
-          "x": 327,
-          "y": 147,
-          "width": 228,
-          "height": 50,
+          "x": 390,
+          "y": 72,
+          "width": 167,
+          "height": 40,
           "font": "hand-xiaolai",
-          "fontSize": 29,
-          "lineHeight": 1.35,
-          "rotation": 5,
-          "z": 6,
-          "color": "#844942"
+          "fontSize": 24,
+          "lineHeight": 1.42,
+          "color": "#684539",
+          "z": 7,
+          "align": "center"
+        },
+        {
+          "id": "price",
+          "type": "text",
+          "content": "¥19.90 / 人",
+          "x": 379,
+          "y": 409,
+          "width": 184,
+          "height": 52,
+          "font": "hand-xiaolai",
+          "fontSize": 27,
+          "lineHeight": 1.42,
+          "color": "#ffe6ba",
+          "z": 7,
+          "align": "center"
         },
         {
           "id": "caption",
           "type": "text",
-          "content": "买的是最便宜的前排票，一人 ¥19.90。我看购票软件上还有一个人买了票，到了发现好像真的只有我俩。最后躺在后排看完了。\n三个多小时，吃了七颗欢特思软糖，没打瞌睡，也没玩手机。",
-          "x": 61,
-          "y": 601,
-          "width": 479,
-          "height": 163,
+          "content": "买的是最便宜的前排票，一人 ¥19.90。\n购票软件上还有一个人买了票，到了\n发现好像真的只有我俩。最后躺在\n后排看完了。三个多小时，吃了七颗\n欢特思软糖，没打瞌睡，也没玩手机。",
+          "x": 58,
+          "y": 580,
+          "width": 484,
+          "height": 190,
           "font": "hand-xiaolai",
           "fontSize": 23,
-          "lineHeight": 1.39,
-          "rotation": 4,
-          "z": 6,
-          "color": "#493632"
-        },
-        {
-          "id": "stamp",
-          "type": "illustration",
-          "src": "@postmark",
-          "x": 457,
-          "y": 483,
-          "width": 99,
-          "height": 89,
-          "rotation": 9,
-          "z": 5,
-          "alt": "",
-          "objectFit": "contain"
+          "lineHeight": 1.42,
+          "color": "#584338",
+          "z": 7,
+          "align": "left"
         }
       ]
     },
@@ -563,97 +554,70 @@
       "id": "after",
       "title": "散场之后",
       "templateId": "free",
+      "paper": "plain",
       "pageNumber": false,
-      "palette": {
-        "sheet": "#efe7d9",
-        "ink": "#493632"
-      },
+      "background": "@redesign-after",
+      "backgroundFit": "fill",
       "elements": [
         {
-          "id": "scrap-one",
-          "type": "illustration",
-          "src": "@cost-slip",
-          "x": 40,
-          "y": 127,
-          "width": 520,
-          "height": 191,
-          "rotation": -2,
-          "z": 1,
-          "alt": "",
-          "objectFit": "fill"
-        },
-        {
-          "id": "paper-two",
-          "type": "illustration",
-          "src": "@book-note",
-          "x": 67,
-          "y": 314,
-          "width": 500,
-          "height": 290,
-          "rotation": 3,
-          "z": 1,
-          "alt": "",
-          "objectFit": "fill"
-        },
-        {
-          "id": "header",
+          "id": "title",
           "type": "text",
           "content": "散场之后",
-          "x": 52,
-          "y": 55,
-          "width": 430,
-          "height": 70,
+          "x": 55,
+          "y": 43,
+          "width": 350,
+          "height": 55,
           "font": "hand-xiaolai",
-          "fontSize": 45,
-          "lineHeight": 1.35,
-          "rotation": -4,
-          "z": 6,
-          "color": "#844942"
+          "fontSize": 42,
+          "lineHeight": 1.42,
+          "color": "#8c3f3b",
+          "z": 7,
+          "align": "left"
         },
         {
           "id": "para1",
           "type": "text",
-          "content": "《悲惨世界》看完觉得还可以。最唏嘘的是街垒两边：起事的人里有穷人，士兵里估计也有不少。一边要推翻眼下的日子，一边得守着这个秩序。说到底，可能又是穷人在打穷人。",
-          "x": 65,
-          "y": 143,
-          "width": 477,
-          "height": 159,
+          "content": "《悲惨世界》看完觉得还可以。最唏嘘的是\n街垒两边：起事的人里有穷人，士兵里估计\n也有不少。一边要推翻眼下的日子，一边\n得守着这个秩序。说到底，可能又是穷人\n在打穷人。",
+          "x": 49,
+          "y": 145,
+          "width": 510,
+          "height": 181,
           "font": "hand-xiaolai",
           "fontSize": 24,
-          "lineHeight": 1.32,
-          "rotation": -2,
+          "lineHeight": 1.42,
+          "color": "#584338",
           "z": 7,
-          "color": "#493632"
+          "align": "left"
         },
         {
           "id": "para2",
           "type": "text",
-          "content": "我觉得贫穷和阶级矛盾确实会把人推向犯罪，但也不能把所有人看成一样。饿了偷面包，我觉得该给人一个机会；故意伤害别人，就不能只讲犯人的处境，不管受害者。动机难断，所以也不能凭一个人的出身就下判断。",
-          "x": 94,
-          "y": 374,
-          "width": 450,
-          "height": 202,
+          "content": "我觉得贫穷和阶级矛盾确实会把人推向\n犯罪，但也不能把所有人看成一样。饿了\n偷面包，我觉得该给人一个机会；故意\n伤害别人，就不能只讲犯人的处境，\n不管受害者。动机难断，所以也不能凭\n一个人的出身就下判断。",
+          "x": 49,
+          "y": 347,
+          "width": 510,
+          "height": 207,
           "font": "hand-xiaolai",
           "fontSize": 24,
-          "lineHeight": 1.35,
-          "rotation": 3,
+          "lineHeight": 1.42,
+          "color": "#584338",
           "z": 7,
-          "color": "#493632"
+          "align": "left"
         },
         {
           "id": "para3",
           "type": "text",
-          "content": "还有爱潘妮，我看电影时觉得她像是为爱情一时上头。后来才知道，原著里是她先把玛吕斯引去街垒，真出事了又救他。这可比单纯为爱牺牲别扭多了。",
-          "x": 57,
-          "y": 634,
-          "width": 495,
-          "height": 167,
+          "content": "还有爱潘妮，我看电影时觉得她像是为\n爱情一时上头。后来才知道，原著里是\n她先把玛吕斯引去街垒，真出事了又救他。\n这可比单纯为爱牺牲别扭多了。",
+          "x": 49,
+          "y": 583,
+          "width": 510,
+          "height": 148,
           "font": "hand-xiaolai",
-          "fontSize": 23,
-          "lineHeight": 1.33,
-          "rotation": -2,
+          "fontSize": 24,
+          "lineHeight": 1.42,
+          "color": "#584338",
           "z": 7,
-          "color": "#493632"
+          "align": "left"
         }
       ]
     },
@@ -661,82 +625,205 @@
       "id": "expenses",
       "title": "今日花销",
       "templateId": "free",
+      "paper": "plain",
       "pageNumber": false,
-      "palette": {
-        "sheet": "#eee1d4",
-        "ink": "#493632"
-      },
+      "background": "@redesign-expenses",
+      "backgroundFit": "fill",
       "elements": [
-        {
-          "id": "paper",
-          "type": "illustration",
-          "src": "@cost-slip",
-          "x": 91,
-          "y": 185,
-          "width": 440,
-          "height": 373,
-          "rotation": -5,
-          "z": 1,
-          "alt": "",
-          "objectFit": "fill"
-        },
-        {
-          "id": "tag",
-          "type": "illustration",
-          "src": "@pin-note",
-          "x": 350,
-          "y": 123,
-          "width": 156,
-          "height": 156,
-          "rotation": 8,
-          "z": 2,
-          "alt": "",
-          "objectFit": "fill"
-        },
-        {
-          "id": "header",
-          "type": "text",
-          "content": "今日花销",
-          "x": 92,
-          "y": 130,
-          "width": 350,
-          "height": 78,
-          "font": "hand-xiaolai",
-          "fontSize": 46,
-          "lineHeight": 1.35,
-          "rotation": -6,
-          "z": 7,
-          "color": "#844942"
-        },
         {
           "id": "date",
           "type": "text",
-          "content": "12.09",
-          "x": 395,
-          "y": 191,
-          "width": 92,
-          "height": 46,
+          "content": "12.09  今日小票",
+          "x": 99,
+          "y": 147,
+          "width": 404,
+          "height": 55,
           "font": "hand-xiaolai",
-          "fontSize": 27,
-          "lineHeight": 1.35,
-          "rotation": 8,
+          "fontSize": 38,
+          "lineHeight": 1.42,
+          "color": "#8b5540",
           "z": 7,
-          "color": "#844942"
+          "align": "center"
         },
         {
-          "id": "items",
+          "id": "sub",
           "type": "text",
-          "content": "地铁往返　¥9.00\n妙洁保鲜袋　¥21.90\n亲情卡购物（待核）　¥107.40\n猫眼　¥39.80\n\n已知小计　¥178.10",
-          "x": 121,
-          "y": 274,
-          "width": 373,
-          "height": 255,
+          "content": "星期三",
+          "x": 125,
+          "y": 214,
+          "width": 350,
+          "height": 35,
           "font": "hand-xiaolai",
-          "fontSize": 24,
-          "lineHeight": 1.36,
-          "rotation": -5,
-          "z": 8,
-          "color": "#493632"
+          "fontSize": 23,
+          "lineHeight": 1.42,
+          "color": "#856f59",
+          "z": 7,
+          "align": "center"
+        },
+        {
+          "id": "item0",
+          "type": "text",
+          "content": "妙洁保鲜袋（先用后付）",
+          "x": 70,
+          "y": 300,
+          "width": 320,
+          "height": 48,
+          "font": "hand-xiaolai",
+          "fontSize": 26,
+          "lineHeight": 1.42,
+          "color": "#584338",
+          "z": 7,
+          "align": "left"
+        },
+        {
+          "id": "amount0",
+          "type": "text",
+          "content": "¥21.90",
+          "x": 390,
+          "y": 300,
+          "width": 135,
+          "height": 48,
+          "font": "hand-xiaolai",
+          "fontSize": 26,
+          "lineHeight": 1.42,
+          "color": "#584338",
+          "z": 7,
+          "align": "right"
+        },
+        {
+          "id": "item1",
+          "type": "text",
+          "content": "通勤地铁（往返）",
+          "x": 70,
+          "y": 372,
+          "width": 320,
+          "height": 48,
+          "font": "hand-xiaolai",
+          "fontSize": 26,
+          "lineHeight": 1.42,
+          "color": "#584338",
+          "z": 7,
+          "align": "left"
+        },
+        {
+          "id": "amount1",
+          "type": "text",
+          "content": "¥9.00",
+          "x": 390,
+          "y": 372,
+          "width": 135,
+          "height": 48,
+          "font": "hand-xiaolai",
+          "fontSize": 26,
+          "lineHeight": 1.42,
+          "color": "#584338",
+          "z": 7,
+          "align": "right"
+        },
+        {
+          "id": "item2",
+          "type": "text",
+          "content": "猫眼电影票",
+          "x": 70,
+          "y": 444,
+          "width": 320,
+          "height": 48,
+          "font": "hand-xiaolai",
+          "fontSize": 26,
+          "lineHeight": 1.42,
+          "color": "#584338",
+          "z": 7,
+          "align": "left"
+        },
+        {
+          "id": "amount2",
+          "type": "text",
+          "content": "¥39.80",
+          "x": 390,
+          "y": 444,
+          "width": 135,
+          "height": 48,
+          "font": "hand-xiaolai",
+          "fontSize": 26,
+          "lineHeight": 1.42,
+          "color": "#584338",
+          "z": 7,
+          "align": "right"
+        },
+        {
+          "id": "item3",
+          "type": "text",
+          "content": "亲情卡购物（待核）",
+          "x": 70,
+          "y": 516,
+          "width": 320,
+          "height": 48,
+          "font": "hand-xiaolai",
+          "fontSize": 26,
+          "lineHeight": 1.42,
+          "color": "#584338",
+          "z": 7,
+          "align": "left"
+        },
+        {
+          "id": "amount3",
+          "type": "text",
+          "content": "¥107.40",
+          "x": 390,
+          "y": 516,
+          "width": 135,
+          "height": 48,
+          "font": "hand-xiaolai",
+          "fontSize": 26,
+          "lineHeight": 1.42,
+          "color": "#584338",
+          "z": 7,
+          "align": "right"
+        },
+        {
+          "id": "line",
+          "type": "text",
+          "content": "-----------------------------",
+          "x": 68,
+          "y": 595,
+          "width": 468,
+          "height": 42,
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.42,
+          "color": "#a78c65",
+          "z": 7,
+          "align": "center"
+        },
+        {
+          "id": "total-label",
+          "type": "text",
+          "content": "已知小计",
+          "x": 72,
+          "y": 656,
+          "width": 238,
+          "height": 58,
+          "font": "hand-xiaolai",
+          "fontSize": 34,
+          "lineHeight": 1.42,
+          "color": "#9c5544",
+          "z": 7,
+          "align": "left"
+        },
+        {
+          "id": "total",
+          "type": "text",
+          "content": "¥178.10",
+          "x": 307,
+          "y": 656,
+          "width": 220,
+          "height": 58,
+          "font": "hand-xiaolai",
+          "fontSize": 34,
+          "lineHeight": 1.42,
+          "color": "#9c5544",
+          "z": 7,
+          "align": "right"
         }
       ]
     }
