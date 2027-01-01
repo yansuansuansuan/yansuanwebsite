@@ -1,0 +1,191 @@
+{
+  "version": 1,
+  "owner": "annual:2026",
+  "pageSize": {
+    "width": 600,
+    "height": 850
+  },
+  "assets": {
+    "snow": "journal-media/ordinary/2026-12-15/snowman.webp",
+    "nail": "journal-media/ordinary/2026-12-26/nail-photo.jpg",
+    "street": "journal-media/ordinary/2026-12-29/street-safe.webp"
+  },
+  "pages": [
+    {
+      "id": "year-memory",
+      "title": "2026年末的生活相册",
+      "templateId": "free",
+      "paper": "grid",
+      "pageNumber": false,
+      "palette": {
+        "sheet": "#f2e6d6",
+        "ink": "#685348",
+        "accent": "#a6665c",
+        "tape": "#b4bfa6"
+      },
+      "elements": [
+        {
+          "id": "heading",
+          "type": "decoration",
+          "shape": "deckle",
+          "x": 28,
+          "y": 20,
+          "width": 544,
+          "height": 112,
+          "background": "#f9eedb",
+          "z": 2
+        },
+        {
+          "id": "title",
+          "type": "text",
+          "content": "再见，2026",
+          "x": 46,
+          "y": 43,
+          "width": 505,
+          "height": 57,
+          "font": "hand-xiaolai",
+          "fontSize": 39,
+          "lineHeight": 1.35,
+          "color": "#a2624f",
+          "z": 8,
+          "align": "center"
+        },
+        {
+          "id": "intro",
+          "type": "text",
+          "content": "这一册留下的，是十二月的日常。",
+          "x": 50,
+          "y": 122,
+          "width": 500,
+          "height": 39,
+          "font": "hand-xiaolai",
+          "fontSize": 22,
+          "lineHeight": 1.35,
+          "color": "#79705b",
+          "z": 8,
+          "align": "center"
+        },
+        {
+          "id": "snowpaper",
+          "type": "decoration",
+          "shape": "deckle",
+          "x": 24,
+          "y": 175,
+          "width": 268,
+          "height": 296,
+          "background": "#fff6e8",
+          "z": 2
+        },
+        {
+          "id": "snow",
+          "type": "photo",
+          "src": "@snow",
+          "x": 34,
+          "y": 185,
+          "width": 249,
+          "height": 238,
+          "objectFit": "contain",
+          "rotation": 0,
+          "frame": "plain",
+          "z": 5,
+          "alt": "12月15日路过的雪人"
+        },
+        {
+          "id": "snow-note",
+          "type": "text",
+          "content": "15日 · 武汉的雪",
+          "x": 35,
+          "y": 429,
+          "width": 251,
+          "height": 35,
+          "font": "hand-xiaolai",
+          "fontSize": 22,
+          "lineHeight": 1.35,
+          "color": "#685348",
+          "z": 8,
+          "align": "center"
+        },
+        {
+          "id": "nailpaper",
+          "type": "decoration",
+          "shape": "deckle",
+          "x": 308,
+          "y": 208,
+          "width": 267,
+          "height": 246,
+          "background": "#ebd4cf",
+          "z": 2
+        },
+        {
+          "id": "nail",
+          "type": "photo",
+          "src": "@nail",
+          "x": 318,
+          "y": 217,
+          "width": 246,
+          "height": 190,
+          "objectFit": "contain",
+          "rotation": 0,
+          "frame": "plain",
+          "z": 5,
+          "alt": "12月26日的美甲实拍"
+        },
+        {
+          "id": "nail-note",
+          "type": "text",
+          "content": "26日 · 用心做的美甲",
+          "x": 313,
+          "y": 419,
+          "width": 253,
+          "height": 31,
+          "font": "hand-xiaolai",
+          "fontSize": 21,
+          "lineHeight": 1.35,
+          "color": "#685348",
+          "z": 8,
+          "align": "center"
+        },
+        {
+          "id": "streetpaper",
+          "type": "decoration",
+          "shape": "deckle",
+          "x": 42,
+          "y": 489,
+          "width": 516,
+          "height": 337,
+          "background": "#e1e4d1",
+          "z": 2
+        },
+        {
+          "id": "street",
+          "type": "photo",
+          "src": "@street",
+          "x": 66,
+          "y": 504,
+          "width": 468,
+          "height": 240,
+          "objectFit": "contain",
+          "rotation": 0,
+          "frame": "plain",
+          "z": 5,
+          "alt": "12月29日粮道街街景"
+        },
+        {
+          "id": "street-note",
+          "type": "text",
+          "content": "29日 · 粮道街，去吃午饭",
+          "x": 74,
+          "y": 757,
+          "width": 454,
+          "height": 39,
+          "font": "hand-xiaolai",
+          "fontSize": 24,
+          "lineHeight": 1.35,
+          "color": "#685348",
+          "z": 8,
+          "align": "center"
+        }
+      ]
+    }
+  ]
+}

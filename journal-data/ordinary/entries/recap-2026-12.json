@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "owner": "recap:2026-12",
+  "pageSize": {
+    "width": 600,
+    "height": 850
+  },
+  "assets": {
+    "winter": "journal-media/ordinary/recap-2026-12/yearend-winter.webp"
+  },
+  "pages": [
+    {
+      "id": "dec-recap",
+      "title": "十二月，冬天的回忆",
+      "templateId": "free",
+      "paper": "plain",
+      "pageNumber": false,
+      "background": "@winter",
+      "backgroundFit": "fill",
+      "elements": [
+        {
+          "id": "title",
+          "type": "text",
+          "content": "十二月的碎碎念",
+          "x": 35,
+          "y": 275,
+          "width": 425,
+          "height": 65,
+          "font": "hand-xiaolai",
+          "fontSize": 36,
+          "lineHeight": 1.35,
+          "color": "#745b45",
+          "z": 8,
+          "align": "center"
+        },
+        {
+          "id": "first",
+          "type": "text",
+          "content": "月初是妈妈的生日，一家人逛山姆、吃生日饭。\n15日武汉下雪了，傍晚路过一个丑雪人。",
+          "x": 43,
+          "y": 348,
+          "width": 376,
+          "height": 168,
+          "font": "hand-xiaolai",
+          "fontSize": 23,
+          "lineHeight": 1.4,
+          "color": "#5b5040",
+          "z": 8,
+          "align": "left"
+        },
+        {
+          "id": "last",
+          "type": "text",
+          "content": "平安夜和圣诞节都是热乎乎的饭。26日爸爸生日，买到了草莓蛋糕，还做了一副很用心的美甲。\n月底逛粮道街、聚餐举杯，跨年最后在家吃了一顿饭。",
+          "x": 42,
+          "y": 546,
+          "width": 460,
+          "height": 191,
+          "font": "hand-xiaolai",
+          "fontSize": 24,
+          "lineHeight": 1.38,
+          "color": "#5b5040",
+          "z": 8,
+          "align": "left"
+        }
+      ]
+    }
+  ]
+}

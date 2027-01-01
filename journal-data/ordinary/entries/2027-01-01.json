@@ -6,13 +6,15 @@
     "height": 850
   },
   "assets": {
-    "receipt-paper": "journal-media/ordinary/2026-12-30/receipt.webp"
+    "receipt-paper": "journal-media/ordinary/2026-12-30/receipt.webp",
+    "walk": "journal-media/ordinary/2027-01-01/newyear-walk.webp",
+    "night": "journal-media/ordinary/2027-01-01/newyear-night.webp"
   },
   "record": {
     "id": "jan01",
     "date": "2027-01-01",
-    "title": "元旦",
-    "small": "退货运费7.17元；王家湾紫旗眼镜验光25元，没有散光，原100度不够；好利来葱香肉松卷15元。",
+    "title": "元旦，散步与夜场电影",
+    "small": "王家湾验光、好利来肉松卷、江汉路晚餐和深夜电影。",
     "events": [
       {
         "title": "退货运费",
@@ -22,12 +24,32 @@
       {
         "title": "验光",
         "topic": "健康",
-        "body": "王家湾紫旗眼镜验光25元。没有散光，原100度眼镜度数不够，具体左右眼度数和瞳距待单子。"
+        "body": "王家湾紫旗眼镜验光25元，验得很细致，原来一直戴的那副度数偏低。"
       },
       {
         "title": "好利来葱香肉松卷",
         "topic": "消费",
         "body": "到店买了好利来葱香肉松卷，15元。外卖50元才起送、不能只买一个面包，所以到店买；她说他们家肉松卷特别好吃。"
+      },
+      {
+        "title": "元旦的早饭",
+        "topic": "饮食",
+        "body": "复热了六七根鸡条，吃了约三分之二份火鸡面，另有两口盒马芝士千层面和青菜。"
+      },
+      {
+        "title": "王家湾步行回家",
+        "topic": "日常",
+        "body": "本来想着市集，最后去验光，买了好利来葱香肉松卷。外卖50元才起送，索性只买一个。走回家时看见一栋破旧网吧棋牌楼，觉得很有梦核感。"
+      },
+      {
+        "title": "江汉路的夜",
+        "topic": "饮食",
+        "body": "晚上和男朋友到江汉路吃饭，重新排号后坐在靠窗位。红烧肉、清蒸鲈鱼、芝士焗菜、白菜，第一碗饭夹生换了一碗。晚餐总价147.9元，付款归属待确认。"
+      },
+      {
+        "title": "夜场电影",
+        "topic": "电影",
+        "body": "坐地铁去看电影，赶路中点了两杯古德墨柠奶茶，拿了爆米花，刚好赶上IMAX片头。看完已经过了零点。我给这部电影6分：石头质感的未来飞船与古典建筑反差很强，可惜权谋和人物逻辑不太说得通。"
       }
     ],
     "expenses": {
@@ -56,7 +78,134 @@
   "pages": [
     {
       "id": "jan01-ticket",
-      "title": "元旦小票",
+      "title": "元旦的散步",
+      "templateId": "free",
+      "paper": "plain",
+      "pageNumber": false,
+      "background": "@walk",
+      "backgroundFit": "fill",
+      "elements": [
+        {
+          "id": "title",
+          "type": "text",
+          "content": "2027.01.01",
+          "x": 38,
+          "y": 262,
+          "width": 280,
+          "height": 54,
+          "font": "hand-xiaolai",
+          "fontSize": 35,
+          "lineHeight": 1.35,
+          "color": "#567f8e",
+          "z": 8,
+          "align": "left"
+        },
+        {
+          "id": "story",
+          "type": "text",
+          "content": "早上吃了复热鸡条、火鸡面，还尝了两口芝士千层面。\n下午在王家湾验光，验得挺细致。买了一个15元的好利来葱香肉松卷，外卖50元起送，当然还是到店划算。\n走路回家，路上那栋破旧的网吧棋牌楼，有点梦核。",
+          "x": 38,
+          "y": 452,
+          "width": 510,
+          "height": 280,
+          "font": "hand-xiaolai",
+          "fontSize": 24,
+          "lineHeight": 1.38,
+          "color": "#5f4b38",
+          "z": 8,
+          "align": "left"
+        },
+        {
+          "id": "caption",
+          "type": "text",
+          "content": "手绘小记 · 元旦",
+          "x": 45,
+          "y": 755,
+          "width": 460,
+          "height": 31,
+          "font": "hand-xiaolai",
+          "fontSize": 20,
+          "lineHeight": 1.35,
+          "color": "#91704a",
+          "z": 8,
+          "align": "center"
+        }
+      ]
+    },
+    {
+      "id": "jan01-night",
+      "title": "江汉路的夜与电影",
+      "templateId": "free",
+      "paper": "plain",
+      "pageNumber": false,
+      "background": "@night",
+      "backgroundFit": "fill",
+      "elements": [
+        {
+          "id": "title",
+          "type": "text",
+          "content": "江汉路 / 夜场电影",
+          "x": 64,
+          "y": 198,
+          "width": 477,
+          "height": 60,
+          "font": "hand-xiaolai",
+          "fontSize": 32,
+          "lineHeight": 1.35,
+          "color": "#705c71",
+          "z": 8,
+          "align": "center"
+        },
+        {
+          "id": "dinner",
+          "type": "text",
+          "content": "排号折腾了好久，终于坐在靠窗位吃饭。红烧肉、清蒸鲈鱼、芝士焗菜和白菜，一共147.9元，感觉还挺便宜。第一碗饭夹生，换了一碗。",
+          "x": 62,
+          "y": 270,
+          "width": 476,
+          "height": 158,
+          "font": "hand-xiaolai",
+          "fontSize": 24,
+          "lineHeight": 1.36,
+          "color": "#584439",
+          "z": 8,
+          "align": "left"
+        },
+        {
+          "id": "cinema",
+          "type": "text",
+          "content": "坐地铁赶去电影院，奶茶、爆米花、厕所，都卡着时间，坐好刚播IMAX片头。",
+          "x": 62,
+          "y": 445,
+          "width": 477,
+          "height": 108,
+          "font": "hand-xiaolai",
+          "fontSize": 24,
+          "lineHeight": 1.35,
+          "color": "#584439",
+          "z": 8,
+          "align": "left"
+        },
+        {
+          "id": "review",
+          "type": "text",
+          "content": "看完已经过零点，6分。古典材料和未来科技的反差很好看，可人物的权谋逻辑让我摸不着头脑。",
+          "x": 150,
+          "y": 551,
+          "width": 392,
+          "height": 146,
+          "font": "hand-xiaolai",
+          "fontSize": 22,
+          "lineHeight": 1.35,
+          "color": "#655069",
+          "z": 8,
+          "align": "left"
+        }
+      ]
+    },
+    {
+      "id": "jan01-receipt",
+      "title": "今日小票",
       "templateId": "free",
       "paper": "plain",
       "pageNumber": false,
@@ -73,9 +222,9 @@
           "height": 48,
           "font": "hand-xiaolai",
           "fontSize": 31,
-          "lineHeight": 1.3,
+          "lineHeight": 1.35,
           "color": "#935e3c",
-          "z": 5,
+          "z": 8,
           "align": "center"
         },
         {
@@ -88,13 +237,13 @@
           "height": 40,
           "font": "hand-xiaolai",
           "fontSize": 25,
-          "lineHeight": 1.3,
+          "lineHeight": 1.35,
           "color": "#846f57",
-          "z": 5,
+          "z": 8,
           "align": "center"
         },
         {
-          "id": "label",
+          "id": "label0",
           "type": "text",
           "content": "退货运费",
           "x": 91,
@@ -102,14 +251,14 @@
           "width": 292,
           "height": 42,
           "font": "hand-xiaolai",
-          "fontSize": 25,
-          "lineHeight": 1.3,
-          "color": "#604738",
-          "z": 5,
+          "fontSize": 24,
+          "lineHeight": 1.35,
+          "color": "#584439",
+          "z": 8,
           "align": "left"
         },
         {
-          "id": "amount",
+          "id": "amount0",
           "type": "text",
           "content": "¥7.17",
           "x": 371,
@@ -118,24 +267,84 @@
           "height": 42,
           "font": "hand-xiaolai",
           "fontSize": 25,
-          "lineHeight": 1.3,
-          "color": "#604738",
-          "z": 5,
+          "lineHeight": 1.35,
+          "color": "#584439",
+          "z": 8,
+          "align": "right"
+        },
+        {
+          "id": "label1",
+          "type": "text",
+          "content": "验光",
+          "x": 91,
+          "y": 305,
+          "width": 292,
+          "height": 42,
+          "font": "hand-xiaolai",
+          "fontSize": 24,
+          "lineHeight": 1.35,
+          "color": "#584439",
+          "z": 8,
+          "align": "left"
+        },
+        {
+          "id": "amount1",
+          "type": "text",
+          "content": "¥25.00",
+          "x": 371,
+          "y": 305,
+          "width": 129,
+          "height": 42,
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.35,
+          "color": "#584439",
+          "z": 8,
+          "align": "right"
+        },
+        {
+          "id": "label2",
+          "type": "text",
+          "content": "好利来葱香肉松卷",
+          "x": 91,
+          "y": 355,
+          "width": 292,
+          "height": 42,
+          "font": "hand-xiaolai",
+          "fontSize": 24,
+          "lineHeight": 1.35,
+          "color": "#584439",
+          "z": 8,
+          "align": "left"
+        },
+        {
+          "id": "amount2",
+          "type": "text",
+          "content": "¥15.00",
+          "x": 371,
+          "y": 355,
+          "width": 129,
+          "height": 42,
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.35,
+          "color": "#584439",
+          "z": 8,
           "align": "right"
         },
         {
           "id": "total-label",
           "type": "text",
-          "content": "今日小计",
+          "content": "已知小计",
           "x": 92,
           "y": 530,
           "width": 250,
           "height": 53,
           "font": "hand-xiaolai",
           "fontSize": 29,
-          "lineHeight": 1.3,
+          "lineHeight": 1.35,
           "color": "#9a514b",
-          "z": 5,
+          "z": 8,
           "align": "left"
         },
         {
@@ -148,69 +357,9 @@
           "height": 53,
           "font": "hand-xiaolai",
           "fontSize": 31,
-          "lineHeight": 1.3,
+          "lineHeight": 1.35,
           "color": "#9a514b",
-          "z": 5,
-          "align": "right"
-        },
-        {
-          "id": "label2",
-          "type": "text",
-          "content": "验光",
-          "x": 91,
-          "y": 305,
-          "width": 292,
-          "height": 42,
-          "font": "hand-xiaolai",
-          "fontSize": 25,
-          "lineHeight": 1.3,
-          "color": "#604738",
-          "z": 5,
-          "align": "left"
-        },
-        {
-          "id": "amount2",
-          "type": "text",
-          "content": "¥25.00",
-          "x": 371,
-          "y": 305,
-          "width": 129,
-          "height": 42,
-          "font": "hand-xiaolai",
-          "fontSize": 25,
-          "lineHeight": 1.3,
-          "color": "#604738",
-          "z": 5,
-          "align": "right"
-        },
-        {
-          "id": "label3",
-          "type": "text",
-          "content": "好利来葱香肉松卷",
-          "x": 91,
-          "y": 355,
-          "width": 292,
-          "height": 42,
-          "font": "hand-xiaolai",
-          "fontSize": 25,
-          "lineHeight": 1.3,
-          "color": "#604738",
-          "z": 5,
-          "align": "left"
-        },
-        {
-          "id": "amount3",
-          "type": "text",
-          "content": "¥15.00",
-          "x": 371,
-          "y": 355,
-          "width": 129,
-          "height": 42,
-          "font": "hand-xiaolai",
-          "fontSize": 25,
-          "lineHeight": 1.3,
-          "color": "#604738",
-          "z": 5,
+          "z": 8,
           "align": "right"
         }
       ]
