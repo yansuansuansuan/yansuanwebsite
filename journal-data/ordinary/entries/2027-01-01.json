@@ -12,12 +12,17 @@
     "id": "jan01",
     "date": "2027-01-01",
     "title": "元旦",
-    "small": "退货运费7.17元。",
+    "small": "退货运费7.17元；王家湾紫旗眼镜验光25元，没有散光，原100度不够。",
     "events": [
       {
         "title": "退货运费",
         "topic": "消费",
         "body": "买点东西退货，运费花了7.17元。"
+      },
+      {
+        "title": "验光",
+        "topic": "健康",
+        "body": "王家湾紫旗眼镜验光25元。没有散光，原100度眼镜度数不够，具体左右眼度数和瞳距待单子。"
       }
     ],
     "expenses": {
@@ -28,9 +33,14 @@
           "name": "退货运费",
           "amount": 7.17,
           "note": "用户2027-01-01说明：买点东西退货运费花了7.17"
+        },
+        {
+          "name": "验光",
+          "amount": 25,
+          "note": "王家湾紫旗眼镜验光；没有散光，原100度眼镜度数不够，具体度数和瞳距待用户发单子"
         }
       ],
-      "total": 7.17
+      "total": 32.17
     }
   },
   "pages": [
@@ -121,7 +131,7 @@
         {
           "id": "total",
           "type": "text",
-          "content": "¥7.17",
+          "content": "¥32.17",
           "x": 335,
           "y": 530,
           "width": 165,
@@ -130,6 +140,36 @@
           "fontSize": 31,
           "lineHeight": 1.3,
           "color": "#9a514b",
+          "z": 5,
+          "align": "right"
+        },
+        {
+          "id": "label2",
+          "type": "text",
+          "content": "验光",
+          "x": 91,
+          "y": 305,
+          "width": 292,
+          "height": 42,
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.3,
+          "color": "#604738",
+          "z": 5,
+          "align": "left"
+        },
+        {
+          "id": "amount2",
+          "type": "text",
+          "content": "¥25.00",
+          "x": 371,
+          "y": 305,
+          "width": 129,
+          "height": 42,
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.3,
+          "color": "#604738",
           "z": 5,
           "align": "right"
         }
