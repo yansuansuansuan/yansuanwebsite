@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "owner": "day:2027-01-01",
+  "pageSize": {
+    "width": 600,
+    "height": 850
+  },
+  "assets": {},
+  "record": {
+    "id": "jan01",
+    "date": "2027-01-01",
+    "title": "元旦",
+    "small": "退货运费7.17元。",
+    "events": [
+      {
+        "title": "退货运费",
+        "topic": "消费",
+        "body": "买点东西退货，运费花了7.17元。"
+      }
+    ],
+    "expenses": {
+      "currency": "CNY",
+      "asOf": "已知小计",
+      "items": [
+        {
+          "name": "退货运费",
+          "amount": 7.17,
+          "note": "用户2027-01-01说明：买点东西退货运费花了7.17"
+        }
+      ],
+      "total": 7.17
+    }
+  },
+  "pages": []
+}
