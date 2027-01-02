@@ -70,9 +70,14 @@
           "name": "好利来葱香肉松卷",
           "amount": 15,
           "note": "到店购买；好利来外卖50元才起送、不能只买一个面包，她说他们家肉松卷特别好吃"
+        },
+        {
+          "name": "茶颜悦色古德莫宁",
+          "amount": 36,
+          "note": "茶颜悦色古德莫宁两人，一人18元，她花的钱"
         }
       ],
-      "total": 47.17
+      "total": 83.17
     }
   },
   "pages": [
@@ -350,7 +355,7 @@
         {
           "id": "total",
           "type": "text",
-          "content": "¥47.17",
+          "content": "¥83.17",
           "x": 335,
           "y": 530,
           "width": 165,
@@ -359,6 +364,36 @@
           "fontSize": 31,
           "lineHeight": 1.35,
           "color": "#9a514b",
+          "z": 8,
+          "align": "right"
+        },
+        {
+          "id": "label3",
+          "type": "text",
+          "content": "茶颜悦色古德莫宁",
+          "x": 91,
+          "y": 405,
+          "width": 292,
+          "height": 42,
+          "font": "hand-xiaolai",
+          "fontSize": 24,
+          "lineHeight": 1.35,
+          "color": "#584439",
+          "z": 8,
+          "align": "left"
+        },
+        {
+          "id": "amount3",
+          "type": "text",
+          "content": "¥36.00",
+          "x": 371,
+          "y": 405,
+          "width": 129,
+          "height": 42,
+          "font": "hand-xiaolai",
+          "fontSize": 25,
+          "lineHeight": 1.35,
+          "color": "#584439",
           "z": 8,
           "align": "right"
         }
